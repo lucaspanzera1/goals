@@ -38,9 +38,10 @@ Uma vez só:
 1. No Xcode: **Settings › Accounts › +**, entre com seu Apple ID. Aparece um time "(Personal Team)".
 2. No terminal, na pasta do projeto: `cp Config/Local.xcconfig.example Config/Local.xcconfig`.
 3. Edite `Config/Local.xcconfig`:
-   - `DEVELOPMENT_TEAM`: o Team ID do Personal Team (no Xcode, em Signing & Capabilities do alvo Goals, ou em Settings › Accounts › Manage Certificates).
+   - `DEVELOPMENT_TEAM`: o Team ID do Personal Team (10 letras e números; aparece em Settings › Accounts ao selecionar o time, ou em Signing & Capabilities, só para consultar).
    - `BUNDLE_ID_PREFIX`: algo seu e único, ex.: `com.seunome`. **Escolha uma vez e nunca mais mude**: outro prefixo vira outro app, com outro banco de dados.
-   - Esse arquivo é pessoal e está no `.gitignore`; nunca é comitado.
+   - Esse arquivo é pessoal e está no `.gitignore`; nunca é comitado (conferido: não aparece em nenhum commit).
+   - **Não escolha o time pela tela Signing & Capabilities do Xcode.** O Xcode grava o Team ID dentro de `Goals.xcodeproj/project.pbxproj`, que é versionado. Se isso já aconteceu, descarte com `git checkout -- Goals.xcodeproj` e use só o `Local.xcconfig`.
 4. Ligue o iPhone no Mac pelo cabo e toque em **Confiar**.
 5. No iPhone: **Ajustes › Privacidade e Segurança › Modo de Desenvolvedor**, ative e reinicie.
 6. No Xcode, escolha o esquema **Goals** e o seu iPhone como destino e rode (⌘R).
@@ -68,7 +69,9 @@ Em DEBUG, o argumento de inicialização `-previewPendingImport` abre a confirma
 
 ## Uso diário
 
-- **Home:** um toque conclui a missão, outro desfaz. Quantidade: um toque completa o que falta. Segurar abre "Informar valor", "Trocar por" e "Editar".
+- **Home:** um toque conclui a missão, outro desfaz. Quantidade: um toque completa o que falta. Pesagem: um toque pede o valor. Segurar abre "Informar valor", "Trocar por" e "Editar" (e, numa semana ou mês curto, explica o alvo reduzido).
+- **Aquecimento:** meta recorrente criada nos últimos 30 dias do ano conta no 100% só a partir de 1º de janeiro; até lá a Home mostra "Aquecimento para 2027" e quantos dias faltam. Os registros já dão respeito e atributos.
+- **Barras:** o segmento atual enche aos poucos (cada missão média soma 0,2 de segmento quando o atributo está baixo).
 - **+** no cabeçalho cria uma meta: área, frequência e detalhes.
 - No fim da Home: **Metas e missões** (editar, arquivar, tirar do ano, criar missões avulsas) e **Ajustes** (virada do dia e backup).
 

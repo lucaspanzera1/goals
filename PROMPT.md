@@ -1,6 +1,6 @@
 # Projeto: app iOS de metas pessoais gamificado "Goals"
 
-Especificação viva do projeto. Regras alteradas nas revisões estão marcadas com **[E0]** (Etapa 0), **[E1]** (Etapa 1), **[E2]** (Etapa 2) e **[E3]** (Etapa 3); o histórico fica nas seções 11 a 14 e em `docs/DECISIONS.md`.
+Especificação viva do projeto. Regras alteradas nas revisões estão marcadas com **[E0]** (Etapa 0), **[E1]** (Etapa 1), **[E2]** (Etapa 2), **[E3]** (Etapa 3) e **[E4]** (Etapa 4); o histórico fica nas seções 11 a 15 e em `docs/DECISIONS.md`.
 
 Você vai construir, por etapas, um app iOS nativo para iPhone. É de uso pessoal, para um único usuário: eu. Não vai para a App Store, não tem login, não tem backend.
 
@@ -102,6 +102,7 @@ Reúna todas as constantes em um único `GameBalance`, inclusive os 80% e as tol
 **100% do ano**
 - Média do progresso das metas não pausadas e não tiradas do ano, ponderada pela importância. Sempre entre 0 e 100, com uma casa decimal. Sem metas, mostrar um convite para criar a primeira, não "0%" nem erro.
 - **[E0]** Quais metas entram em cada ano: metas `recurring` contam em cada ano só com os períodos daquele ano. Os outros tipos contam apenas no ano do prazo, com o progresso total. As demais aparecem em Metas, fora do 100%.
+- **[E4]** Aquecimento: meta `recurring` que começa nos últimos 30 dias do ano e termina no ano seguinte não entra no 100% do ano em que começou, só no seguinte, a partir de 1º de janeiro. Até lá, os registros valem respeito e atributos normalmente. Se nenhuma meta conta no ano e há metas aquecendo, a Home mostra "Aquecimento para 2027" e quantos dias faltam, no lugar da porcentagem.
 - `cumulative`: soma / total.
 - `targetValue`: `(atual - inicial) / (alvo - inicial)`. Deve funcionar para alvo maior ou menor que o inicial e tratar alvo igual ao inicial como dado inválido. Para peso, "atual" é a média das medições dos últimos 7 dias ou, sem nenhuma nesse período, a última medição.
 - `recurring`: o **cumprimento** é a média do cumprimento de todos os períodos planejados entre o início e o fim da meta. Cada período vale de 0 a 1 (feito / alvo, no máximo 1); período futuro vale 0. Dias e semanas em pausa saem da conta. Meta criada no meio do ano só conta dali em diante. Período inicial ou final incompleto tem o alvo proporcional aos dias, com mínimo de 1 para número de vezes.
@@ -120,7 +121,7 @@ Mesma linguagem do AI Canvas. **Este é o ponto de partida**: vou discutir e aju
 - **Paleta:** só preto, branco e cinzas. Sem cor por área e sem degradê. Tema claro e escuro, seguindo o sistema.
 - **Forma:** cantos retos e linhas de 1 pt. Sem sombra, brilho ou desfoque. A hierarquia vem de contraste, tamanho e espaço.
 - **Tipografia:** fonte do sistema no texto comum; monoespaçada nos números e nos rótulos curtos, estes em caixa alta (`SEMANA 02`, `ATRIBUTOS`).
-- **Atributos:** barras de 10 segmentos, com o valor ao lado (`4/10`).
+- **Atributos:** barras de 10 segmentos, com o valor ao lado (`4/10`). **[E4]** O segmento atual é preenchido na proporção do valor interno (2 de 100 = 20% do primeiro segmento); o número continua inteiro; a partir de 95 a barra aparece cheia, junto com o 10/10. O VoiceOver lê o valor com uma casa decimal.
 - **Áreas:** diferenciadas por nome e ícone, nunca por cor.
 
 **[E2] Marca**
@@ -147,7 +148,7 @@ Mesma linguagem do AI Canvas. **Este é o ponto de partida**: vou discutir e aju
 1. **Home:** **[E2]** nesta ordem: símbolo pequeno com "Goals" e a data; 100% do ano grande, com nível e respeito ao lado; seis barras de atributos de 10 segmentos; missões do dia (a concluída fica com as cores invertidas), extras recolhidos. **[E3]** "Nova meta" é um "+" no cabeçalho (toque de 44 pt, rótulo "Nova meta" no VoiceOver); o botão grande só aparece no estado vazio. As 3 missões e a linha "Extras" recolhida cabem sem rolar no iPhone 17 com texto padrão. Missão "fiz / não fiz" mostra o respeito que dá (`+20`) e, concluída, `Feita`; quantidades e vezes por período mostram o progresso. Concluir com um toque e desfazer com outro. Meta com quantidade mostra o progresso do período (`10/15 páginas`): um toque completa o que falta, e segurar permite informar outro valor.
 2. **Metas:** lista por área, com progresso e ritmo, e filtro por diárias, semanais, mensais e com prazo.
 3. **Detalhe da área/meta:** histórico, gráfico, etapas, registro de valor, edição, pausa.
-4. **Criar/editar meta e missão:** poucos campos por vez, com padrões prontos por área. A frequência é uma das primeiras escolhas ao criar a meta: Todo dia, Dias específicos, Toda semana, Todo mês ou Com prazo.
+4. **Criar/editar meta e missão:** poucos campos por vez, com padrões prontos por área. A frequência é uma das primeiras escolhas ao criar a meta: Todo dia, Dias específicos, Toda semana, Todo mês ou Com prazo. **[E4]** Voltar à esquerda, fechar (X) à direita, título centralizado; o botão principal fica fixo no rodapé, dentro da área segura; teclado numérico com "OK", e rolar a tela fecha o teclado. Semana ou mês incompleto explica o alvo reduzido na edição e no menu da missão ("Semana curta: 3 em vez de 4").
 5. **Semana:** o que subiu, o que caiu, o melhor momento e até 1 foco para a próxima.
 6. **Ajustes:** virada do dia, sons, vibração, notificações, exportar e importar backup.
 
@@ -206,7 +207,7 @@ Leitura de treinos e peso pelo HealthKit, somente leitura e sem duplicar registr
 
 ## 10. Estado
 
-Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes da seção 12. Etapa 2 aprovada em 2026-12-29, com os ajustes da seção 13. Etapa 3 aprovada em 2026-12-29, com os ajustes da seção 14. Etapa 4 entregue para aprovação.
+Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes da seção 12. Etapa 2 aprovada em 2026-12-29, com os ajustes da seção 13. Etapa 3 aprovada em 2026-12-29, com os ajustes da seção 14. Etapa 4 aprovada em 2026-12-29, com os ajustes da seção 15, entregues para aprovação antes da Etapa 5.
 
 ## 11. Regras acordadas na revisão da Etapa 0 (2026-12-29)
 
@@ -246,3 +247,11 @@ Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes d
 6. Missão "fiz / não fiz" mostra o respeito (`+20`) e, concluída, `Feita`.
 7. Texto grande: espaçamento entre áreas maior que entre nome e barra; alinhamento da caixa e dos textos nas missões.
 8. Títulos de nível do tema arco e flecha (seção 5).
+
+## 15. Ajustes da revisão da Etapa 4 (2026-12-29)
+
+1. Aquecimento para metas `recurring` que começam nos últimos 30 dias do ano e terminam no seguinte (seção 5), com teste da virada de 31/12 para 1º/1, inclusive com o dia virando às 03:00.
+2. Barras de atributo preenchidas na proporção do valor interno; cheias a partir de 95; VoiceOver com uma casa decimal (seção 6).
+3. Semana ou mês incompleto: alvo reduzido explicado na edição e no menu da missão.
+4. Formulário de meta: navegação (voltar à esquerda, X à direita, título no centro), botão fixo no rodapé dentro da área segura, "OK" no teclado numérico e rolagem que fecha o teclado.
+5. `Config/Local.xcconfig` está no `.gitignore` e nunca foi comitado (conferido no histórico inteiro).

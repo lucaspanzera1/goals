@@ -114,3 +114,7 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E4] Semana ou mês incompleto (início ou fim da meta no meio do período) mostra o motivo do alvo reduzido no topo do menu da missão e na tela de editar: "Semana curta: 3 em vez de 4", "Mês curto: … em vez de 300 páginas".
 - 2026-12-29: [E4] Formulários em folha: voltar à esquerda, fechar (X) à direita, título centralizado. O botão principal fica fixo no rodapé, dentro da área segura, com margem lateral de 24 pt.
 - 2026-12-29: [E4] O "OK" do teclado é do próprio app, no rodapé do formulário, e só aparece com o teclado aberto (a barra de teclado do sistema não aparecia de forma confiável nas folhas). Rolar a tela fecha o teclado.
+- [E4] A missão de registro de uma meta de valor se chama "Registrar peso" (área Peso) ou "Registrar valor" na Home e na tela de registro; a meta mantém o nome. Assim, "Feita" não parece meta batida.
+- [E4] Campos lado a lado (atual, alvo, unidade) têm rótulo fixo acima, não só o texto de exemplo, que some ao digitar.
+- [E4] O texto da importância diz "Quanto esta meta conta no 100% do ano", sem a palavra "peso", para não confundir com a área.
+- [E4] Itens de explicação no menu da missão usam uma linha de texto: uma `Section` vazia com título some do menu.
