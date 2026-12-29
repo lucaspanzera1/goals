@@ -58,3 +58,8 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: Registros que apontam para missão inexistente são aceitos no importar (histórico é preservado).
 - 2026-12-29: O botão destrutivo do alerta do sistema sai vermelho; rever na Etapa 3 (paleta monocromática).
 - 2026-12-29: Dados fictícios (`SampleState`) existem só em DEBUG, para testes e capturas.
+- 2026-12-29: [E2] Ao abrir, dado salvo que falha na validação leva à tela de recuperação; o banco nunca é apagado nem substituído sem importar e confirmar.
+- 2026-12-29: [E2] "Dados brutos": os registros salvos sem validação, em formato de backup; se algum campo estiver ilegível, um despejo campo a campo com esse campo em base64.
+- 2026-12-29: [E2] Toda importação (inclusive restaurar uma cópia) grava antes uma cópia automática do estado atual em Application Support/SafetyCopies; ficam as 3 mais novas. Se a cópia falhar, nada é importado.
+- 2026-12-29: [E2] A cópia automática é o backup validado quando possível; se os dados atuais estão inválidos, são os dados brutos.
+- 2026-12-29: [E2] Restaurar uma cópia passa pela mesma confirmação do importar.

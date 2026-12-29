@@ -14,9 +14,13 @@ struct PersistenceTests {
         GameStore(container: try Persistence.makeContainer(inMemory: true))
     }
 
+    func makeService(_ store: GameStore) -> BackupService {
+        BackupService(store: store, safetyCopies: SafetyCopyStore(directory: temporaryDirectory()))
+    }
+
     @Test func exportEraseImportRestoresTheSameState() throws {
         let store = try makeStore()
-        let service = BackupService(store: store)
+        let service = makeService(store)
         try store.replaceAll(with: SampleState.rich())
 
         let exported = try service.export(at: exportedAt)
@@ -24,14 +28,14 @@ struct PersistenceTests {
         #expect(store.isEmpty)
         #expect(try store.loadState() == GameState())
 
-        try service.confirm(try service.prepareImport(exported))
+        try service.confirm(try service.prepareImport(exported), at: exportedAt)
         #expect(try service.export(at: exportedAt) == exported)
         #expect(normalized(try store.loadState()) == normalized(SampleState.rich()))
     }
 
     @Test func invalidFilesChangeNothing() throws {
         let store = try makeStore()
-        let service = BackupService(store: store)
+        let service = makeService(store)
         try store.replaceAll(with: SampleState.rich())
         let before = try service.export(at: exportedAt)
 
@@ -53,7 +57,7 @@ struct PersistenceTests {
 
     @Test func importWaitsForConfirmation() throws {
         let store = try makeStore()
-        let service = BackupService(store: store)
+        let service = makeService(store)
         let data = BackupCodec.encode(BackupDocument(state: SampleState.rich(), exportedAt: exportedAt))
 
         let pending = try service.prepareImport(data)
@@ -61,19 +65,19 @@ struct PersistenceTests {
         #expect(pending.goalCount == 7 && pending.missionCount == 3 && pending.logCount == 7)
         #expect(pending.confirmationMessage.contains("7 metas"))
 
-        try service.confirm(pending)
+        try service.confirm(pending, at: exportedAt)
         #expect(!store.isEmpty)
     }
 
     @Test func importReplacesInsteadOfMerging() throws {
         let store = try makeStore()
-        let service = BackupService(store: store)
+        let service = makeService(store)
         let jan1 = DayKey(year: 2027, month: 1, day: 1)
         let other = Goal(area: .food, title: "Outra", start: jan1, end: jan1.endOfYear, kind: .cumulative(total: 1, unit: "x"))
         try store.replaceAll(with: GameState(goals: [other]))
 
         let data = BackupCodec.encode(BackupDocument(state: SampleState.rich(), exportedAt: exportedAt))
-        try service.confirm(try service.prepareImport(data))
+        try service.confirm(try service.prepareImport(data), at: exportedAt)
         #expect(try !store.loadState().goals.contains { $0.id == other.id })
     }
 
@@ -108,4 +112,8 @@ func normalized(_ s: GameState) -> GameState {
         dayPlans: s.dayPlans.sorted { $0.day < $1.day },
         areaPauses: s.areaPauses.mapValues { $0.sorted { $0.start < $1.start } }
     )
+}
+
+func temporaryDirectory() -> URL {
+    FileManager.default.temporaryDirectory.appending(path: "goals-tests-\(UUID().uuidString)", directoryHint: .isDirectory)
 }

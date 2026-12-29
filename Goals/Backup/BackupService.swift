@@ -3,7 +3,7 @@ import Engine
 import Foundation
 
 /// A validated backup waiting for the user's confirmation. Nothing is written
-/// until `BackupService.confirm(_:)`.
+/// until `BackupService.confirm(_:at:)`.
 struct PendingImport: Sendable {
     let state: GameState
     let exportedAt: Date
@@ -15,6 +15,7 @@ struct PendingImport: Sendable {
 @MainActor
 struct BackupService {
     let store: GameStore
+    let safetyCopies: SafetyCopyStore
 
     func export(at date: Date) throws -> Data {
         BackupCodec.encode(BackupDocument(state: try store.loadState(), exportedAt: date))
@@ -22,6 +23,10 @@ struct BackupService {
 
     static func fileName(for day: DayKey) -> String {
         "cem-backup-\(day).json"
+    }
+
+    static func rawFileName(for day: DayKey) -> String {
+        "cem-dados-brutos-\(day).json"
     }
 
     /// Step 1: read and validate. Invalid files throw and change nothing.
@@ -33,8 +38,15 @@ struct BackupService {
         )
     }
 
-    /// Step 2, after the user confirms: replace everything.
-    func confirm(_ pending: PendingImport) throws {
+    /// Step 2, after the user confirms: save a safety copy of the current data,
+    /// then replace everything. If the copy cannot be saved, nothing is imported.
+    func confirm(_ pending: PendingImport, at date: Date) throws {
+        try safetyCopies.save(store.snapshotData(at: date), at: date)
         try store.replaceAll(with: pending.state)
+    }
+
+    /// Reads a safety copy as a pending import (restoring also goes through confirmation).
+    func prepareRestore(_ copy: SafetyCopy) throws -> PendingImport {
+        try prepareImport(try safetyCopies.data(of: copy))
     }
 }

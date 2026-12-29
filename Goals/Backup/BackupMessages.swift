@@ -2,6 +2,19 @@ import Backup
 import Foundation
 
 extension BackupError {
+    /// The problem without a subject, for stored data ("Problema encontrado: …").
+    var detail: String {
+        switch self {
+        case .notReadable: "conteúdo ilegível"
+        case .wrongFormat: "formato desconhecido"
+        case .unsupportedVersion(let v): "formato mais novo (\(v)) do que esta versão do app entende"
+        case .invalidDay(let day): "uma data inválida (\(day))"
+        case .invalidValue(let field): "um valor inválido em \(field)"
+        case .duplicateID: "itens repetidos"
+        case .duplicateDayPlan(let day): "dois planos para o dia \(day)"
+        }
+    }
+
     /// Shown when an import is refused. Nothing was changed.
     var message: String {
         switch self {

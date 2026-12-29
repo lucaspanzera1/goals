@@ -1,3 +1,4 @@
+import Backup
 import SwiftData
 import SwiftUI
 
@@ -11,6 +12,11 @@ struct GoalsApp: App {
             case .ready(let store):
                 RootView(store: store)
                     .modelContainer(store.container)
+            case .recovery(let store, let reason):
+                RecoveryView(store: store, reason: reason) {
+                    startup = Startup.evaluate(store)
+                }
+                .modelContainer(store.container)
             case .failed(let message):
                 StartupErrorView(message: message)
             }
@@ -20,17 +26,50 @@ struct GoalsApp: App {
 
 enum Startup {
     case ready(GameStore)
+    /// The database opened but its data failed validation. Nothing is changed.
+    case recovery(GameStore, reason: String)
     case failed(String)
 
     @MainActor
     static func make() -> Startup {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-previewRecovery") { return previewRecovery() }
+        #endif
         do {
-            return .ready(GameStore(container: try Persistence.makeContainer()))
+            return evaluate(GameStore(container: try Persistence.makeContainer()))
         } catch {
             return .failed(String(describing: error))
         }
     }
+
+    /// Validates the stored data without modifying it.
+    @MainActor
+    static func evaluate(_ store: GameStore) -> Startup {
+        do {
+            _ = try store.loadState()
+            return .ready(store)
+        } catch let error as BackupError {
+            return .recovery(store, reason: "Problema encontrado: \(error.detail).")
+        } catch {
+            return .recovery(store, reason: "Uma parte dos dados salvos está ilegível.")
+        }
+    }
 }
+
+#if DEBUG
+extension Startup {
+    /// DEBUG: recovery screen over an in-memory store with invalid data. The real store is not touched.
+    @MainActor
+    static func previewRecovery() -> Startup {
+        guard let container = try? Persistence.makeContainer(inMemory: true) else { return .failed("preview") }
+        let record = GoalRecord(id: UUID(), area: "music", title: "Meta estranha", start: "2027-01-01",
+                                end: "2027-12-31", importance: 2, kind: "cumulative", total: 3, unit: "x")
+        container.mainContext.insert(GoalModel(record: record))
+        try? container.mainContext.save()
+        return evaluate(GameStore(container: container))
+    }
+}
+#endif
 
 /// Shown if the database cannot be opened. Data on disk is left untouched.
 struct StartupErrorView: View {
