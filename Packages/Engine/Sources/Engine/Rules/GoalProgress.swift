@@ -37,6 +37,8 @@ public enum GoalProgressCalculator {
         of goal: Goal, in state: GameState, today: DayKey,
         scope: ProgressScope = .whole, balance: GameBalance = .standard
     ) -> GoalProgress? {
+        var state = state
+        state.logs = state.logs.filter(goal.countsForProgress) // closed goals are frozen
         switch goal.kind {
         case .recurring:
             return recurringProgress(goal, state: state, today: today, scope: scope, balance: balance)
@@ -54,11 +56,16 @@ public enum GoalProgressCalculator {
     // MARK: Recurring
 
     /// Fulfillment of the planned periods in `range` (future periods count as 0)
-    /// and the share of the plan already behind us.
+    /// and the share of the plan already behind us. Periods are planned up to the
+    /// original deadline even if the goal was closed; logs from the closing day on are ignored.
     public static func recurringFulfillment(
         of goal: Goal, in state: GameState, range: ClosedRange<DayKey>, today: DayKey
     ) -> (fulfillment: Double, passedShare: Double)? {
-        guard let source = MissionSource(goal: goal), let recurrence = source.recurrence else { return nil }
+        var plannedGoal = goal
+        plannedGoal.closure = nil
+        guard let source = MissionSource(goal: plannedGoal), let recurrence = source.recurrence else { return nil }
+        var state = state
+        state.logs = state.logs.filter(goal.countsForProgress)
         let slots = Periods.slots(for: recurrence, in: range) { source.isPaused(on: $0, in: state) }
         let totalWeight = slots.reduce(0) { $0 + $1.weight }
         guard totalWeight > 0 else { return nil }
@@ -77,7 +84,8 @@ public enum GoalProgressCalculator {
     private static func recurringProgress(
         _ goal: Goal, state: GameState, today: DayKey, scope: ProgressScope, balance: GameBalance
     ) -> GoalProgress? {
-        guard var range = goal.activeRange else { return nil }
+        guard goal.start <= goal.end else { return nil }
+        var range = goal.start...goal.end
         if case .year(let year) = scope {
             guard let clipped = range.intersection(DayKey.yearRange(year)) else { return nil }
             range = clipped

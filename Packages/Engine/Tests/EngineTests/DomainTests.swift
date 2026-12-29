@@ -64,7 +64,7 @@ struct ValidationTests {
 
     @Test func archivingEndsThePlanTheDayBefore() {
         var goal = F.recurring(.gym, .weekly, .count(4), from: F.day(2027, 1, 1), to: F.day(2027, 12, 31))
-        goal.archivedOn = F.day(2027, 6, 10)
+        goal.closure = .archived(on: F.day(2027, 6, 10))
         #expect(goal.effectiveEnd == F.day(2027, 6, 9))
         #expect(goal.status(on: F.day(2027, 6, 10)) == .archived)
         #expect(goal.status(on: F.day(2027, 6, 9)) == .active)

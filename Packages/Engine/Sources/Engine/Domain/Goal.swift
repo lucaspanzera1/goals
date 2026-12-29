@@ -45,7 +45,25 @@ public enum GoalKind: Hashable, Sendable {
 
 /// Stored status. "Completed" is derived from the log history, so undo works.
 public enum GoalStatus: Hashable, Sendable {
-    case active, paused, archived
+    case active, paused, archived, removedFromYear
+}
+
+/// How a goal was closed before completion. Both stop its missions from the
+/// given day on, never give the completion bonus and can be undone (set to nil).
+public enum GoalClosure: Hashable, Sendable {
+    /// Stays in the year percentage with frozen progress. Recurring goals keep
+    /// every period planned up to the original deadline; later ones count 0.
+    case archived(on: DayKey)
+    /// Leaves the year percentage (progress and weight). History, attributes
+    /// and respect already earned are kept.
+    case removedFromYear(on: DayKey)
+
+    /// First day the goal is no longer active.
+    public var day: DayKey {
+        switch self {
+        case .archived(let day), .removedFromYear(let day): day
+        }
+    }
 }
 
 public struct Goal: Identifiable, Hashable, Sendable {
@@ -58,14 +76,13 @@ public struct Goal: Identifiable, Hashable, Sendable {
     public var importance: Int
     public var kind: GoalKind
     public var pauses: [DayRange]
-    /// First day the goal is no longer active (closed by the user).
-    public var archivedOn: DayKey?
+    public var closure: GoalClosure?
     public var isPinned: Bool
 
     public init(
         id: UUID = UUID(), area: Area, title: String, start: DayKey, end: DayKey,
         importance: Int = GameBalance.standard.defaultImportance, kind: GoalKind,
-        pauses: [DayRange] = [], archivedOn: DayKey? = nil, isPinned: Bool = false
+        pauses: [DayRange] = [], closure: GoalClosure? = nil, isPinned: Bool = false
     ) {
         self.id = id
         self.area = area
@@ -75,24 +92,40 @@ public struct Goal: Identifiable, Hashable, Sendable {
         self.importance = importance
         self.kind = kind
         self.pauses = pauses
-        self.archivedOn = archivedOn
+        self.closure = closure
         self.isPinned = isPinned
     }
 
-    /// Last planned day: the deadline, or the day before archiving if earlier.
+    /// Last day the goal's missions run: the deadline, or the day before closing if earlier.
     public var effectiveEnd: DayKey {
-        guard let archivedOn else { return end }
-        return min(end, archivedOn.adding(days: -1))
+        guard let closure else { return end }
+        return min(end, closure.day.adding(days: -1))
     }
 
+    /// Days on which the goal generates missions.
     public var activeRange: ClosedRange<DayKey>? {
         start <= effectiveEnd ? start...effectiveEnd : nil
     }
 
     public func isPaused(on day: DayKey) -> Bool { pauses.covers(day) }
 
+    /// Whether a log counts toward this goal's progress: logs from the closing day on are ignored.
+    func countsForProgress(_ log: LogEntry) -> Bool {
+        closure.map { log.day < $0.day } ?? true
+    }
+
+    var isRemovedFromYear: Bool {
+        if case .removedFromYear = closure { return true }
+        return false
+    }
+
     public func status(on day: DayKey) -> GoalStatus {
-        if let archivedOn, day >= archivedOn { return .archived }
+        if let closure, day >= closure.day {
+            switch closure {
+            case .archived: return .archived
+            case .removedFromYear: return .removedFromYear
+            }
+        }
         return isPaused(on: day) ? .paused : .active
     }
 }

@@ -16,13 +16,14 @@ public enum YearSummary: Hashable, Sendable {
 
 public enum YearProgressCalculator {
     /// Importance-weighted average progress of the goals that count in `year`.
-    /// Goals paused today (by themselves or by their area) are left out.
+    /// Goals paused today (by themselves or by their area) and goals removed
+    /// from the year are left out; archived goals stay with frozen progress.
     public static func summary(
         of state: GameState, year: Int, today: DayKey, balance: GameBalance = .standard
     ) -> YearSummary {
         var entries: [(importance: Double, progress: GoalProgress)] = []
         for goal in state.goals {
-            guard !goal.isPaused(on: today), !state.isAreaPaused(goal.area, on: today) else { continue }
+            guard !goal.isRemovedFromYear, !goal.isPaused(on: today), !state.isAreaPaused(goal.area, on: today) else { continue }
             guard let progress = GoalProgressCalculator.progress(
                 of: goal, in: state, today: today, scope: .year(year), balance: balance
             ) else { continue }

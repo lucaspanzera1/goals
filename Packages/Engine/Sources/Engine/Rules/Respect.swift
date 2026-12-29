@@ -37,14 +37,18 @@ public enum RespectLedger {
         events.reduce(0) { $0 + $1.points }
     }
 
-    /// +bonus when every main mission of the day is done. Needs at least one.
+    /// +bonus, once per day, when every main mission of the day is done and at
+    /// least one of them was logged that day. Needs at least one main mission.
     static func dayCompleteEvents(_ state: GameState, today: DayKey, balance: GameBalance) -> [RespectEvent] {
         let sources = Dictionary(uniqueKeysWithValues: MissionSource.all(in: state, balance: balance).map { ($0.id, $0) })
-        return state.dayPlans.compactMap { plan in
+        var planByDay: [DayKey: DayPlan] = [:]
+        for plan in state.dayPlans { planByDay[plan.day] = plan } // the last plan of a day wins
+        return planByDay.values.sorted { $0.day < $1.day }.compactMap { plan in
             guard plan.day <= today else { return nil }
             let planned = plan.missionIDs.compactMap { sources[$0] }
             guard !planned.isEmpty,
-                  planned.allSatisfy({ $0.isDone(on: plan.day, in: state, balance: balance) })
+                  planned.allSatisfy({ $0.isDone(on: plan.day, in: state, balance: balance) }),
+                  state.logs.contains(where: { log in log.day == plan.day && planned.contains { $0.matches(log) } })
             else { return nil }
             return RespectEvent(key: "day:\(plan.day)", kind: .dayComplete, points: balance.respectDayComplete, day: plan.day)
         }
@@ -64,13 +68,19 @@ public enum RespectLedger {
 
     /// The day a goal was completed, if it was.
     ///
-    /// Recurring: the deadline passed with fulfillment at or above the threshold,
-    /// and it was not archived before the deadline. Others: the first time the
-    /// history reached the target.
+    /// Recurring: the deadline passed with fulfillment at or above the threshold.
+    /// Others: the first time the history reached the target. A goal closed
+    /// (archived or removed from the year) before that day is never completed.
     public static func completionDay(of goal: Goal, in state: GameState, today: DayKey, balance: GameBalance = .standard) -> DayKey? {
+        guard let day = rawCompletionDay(of: goal, in: state, today: today, balance: balance) else { return nil }
+        if let closure = goal.closure, day >= closure.day { return nil }
+        return day
+    }
+
+    private static func rawCompletionDay(of goal: Goal, in state: GameState, today: DayKey, balance: GameBalance) -> DayKey? {
         switch goal.kind {
         case .recurring:
-            guard today > goal.end, goal.archivedOn.map({ $0 > goal.end }) ?? true,
+            guard today > goal.end,
                   let result = GoalProgressCalculator.recurringFulfillment(of: goal, in: state, range: goal.start...goal.end, today: today),
                   result.fulfillment >= balance.recurringCompletionThreshold - balance.epsilon
             else { return nil }

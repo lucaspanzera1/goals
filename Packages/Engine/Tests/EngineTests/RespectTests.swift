@@ -69,7 +69,7 @@ struct RespectTests {
 
     @Test func closingARecurringGoalEarlyArchivesWithoutBonus() {
         var g = F.recurring(.daily, .check, from: jan4, to: F.day(2027, 1, 13))
-        g.archivedOn = F.day(2027, 1, 10)
+        g.closure = .archived(on: F.day(2027, 1, 10))
         let state = GameState(goals: [g], logs: (0..<6).map { F.did(g.id, on: jan4.adding(days: $0)) }) // 6 of 6 active days
         #expect(RespectLedger.completionDay(of: g, in: state, today: F.day(2027, 2, 1)) == nil)
     }
