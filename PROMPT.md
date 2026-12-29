@@ -232,4 +232,4 @@ Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes d
 
 1. Proteção dos dados: se a validação falhar ao abrir, o banco nunca é apagado nem substituído; uma tela de recuperação explica o problema e permite exportar os dados brutos ou importar um backup. Antes de cada importação que substitui dados, o app guarda sozinho uma cópia do estado atual em formato de backup (as 3 últimas, restauráveis); se a cópia falhar, a importação não acontece.
 2. Marca: o app passa a se chamar Goals (ver "Marca" na seção 6). Bundle ID e local do banco não mudam sem consulta. Backups feitos antes da troca de nome continuam importando.
-3. O skyline saiu do projeto; as barras de atributos assumem o lugar dele na Home, na celebração e na acessibilidade.
+3. As barras de atributos passam a ser o elemento principal da Home, da celebração e da acessibilidade.
