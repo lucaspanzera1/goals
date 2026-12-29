@@ -68,7 +68,7 @@ struct Hairline: View {
 
 // MARK: - Segment bar
 
-/// Ten square segments: filled in the foreground color, empty with a 1 pt line.
+/// Ten square segments: filled in the foreground color, empty with a 1 pt line in the secondary color.
 struct SegmentBar: View {
     let value: Int
     var total: Int = Metrics.segmentCount
@@ -79,7 +79,7 @@ struct SegmentBar: View {
             ForEach(0..<total, id: \.self) { index in
                 Rectangle()
                     .fill(index < value ? Theme.foreground : Color.clear)
-                    .overlay(Rectangle().strokeBorder(index < value ? Theme.foreground : Theme.line, lineWidth: Metrics.hairline))
+                    .overlay(Rectangle().strokeBorder(index < value ? Theme.foreground : Theme.secondary, lineWidth: Metrics.hairline))
             }
         }
         .frame(height: height)
