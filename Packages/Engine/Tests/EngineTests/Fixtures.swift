@@ -22,6 +22,14 @@ enum F {
         )
     }
 
+    /// Same as above, in the reading area.
+    static func recurring(
+        _ period: PeriodKind, _ target: RecurringTarget, from start: DayKey, to end: DayKey,
+        importance: Int = 2, difficulty: Difficulty = .medium, id: UUID = UUID(), pinned: Bool = false
+    ) -> Goal {
+        recurring(.reading, period, target, from: start, to: end, importance: importance, difficulty: difficulty, id: id, pinned: pinned)
+    }
+
     /// A log of progress on a mission (derived missions use the goal id).
     static func did(
         _ id: UUID, on day: DayKey, area: Area = .reading, amount: Double = 1,
