@@ -90,3 +90,5 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E3] "Extras" começa recolhido, com a contagem sempre visível; abrir ou fechar não é salvo.
 - 2026-12-29: [Etapa 4] Toque na missão: "fiz / não fiz" e vezes registram 1; quantidade registra o que falta no período; tocar de novo apaga só o registro mais recente de hoje (um parcial anterior fica). Pesagem pede o valor. Regra em `QuickLog`, no motor.
 - 2026-12-29: [Etapa 4] Quantidade aparece como concluída quando o alvo do período é batido; as demais, quando houve registro hoje.
+- 2026-12-29: [Etapa 4] Gravações do dia a dia são unitárias (uma meta, missão, registro ou plano por vez), validadas pelo mapeamento do backup antes de salvar.
+- 2026-12-29: [Etapa 4] Só dá para apagar meta ou missão sem nenhum registro; com histórico, ela é arquivada ou tirada do ano.

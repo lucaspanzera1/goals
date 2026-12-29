@@ -18,6 +18,8 @@ enum StoredJSON {
 enum StoreError: Error, Equatable {
     /// Stored data could not be read back.
     case corrupted
+    /// Only items without history can be deleted.
+    case hasHistory
 }
 
 extension GoalModel {

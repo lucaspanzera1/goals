@@ -8,7 +8,7 @@ import SwiftData
 @MainActor
 final class GameStore {
     let container: ModelContainer
-    private var context: ModelContext { container.mainContext }
+    var context: ModelContext { container.mainContext }
 
     init(container: ModelContainer) {
         self.container = container
