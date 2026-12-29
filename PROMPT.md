@@ -130,19 +130,19 @@ Mesma linguagem do AI Canvas. **Este é o ponto de partida**: vou discutir e aju
 - Tokens de cor: `#0A0A0A`, `#5C5C5C`, `#D9D9D9`, `#FFFFFF`. SF Pro no texto, SF Mono nos números e rótulos. Cantos retos.
 - Única exceção à paleta: o vermelho padrão do iOS em ações destrutivas (ex.: "Substituir" ao importar).
 
-**Elemento principal: a minha cidade.** No topo da Home há um skyline em preto e branco, desenhado com linhas de 1 pt, em que cada área é um prédio de silhueta própria. A altura acompanha o atributo, e janelas são preenchidas com as missões cumpridas na semana. Tocar em um prédio abre a área.
+**[E2] Elemento principal: os atributos.** As seis barras de atributos, de 10 segmentos cada, com nome, ícone e valor (`4/10`), são o centro da Home, logo abaixo do 100% do ano. Tocar em uma barra abre a área.
 
 **Momento "missão cumprida"**
-- Missão comum: a caixa é preenchida, o texto é riscado, vibração, o prédio cresce, a janela é preenchida e aparece "+20 respeito". Até 0,8 s e sem bloquear o toque.
+- Missão comum: a missão fica com as cores invertidas, vibração, a barra da área se atualiza e aparece "+20 respeito". Até 0,8 s e sem bloquear o toque.
 - Dia completo, etapa ou meta concluída, subida de nível: tela cheia com as cores invertidas em relação ao tema, tipografia grande e som curto original. Fecha com um toque ou sozinha após 2,5 s.
 - Se vários eventos ocorrerem juntos, mostre uma única celebração, a mais importante, listando as demais.
 - Som desligável e respeitando o modo silencioso.
 
-**Acessibilidade:** VoiceOver em tudo, inclusive no skyline; Dynamic Type sem corte; Reduzir Movimento troca animação por fade; cor nunca é a única informação; alvo de toque mínimo de 44 pt.
+**Acessibilidade:** VoiceOver em tudo, inclusive nas barras de atributos; Dynamic Type sem corte; Reduzir Movimento troca animação por fade; cor nunca é a única informação; alvo de toque mínimo de 44 pt.
 
 ## 7. Telas
 
-1. **Home:** 100% do ano, nível e respeito, skyline, barras de atributos, missões principais, extras recolhidos. Concluir com um toque e desfazer com outro. Meta com quantidade mostra o progresso do período (`10/15 páginas`): um toque completa o que falta, e segurar permite informar outro valor.
+1. **Home:** **[E2]** nesta ordem: símbolo pequeno com "Goals" e a data; 100% do ano grande, com nível e respeito ao lado; seis barras de atributos de 10 segmentos; missões do dia (a concluída fica com as cores invertidas), extras recolhidos; botão "Nova meta". Concluir com um toque e desfazer com outro. Meta com quantidade mostra o progresso do período (`10/15 páginas`): um toque completa o que falta, e segurar permite informar outro valor.
 2. **Metas:** lista por área, com progresso e ritmo, e filtro por diárias, semanais, mensais e com prazo.
 3. **Detalhe da área/meta:** histórico, gráfico, etapas, registro de valor, edição, pausa.
 4. **Criar/editar meta e missão:** poucos campos por vez, com padrões prontos por área. A frequência é uma das primeiras escolhas ao criar a meta: Todo dia, Dias específicos, Toda semana, Todo mês ou Com prazo.
@@ -177,8 +177,8 @@ SwiftData com esquema versionado e exportação/importação em JSON versionado.
 **Pronto quando:** exportar, apagar tudo e importar devolve o mesmo estado, comprovado por teste. Arquivo inválido não altera nada. Importar pede confirmação antes de substituir dados.
 
 ### Etapa 3: Identidade visual
-Tokens, componentes básicos e skyline com dados de demonstração, em uma tela de galeria só em DEBUG.
-**Pronto quando:** eu aprovar as capturas do skyline nos temas claro e escuro, com atributos baixos, médios e altos. **Não siga sem essa aprovação.**
+**[E2]** Tokens, componentes básicos e uma galeria só em DEBUG, com uma Home estática de dados fictícios.
+**Pronto quando:** eu aprovar as capturas do ícone, da abertura e da Home nos temas claro e escuro, com atributos baixos, médios e altos, e também com o texto do sistema em tamanho grande. **Não siga sem essa aprovação.**
 
 ### Etapa 4: Uso diário (fim do MVP)
 Home, criar/editar metas e missões, concluir, desfazer, primeira abertura e Ajustes com backup.
@@ -232,3 +232,4 @@ Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes d
 
 1. Proteção dos dados: se a validação falhar ao abrir, o banco nunca é apagado nem substituído; uma tela de recuperação explica o problema e permite exportar os dados brutos ou importar um backup. Antes de cada importação que substitui dados, o app guarda sozinho uma cópia do estado atual em formato de backup (as 3 últimas, restauráveis); se a cópia falhar, a importação não acontece.
 2. Marca: o app passa a se chamar Goals (ver "Marca" na seção 6). Bundle ID e local do banco não mudam sem consulta. Backups feitos antes da troca de nome continuam importando.
+3. O skyline saiu do projeto; as barras de atributos assumem o lugar dele na Home, na celebração e na acessibilidade.

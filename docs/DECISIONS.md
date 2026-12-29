@@ -69,3 +69,4 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E2] `GoalsMarkSmall` é cópia de `simbolo-pequeno-preto.svg` com tamanho intrínseco de 32 pt e renderização template; o original em `goals-marca/` fica intacto.
 - 2026-12-29: [E2] A abertura usa `LaunchMark` (símbolo preto no claro e branco no escuro, 96 pt) sobre `LaunchBackground` (#FFFFFF / #0A0A0A): telas de abertura não aplicam tint de template.
 - 2026-12-29: [E2] As chaves da abertura ficam em `Config/Goals-Info.plist`, mesclado ao Info.plist gerado; fora da pasta sincronizada para não virar recurso.
+- 2026-12-29: [E2] Skyline removido do projeto; as barras de atributos são o elemento principal da Home.
