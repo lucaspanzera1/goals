@@ -170,7 +170,7 @@ struct YearProgressBlock: View {
         VStack(alignment: .leading, spacing: Metrics.xxs) {
             SectionLabel("Ano")
             Text(Formatting.percent(percent))
-                .font(.system(size: heroSize, weight: .bold, design: .monospaced))
+                .font(.system(size: heroSize, weight: .bold))
                 .monospacedDigit()
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
