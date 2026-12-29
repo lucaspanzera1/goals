@@ -21,21 +21,21 @@ public enum Levels {
     }
 
     public static let titles: [String] = [
-        "Recém-chegado na cidade",
-        "Inquilino de quitinete",
-        "Freguês da padaria",
-        "Cumprimentado pelo porteiro",
-        "Conhecido no quarteirão",
-        "Síndico em ascensão",
-        "Dono da esquina",
-        "Nome na placa da praça",
-        "Prefeito de bairro",
-        "Lenda da avenida",
-        "Arquiteto do horizonte",
-        "Dono do skyline",
+        "Arco emprestado",
+        "Flecha torta",
+        "Acertou o chão",
+        "Acertou a árvore",
+        "Acertou a árvore certa",
+        "Mira calibrada",
+        "De raspão no alvo",
+        "Braço firme",
+        "Vento a favor",
+        "Quase na mosca",
+        "Na mosca",
+        "Nem precisou mirar",
     ]
 
-    /// Beyond the last title, it repeats with a counter ("Dono do skyline 2").
+    /// Beyond the last title, it repeats with a counter ("Nem precisou mirar 2").
     public static func title(forLevel level: Int) -> String {
         let index = max(1, level) - 1
         guard index >= titles.count else { return titles[index] }

@@ -43,7 +43,7 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: Em risco: período de um dia não feito; vezes que faltam ≥ dias que restam; quantidade com ritmo necessário ≥ 1,5×; missão única no dia do prazo ou atrasada.
 - 2026-12-29: Ritmo: "no ritmo" dentro de ±5 pontos do esperado; para metas não `recurring`, o esperado é a fração de dias já passados até o prazo.
 - 2026-12-29: Percentual arredonda meio para cima com uma margem mínima contra erro de ponto flutuante.
-- 2026-12-29: Títulos de nível: 12 títulos; depois do último, ele se repete com contador ("Dono do skyline 2").
+- 2026-12-29: Títulos de nível: 12 títulos; depois do último, ele se repete com contador ("Nem precisou mirar 2").
 - 2026-12-29: Registro de missão apagada não dá mais ganho; missões devem ser arquivadas, não apagadas (tratar na Etapa 4).
 - 2026-12-29: O formato do backup é um módulo próprio (`Backup`, só Foundation) no pacote local; ele também define a forma dos dados salvos.
 - 2026-12-29: Ao abrir, o app lê o banco pela mesma validação do importar; dado salvo e dado importado obedecem às mesmas regras.
@@ -79,3 +79,4 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [Etapa 3] Ícones das áreas em SF Symbols: graduationcap, briefcase, dumbbell, book, fork.knife, scalemass.
 - 2026-12-29: [Etapa 3] Galeria só em DEBUG, aberta com `-gallery <página>` e `-scroll <âncora>`; a Home dela é estática e com dados fictícios.
 - 2026-12-29: [Etapa 3] As telas temporárias (início, recuperação, erro) já usam os tokens; o vermelho de "Substituir" segue como única exceção.
+- 2026-12-29: [E3] Títulos de nível trocados pelo tema do arco e flecha ("Arco emprestado" … "Nem precisou mirar"), escolhidos pelo usuário.

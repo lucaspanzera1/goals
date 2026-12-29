@@ -92,9 +92,9 @@ struct RespectTests {
     }
 
     @Test func everyLevelHasATitle() {
-        #expect(Levels.title(forLevel: 1) == "Recém-chegado na cidade")
-        #expect(Levels.title(forLevel: 12) == "Dono do skyline")
-        #expect(Levels.title(forLevel: 14) == "Dono do skyline 3")
+        #expect(Levels.title(forLevel: 1) == "Arco emprestado")
+        #expect(Levels.title(forLevel: 12) == "Nem precisou mirar")
+        #expect(Levels.title(forLevel: 14) == "Nem precisou mirar 3")
         #expect(Set(Levels.titles).count == Levels.titles.count)
     }
 }
