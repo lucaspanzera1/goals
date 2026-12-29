@@ -102,3 +102,8 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [Etapa 4] Missão avulsa só pode ser ligada a metas que não geram missão própria (total, valor ou etapas); ligada a uma meta de total, soma a quantidade escolhida a cada vez.
 - 2026-12-29: [Etapa 4] Metas sem missão própria avançam pela edição da meta: "Somar" (total), "Registrar" (valor) e marcar etapas; o detalhe completo da meta fica para a Etapa 6.
 - 2026-12-29: [Etapa 4] "Metas e missões" é uma lista simples por área, para editar; filtros, ritmo e gráficos ficam para a Etapa 6.
+- 2026-12-29: [Etapa 4] Segurar uma missão abre um menu: "Informar valor" (quantidade e pesagem), "Trocar por" (principal ↔ extra) e "Editar". As mesmas ações existem no VoiceOver.
+- 2026-12-29: [Etapa 4] A Home real substitui a tela provisória; backup e versão foram para Ajustes. "Metas e missões" e "Ajustes" ficam no fim da Home, abaixo das missões.
+- 2026-12-29: [Etapa 4] Primeira abertura aparece só com o app vazio e uma vez; "Criar primeira meta", "Importar backup" e "Agora não".
+- 2026-12-29: [Etapa 4] Ajustes nesta etapa: virada do dia e backup. Sons, vibração e notificações chegam com as etapas 5 e 7.
+- 2026-12-29: [Etapa 4] DEBUG: `-uiTestStore <nome>` usa um banco e preferências separados (em tmp), `-uiTestReset` os apaga, `-now AAAA-MM-DDTHH:MM` fixa o relógio. O banco real nunca é tocado por esses argumentos.

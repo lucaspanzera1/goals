@@ -23,9 +23,9 @@ struct GoalsApp: App {
     @ViewBuilder
     private var content: some View {
         switch startup {
-        case .ready(let store):
-            RootView(store: store)
-                .modelContainer(store.container)
+        case .ready(let session, let settings):
+            MainView(session: session, settings: settings)
+                .modelContainer(session.store.container)
         case .recovery(let store, let reason):
             RecoveryView(store: store, reason: reason) {
                 startup = Startup.evaluate(store)
@@ -38,7 +38,7 @@ struct GoalsApp: App {
 }
 
 enum Startup {
-    case ready(GameStore)
+    case ready(GameSession, AppSettings)
     /// The database opened but its data failed validation. Nothing is changed.
     case recovery(GameStore, reason: String)
     case failed(String)
@@ -48,8 +48,9 @@ enum Startup {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-previewRecovery") { return previewRecovery() }
         #endif
+        let options = LaunchOptions.current()
         do {
-            return evaluate(GameStore(container: try Persistence.makeContainer()))
+            return evaluate(GameStore(container: try Persistence.makeContainer(url: options.storeURL)), options: options)
         } catch {
             return .failed(String(describing: error))
         }
@@ -57,10 +58,11 @@ enum Startup {
 
     /// Validates the stored data without modifying it.
     @MainActor
-    static func evaluate(_ store: GameStore) -> Startup {
+    static func evaluate(_ store: GameStore, options: LaunchOptions = .current()) -> Startup {
         do {
-            _ = try store.loadState()
-            return .ready(store)
+            let state = try store.loadState()
+            let settings = AppSettings(defaults: options.defaults)
+            return .ready(GameSession(store: store, state: state, clock: options.clock, settings: settings), settings)
         } catch let error as BackupError {
             return .recovery(store, reason: "Problema encontrado: \(error.detail).")
         } catch {
