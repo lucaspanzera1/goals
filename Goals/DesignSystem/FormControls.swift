@@ -314,3 +314,34 @@ enum Importance {
         }
     }
 }
+
+/// A choice among many, as an outline row that opens a system menu.
+struct MenuField<Value: Hashable>: View {
+    let label: String
+    let options: [Value]
+    @Binding var selection: Value
+    let title: (Value) -> String
+
+    var body: some View {
+        Menu {
+            Picker(label, selection: $selection) {
+                ForEach(options, id: \.self) { Text(title($0)).tag($0) }
+            }
+        } label: {
+            HStack {
+                Text(title(selection)).font(Typography.body)
+                Spacer(minLength: Metrics.xs)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(Typography.caption.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(Theme.foreground)
+            .padding(.horizontal, Metrics.m)
+            .frame(maxWidth: .infinity, minHeight: Metrics.minTouch)
+            .overlay(Rectangle().strokeBorder(Theme.foreground, lineWidth: Metrics.hairline))
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(label)
+        .accessibilityValue(title(selection))
+    }
+}

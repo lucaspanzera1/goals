@@ -99,3 +99,4 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [Etapa 4] O nome sugerido só vem preenchido quando a frequência escolhida é a sugerida para a área; nas outras, o campo começa vazio.
 - 2026-12-29: [Etapa 4] Editar uma meta recorrente já iniciada muda o alvo a partir do próximo período; antes do início, a regra é simplesmente trocada. Etapas que mantêm o nome mantêm o id (e os registros).
 - 2026-12-29: [Etapa 4] Números aceitam vírgula ou ponto ("2,5" e "2.5").
+- 2026-12-29: [Etapa 4] Missão avulsa só pode ser ligada a metas que não geram missão própria (total, valor ou etapas); ligada a uma meta de total, soma a quantidade escolhida a cada vez.
