@@ -4,11 +4,12 @@ import SwiftUI
 
 /// DEBUG-only catalog of tokens, components and screens with fictitious data.
 /// Open with the launch argument `-gallery`, or straight to a page with
-/// `-gallery <page>` (tokens, components, launch, home-low, home-medium, home-high, home-empty).
+/// `-gallery <page>` (tokens, components, launch, home-low, home-medium, home-high, home-empty,
+/// celebration-day, celebration-milestone, celebration-goal, celebration-level, celebration-many).
 /// Home pages accept `-scroll attributes|missions|bottom` and `-extras open`.
 struct GalleryView: View {
     enum Page: Hashable {
-        case tokens, components, launch, home(HomeDemo)
+        case tokens, components, launch, home(HomeDemo), celebration(CelebrationDemo)
 
         init?(argument: String) {
             switch argument {
@@ -16,6 +17,9 @@ struct GalleryView: View {
             case "components": self = .components
             case "launch": self = .launch
             default:
+                if argument.hasPrefix("celebration-"), let demo = CelebrationDemo(rawValue: String(argument.dropFirst(12))) {
+                    self = .celebration(demo); return
+                }
                 guard argument.hasPrefix("home-"), let demo = HomeDemo(rawValue: String(argument.dropFirst(5))) else { return nil }
                 self = .home(demo)
             }
@@ -45,6 +49,7 @@ struct GalleryView: View {
                     link("Componentes", .components)
                     link("Abertura", .launch)
                     ForEach(HomeDemo.allCases) { demo in link("Home · \(demo.title)", .home(demo)) }
+                    ForEach(CelebrationDemo.allCases) { demo in link("Celebração · \(demo.rawValue)", .celebration(demo)) }
                 }
                 .padding(Metrics.l)
             }
@@ -56,6 +61,8 @@ struct GalleryView: View {
                 case .launch: LaunchPreview().toolbar(.hidden, for: .navigationBar)
                 case .home(let demo):
                     HomeView(model: demo.model, initialAnchor: Self.scrollArgument, extrasInitiallyExpanded: Self.extrasOpen).toolbar(.hidden, for: .navigationBar)
+                case .celebration(let demo):
+                    CelebrationView(content: demo.content, autoClose: nil) {}.toolbar(.hidden, for: .navigationBar)
                 }
             }
         }
@@ -77,6 +84,28 @@ struct GalleryView: View {
     private func link(_ title: String, _ page: Page) -> some View {
         NavigationLink(value: page) { Text(title) }
             .buttonStyle(SecondaryButtonStyle())
+    }
+}
+
+/// Fictitious celebrations, one per kind, and several moments at once.
+enum CelebrationDemo: String, CaseIterable, Identifiable {
+    case day, milestone, goal, level, many
+    var id: String { rawValue }
+
+    var content: CelebrationContent {
+        let day = DayKey(year: 2027, month: 3, day: 10)
+        let entrega = Milestone(title: "Entregar o capítulo 2")
+        let tcc = Goal(category: CategoryID(), title: "Terminar o TCC", start: day, end: day.endOfYear, kind: .milestones([entrega]))
+        let books = Goal(category: CategoryID(), title: "Ler 12 livros", start: day, end: day.endOfYear, kind: .cumulative(total: 12, unit: "livros"))
+        let state = GameState(goals: [tcc, books])
+        let celebration: Celebration = switch self {
+        case .day: Celebration(main: .dayComplete(day), others: [])
+        case .milestone: Celebration(main: .milestone(goalID: tcc.id, milestoneID: entrega.id), others: [])
+        case .goal: Celebration(main: .goalCompleted(goalID: books.id), others: [])
+        case .level: Celebration(main: .levelUp(level: 4), others: [])
+        case .many: Celebration(main: .levelUp(level: 5), others: [.goalCompleted(goalID: books.id), .dayComplete(day)])
+        }
+        return CelebrationContent.make(celebration, in: state)
     }
 }
 

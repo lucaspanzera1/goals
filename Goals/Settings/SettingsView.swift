@@ -1,9 +1,19 @@
 import Engine
 import SwiftUI
 
-/// Ajustes: when the day changes, and backup.
+/// Ajustes: when the day changes, sound and vibration, and backup.
 struct SettingsView: View {
     @Bindable var session: GameSession
+    let settings: AppSettings
+    @State private var playsSounds: Bool
+    @State private var vibrates: Bool
+
+    init(session: GameSession, settings: AppSettings) {
+        self.session = session
+        self.settings = settings
+        _playsSounds = State(initialValue: settings.playsSounds)
+        _vibrates = State(initialValue: settings.vibrates)
+    }
 
     private var version: String {
         let info = Bundle.main.infoDictionary
@@ -22,6 +32,14 @@ struct SettingsView: View {
                     }
                     .accessibilityIdentifier("settings.dayStart")
                 }
+                FormSection(title: "Sons e vibração") {
+                    CheckRow(title: "Som nas celebrações", subtitle: "Segue a chave de silêncio do iPhone.", isOn: $playsSounds)
+                        .accessibilityIdentifier("settings.sound")
+                    CheckRow(title: "Vibração", subtitle: "Ao concluir uma missão e nas celebrações.", isOn: $vibrates)
+                        .accessibilityIdentifier("settings.vibration")
+                }
+                .onChange(of: playsSounds) { _, on in settings.playsSounds = on }
+                .onChange(of: vibrates) { _, on in settings.vibrates = on }
                 BackupActionsView(store: session.store, safetyCopies: .standard()) { session.reload() }
                 FormSection(title: "Sobre") {
                     Text("Goals \(version)").font(Typography.number)

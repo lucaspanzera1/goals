@@ -6,6 +6,8 @@ struct MainView: View {
     @Bindable var session: GameSession
     let settings: AppSettings
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @State private var feedback: Feedback
     @State private var path: [Route] = []
     @State private var showsWelcome: Bool
     @State private var creatingGoal = false
@@ -20,6 +22,14 @@ struct MainView: View {
         self.session = session
         self.settings = settings
         _showsWelcome = State(initialValue: !settings.hasSeenWelcome && !session.hasContent)
+        _feedback = State(initialValue: Feedback(settings: settings))
+    }
+
+    private var reduceMotion: Bool { systemReduceMotion || MotionOverride.reduce }
+
+    /// A celebration waits until sheets are closed (e.g. the value just typed).
+    private var isPresentingSomething: Bool {
+        creatingGoal || creatingCategory || amountItem != nil || editingGoal != nil || editingMission != nil || showsWelcome
     }
 
     var body: some View {
@@ -42,13 +52,22 @@ struct MainView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .goals: GoalsListView(session: session)
-                case .settings: SettingsView(session: session)
+                case .settings: SettingsView(session: session, settings: settings)
                 case .categories: CategoriesView(session: session)
                 case .allCategories: AllCategoriesView(session: session)
                 }
             }
         }
         .tint(Theme.foreground)
+        .overlay {
+            if let content = session.celebrationContent, !isPresentingSomething {
+                CelebrationView(content: content, autoClose: CelebrationView.standardAutoClose) {
+                    withAnimation(.easeOut(duration: 0.2)) { session.dismissCelebration() }
+                }
+                .transition(.opacity)
+                .onAppear { feedback.celebrate() }
+            }
+        }
         .sheet(isPresented: $creatingGoal) { NewGoalFlow(session: session) }
         .sheet(isPresented: $creatingCategory) {
             NavigationStack {
@@ -61,7 +80,10 @@ struct MainView: View {
             .interactiveDismissDisabled()
         }
         .sheet(item: $amountItem) { item in
-            AmountSheet(item: item) { session.log(missionID: item.id, amount: $0) }
+            AmountSheet(item: item) {
+                session.log(missionID: item.id, amount: $0)
+                if self.item(item.id)?.isDone == true { feedback.missionDone() }
+            }
         }
         .sheet(item: $editingGoal) { GoalEditor(session: session, goal: $0) }
         .sheet(item: $editingMission) { MissionEditor(session: session, existing: $0) }
@@ -82,10 +104,22 @@ struct MainView: View {
         .task(id: session.today) { await waitForNextDay() }
     }
 
+    /// The small moment: the row inverts, a short vibration, and the category bar
+    /// moves (without motion when Reduce Motion is on). Nothing blocks the next tap.
     private func toggle(_ id: UUID) {
-        if session.tap(missionID: id) == .needsValue {
-            amountItem = (session.home.missions + session.home.extras).first { $0.id == id }
+        let result = withAnimation(reduceMotion ? nil : .easeOut(duration: 0.35)) { session.tap(missionID: id) }
+        switch result {
+        case .needsValue:
+            amountItem = item(id)
+        case .done where item(id)?.isDone == true:
+            feedback.missionDone()
+        default:
+            break
         }
+    }
+
+    private func item(_ id: UUID) -> HomeModel.MissionItem? {
+        (session.home.missions + session.home.extras).first { $0.id == id }
     }
 
     private func edit(_ id: UUID) {

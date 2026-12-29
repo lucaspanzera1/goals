@@ -13,6 +13,8 @@ final class GameSession {
     private(set) var today: DayKey
     /// Message for an alert when something could not be saved.
     var failure: String?
+    /// The full-screen celebration waiting to be shown. Several moments at once are one celebration.
+    var celebration: Celebration?
     @ObservationIgnored private let clock: any GameClock
     @ObservationIgnored private let settings: AppSettings
 
@@ -24,6 +26,10 @@ final class GameSession {
         self.engine = engine
         self.today = DayCalendar(timeZone: .current, dayStartHour: settings.dayStartHour).dayKey(for: clock.now)
         ensurePlan()
+        // First launch with celebrations: what already happened is not celebrated.
+        if settings.celebrationMemory == nil {
+            settings.celebrationMemory = .baseline(engine.snapshot(of: state, today: today))
+        }
     }
 
     var balance: GameBalance { engine.balance }
@@ -42,12 +48,16 @@ final class GameSession {
     func refresh() {
         today = calendar.dayKey(for: now)
         ensurePlan()
+        celebrateNewMoments()
     }
 
     /// Reads everything again (after importing a backup).
     func reload() {
         do {
             state = try store.loadState()
+            // An imported history is not celebrated again.
+            let snapshot = engine.snapshot(of: state, today: calendar.dayKey(for: now))
+            settings.celebrationMemory = (settings.celebrationMemory ?? .baseline(snapshot)).including(snapshot)
             refresh()
         } catch {
             failure = "Não foi possível ler os dados salvos."
@@ -110,6 +120,7 @@ final class GameSession {
             state.goals.append(goal)
         }
         ensurePlan()
+        celebrateNewMoments()
     }
 
     func save(mission: Mission) {
@@ -240,6 +251,24 @@ final class GameSession {
 
     func add(_ entry: LogEntry) {
         perform { try store.insert(log: entry) } then: { state.logs.append(entry) }
+        celebrateNewMoments()
+    }
+
+    /// Text of the waiting celebration, with the names of goals and milestones.
+    var celebrationContent: CelebrationContent? {
+        celebration.map { CelebrationContent.make($0, in: state) }
+    }
+
+    func dismissCelebration() { celebration = nil }
+
+    /// Compares the game with what was already celebrated. Undoing removes nothing
+    /// from that memory, so redoing never celebrates twice.
+    private func celebrateNewMoments() {
+        let snapshot = engine.snapshot(of: state, today: today)
+        let (new, memory) = CelebrationPlanner.next(after: snapshot, memory: settings.celebrationMemory ?? .baseline(snapshot))
+        settings.celebrationMemory = memory
+        guard let new else { return }
+        celebration = celebration.map { $0.merged(with: new) } ?? new
     }
 
     func removeLog(id: UUID) {
@@ -298,6 +327,24 @@ final class AppSettings {
     var dayStartHour: Int {
         get { defaults.object(forKey: "dayStartHour") as? Int ?? GameBalance.standard.dayStartHour }
         set { defaults.set(min(23, max(0, newValue)), forKey: "dayStartHour") }
+    }
+
+    /// Sound in the full-screen celebrations (it also follows the silent switch).
+    var playsSounds: Bool {
+        get { defaults.object(forKey: "playsSounds") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "playsSounds") }
+    }
+
+    /// Vibration when a mission is done and in the celebrations.
+    var vibrates: Bool {
+        get { defaults.object(forKey: "vibrates") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "vibrates") }
+    }
+
+    /// What was already celebrated. Nil until the first launch sets a baseline.
+    var celebrationMemory: CelebrationMemory? {
+        get { defaults.data(forKey: "celebrationMemory").flatMap { try? JSONDecoder().decode(CelebrationMemory.self, from: $0) } }
+        set { defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: "celebrationMemory") }
     }
 
     /// The first-launch screen was shown and answered.
