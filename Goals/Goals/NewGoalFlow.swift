@@ -71,6 +71,7 @@ private struct NewGoalDetails: View {
             session.save(goal: goal)
             if session.failure == nil { onDone() }
         }
+        .interactiveDismissDisabled() // a half-filled form is not lost by a swipe; "Cancelar" closes it
     }
 }
 

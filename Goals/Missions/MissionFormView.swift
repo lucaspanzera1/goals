@@ -91,8 +91,10 @@ struct MissionEditor: View {
                 .padding(Metrics.l)
             }
             .scrollDismissesKeyboard(.interactively)
+            .keyboardDoneButton()
             .foregroundStyle(Theme.foreground)
             .screenStyle()
+            .interactiveDismissDisabled()
             .navigationTitle(existing == nil ? "Nova missão" : "Editar missão")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

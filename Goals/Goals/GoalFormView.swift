@@ -46,6 +46,7 @@ struct GoalFormView<Extra: View>: View {
             .padding(Metrics.l)
         }
         .scrollDismissesKeyboard(.interactively)
+        .keyboardDoneButton()
         .foregroundStyle(Theme.foreground)
         .screenStyle()
     }

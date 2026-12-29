@@ -107,3 +107,4 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [Etapa 4] Primeira abertura aparece só com o app vazio e uma vez; "Criar primeira meta", "Importar backup" e "Agora não".
 - 2026-12-29: [Etapa 4] Ajustes nesta etapa: virada do dia e backup. Sons, vibração e notificações chegam com as etapas 5 e 7.
 - 2026-12-29: [Etapa 4] DEBUG: `-uiTestStore <nome>` usa um banco e preferências separados (em tmp), `-uiTestReset` os apaga, `-now AAAA-MM-DDTHH:MM` fixa o relógio. O banco real nunca é tocado por esses argumentos.
+- 2026-12-29: [Etapa 4] Formulários de criação não fecham com o gesto de arrastar (só com "Cancelar"); a edição só bloqueia o gesto se algo mudou. Teclados numéricos ganham "OK" acima do teclado.

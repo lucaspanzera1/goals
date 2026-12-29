@@ -31,6 +31,7 @@ struct GoalEditor: View {
                     closeSection
                 }
             }
+            .interactiveDismissDisabled(draft != GoalDraft(goal: current))
             .navigationTitle("Editar meta")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
