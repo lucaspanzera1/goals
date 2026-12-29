@@ -30,7 +30,7 @@ enum HomeDemo: String, CaseIterable, Identifiable {
                 missions: [
                     item("Ler 15 páginas", .reading, "15/15 páginas", true),
                     item("Treinar", .gym, "0/4 na semana", false),
-                    item("Pesagem semanal", .weight, "0/1", false),
+                    item("Pesagem semanal", .weight, "+10", false),
                 ])
         case .medium:
             return HomeModel(
@@ -39,7 +39,7 @@ enum HomeDemo: String, CaseIterable, Identifiable {
                 missions: [
                     item("Ler 15 páginas", .reading, "10/15 páginas", false),
                     item("Treinar", .gym, "3/4 na semana", true),
-                    item("Revisar matéria da semana", .college, "0/1", false),
+                    item("Revisar matéria da semana", .college, "+20", false),
                 ])
         case .high:
             return HomeModel(
@@ -48,7 +48,7 @@ enum HomeDemo: String, CaseIterable, Identifiable {
                 missions: [
                     item("Ler 15 páginas", .reading, "15/15 páginas", true),
                     item("Treinar", .gym, "4/4 na semana", true),
-                    item("Levar marmita", .food, "0/1", false),
+                    item("Levar marmita", .food, "Feita", true),
                 ])
         case .empty:
             return HomeModel(day: day, yearPercent: nil, level: 1, levelTitle: Levels.title(forLevel: 1), respect: 0,

@@ -85,3 +85,4 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E3] O número grande do ano usa SF Pro com `monospacedDigit` (não SF Mono), para a vírgula não ficar solta; os demais números seguem em SF Mono.
 - 2026-12-29: [E3] Texto grande: 16 pt entre uma área e outra e 4 pt entre o nome e a barra; na missão, a caixa fica centrada na primeira linha do título, e área e progresso começam onde o título começa.
 - 2026-12-29: [E3] Nos tamanhos de acessibilidade, o ícone da área para de crescer no XXXL e o valor no AX1, e nomes de área (uma palavra) encolhem em vez de quebrar.
+- 2026-12-29: [E3] Missão "fiz / não fiz" mostra o respeito que dá ("+20") e, concluída, "Feita"; quantidades e vezes por período seguem com o progresso (`10/15 páginas`, `3/4 na semana`).

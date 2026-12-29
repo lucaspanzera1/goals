@@ -268,10 +268,13 @@ struct MissionRow: View {
         .buttonStyle(PressableStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title), \(area.displayName)")
-        .accessibilityValue(isDone ? "concluída, \(detail)" : detail)
+        .accessibilityValue(isDone ? (detail == MissionRow.doneDetail ? "concluída" : "concluída, \(detail)") : detail)
         .accessibilityAddTraits(isDone ? [.isButton, .isSelected] : .isButton)
         .accessibilityHint(isDone ? "Toque para desfazer" : "Toque para concluir")
     }
+
+    /// Shown on a done "fiz / não fiz" mission instead of the respect it gives.
+    static let doneDetail = "Feita"
 
     private var rowForeground: Color { isDone ? Theme.background : Theme.foreground }
 
