@@ -380,7 +380,8 @@ struct FormFooter: View {
         .padding(.bottom, Metrics.s)
         .frame(maxWidth: .infinity)
         .background(alignment: .top) {
-            Theme.background.overlay(alignment: .top) { Hairline() }
+            // Reaches the screen's bottom edge so the scrolling form never shows below the button.
+            Theme.background.ignoresSafeArea(edges: .bottom).overlay(alignment: .top) { Hairline() }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardShown = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardShown = false }
