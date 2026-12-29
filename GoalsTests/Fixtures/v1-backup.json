@@ -1,0 +1,1063 @@
+{
+  "areaPauses" : [
+    {
+      "area" : "work",
+      "start" : "2027-07-01"
+    },
+    {
+      "area" : "college",
+      "end" : "2027-01-31",
+      "start" : "2027-01-01"
+    }
+  ],
+  "dayPlans" : [
+    {
+      "day" : "2027-01-05",
+      "missionIDs" : [
+        "00000000-0000-0000-0000-000000000004"
+      ]
+    },
+    {
+      "day" : "2027-01-04",
+      "missionIDs" : [
+        "00000000-0000-0000-0000-000000000001",
+        "00000000-0000-0000-0000-000000000002",
+        "00000000-0000-0000-0000-000000000011"
+      ]
+    }
+  ],
+  "exportedAt" : 1805000000000,
+  "format" : "goals-backup",
+  "goals" : [
+    {
+      "area" : "work",
+      "closure" : {
+        "day" : "2027-04-01",
+        "kind" : "removedFromYear"
+      },
+      "end" : "2027-12-31",
+      "id" : "00000000-0000-0000-0000-000000000007",
+      "importance" : 2,
+      "isPinned" : false,
+      "kind" : "cumulative",
+      "pauses" : [
+
+      ],
+      "start" : "2027-01-01",
+      "title" : "Curso",
+      "total" : 40,
+      "unit" : "horas"
+    },
+    {
+      "area" : "food",
+      "closure" : {
+        "day" : "2027-03-01",
+        "kind" : "archived"
+      },
+      "difficulty" : "easy",
+      "end" : "2027-12-31",
+      "id" : "00000000-0000-0000-0000-000000000006",
+      "importance" : 2,
+      "isPinned" : false,
+      "kind" : "recurring",
+      "pauses" : [
+
+      ],
+      "recurrence" : [
+        {
+          "amount" : 8,
+          "effectiveFrom" : "2027-01-01",
+          "period" : "monthly",
+          "target" : "count"
+        }
+      ],
+      "start" : "2027-01-01",
+      "title" : "Marmita"
+    },
+    {
+      "area" : "gym",
+      "difficulty" : "hard",
+      "end" : "2027-12-31",
+      "id" : "00000000-0000-0000-0000-000000000002",
+      "importance" : 2,
+      "isPinned" : false,
+      "kind" : "recurring",
+      "pauses" : [
+        {
+          "end" : "2027-02-07",
+          "start" : "2027-02-01"
+        },
+        {
+          "start" : "2027-06-01"
+        }
+      ],
+      "recurrence" : [
+        {
+          "amount" : 4,
+          "effectiveFrom" : "2027-01-01",
+          "period" : "weekly",
+          "target" : "count"
+        },
+        {
+          "amount" : 1,
+          "effectiveFrom" : "2027-03-08",
+          "period" : "weekdays",
+          "target" : "check",
+          "weekdays" : [
+            1,
+            3,
+            5
+          ]
+        }
+      ],
+      "start" : "2027-01-01",
+      "title" : "Treinar"
+    },
+    {
+      "area" : "reading",
+      "end" : "2027-12-31",
+      "id" : "00000000-0000-0000-0000-000000000003",
+      "importance" : 1,
+      "isPinned" : false,
+      "kind" : "cumulative",
+      "pauses" : [
+
+      ],
+      "start" : "2027-01-01",
+      "title" : "12 livros",
+      "total" : 12,
+      "unit" : "livros"
+    },
+    {
+      "area" : "weight",
+      "end" : "2027-06-30",
+      "id" : "00000000-0000-0000-0000-000000000004",
+      "importance" : 2,
+      "initial" : 68.4,
+      "isPinned" : false,
+      "kind" : "targetValue",
+      "pauses" : [
+
+      ],
+      "recurrence" : [
+        {
+          "amount" : 1,
+          "effectiveFrom" : "2027-01-01",
+          "period" : "weekly",
+          "target" : "check"
+        }
+      ],
+      "smoothsRecentValues" : true,
+      "start" : "2027-01-01",
+      "target" : 74,
+      "title" : "Ganhar peso",
+      "unit" : "kg"
+    },
+    {
+      "area" : "reading",
+      "difficulty" : "medium",
+      "end" : "2027-12-31",
+      "id" : "00000000-0000-0000-0000-000000000001",
+      "importance" : 3,
+      "isPinned" : true,
+      "kind" : "recurring",
+      "pauses" : [
+
+      ],
+      "recurrence" : [
+        {
+          "amount" : 15,
+          "effectiveFrom" : "2027-01-01",
+          "period" : "daily",
+          "target" : "quantity",
+          "unit" : "páginas"
+        },
+        {
+          "amount" : 20,
+          "effectiveFrom" : "2027-02-11",
+          "period" : "daily",
+          "target" : "quantity",
+          "unit" : "páginas"
+        }
+      ],
+      "start" : "2027-01-01",
+      "title" : "Ler todo dia"
+    },
+    {
+      "area" : "college",
+      "end" : "2027-11-30",
+      "id" : "00000000-0000-0000-0000-000000000005",
+      "importance" : 2,
+      "isPinned" : false,
+      "kind" : "milestones",
+      "milestones" : [
+        {
+          "id" : "00000000-0000-0000-0000-000000000051",
+          "title" : "Projeto",
+          "weight" : 1
+        },
+        {
+          "id" : "00000000-0000-0000-0000-000000000052",
+          "title" : "Defesa",
+          "weight" : 3
+        }
+      ],
+      "pauses" : [
+
+      ],
+      "start" : "2027-02-01",
+      "title" : "TCC"
+    }
+  ],
+  "logs" : [
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-18",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001013",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800266400123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-29",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002024",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1801216860123
+    },
+    {
+      "amount" : 2.5,
+      "area" : "work",
+      "contribution" : 0,
+      "day" : "2027-01-20",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000000106",
+      "kind" : "increment",
+      "refID" : "00000000-0000-0000-0000-000000000007",
+      "timestamp" : 1800495600123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-07",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001002",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799316000123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-02-04",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002030",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1801735260123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-19",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002014",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1800352860123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-02",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001028",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801562400123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-09",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001035",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1802167200123
+    },
+    {
+      "amount" : 69.25,
+      "area" : "weight",
+      "contribution" : 0,
+      "day" : "2027-01-12",
+      "difficulty" : "easy",
+      "id" : "00000000-0000-0000-0000-000000003007",
+      "kind" : "measurement",
+      "refID" : "00000000-0000-0000-0000-000000000004",
+      "timestamp" : 1799748120123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-06",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001001",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799229600123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-29",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001024",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801216800123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-13",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001039",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1802512800123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-16",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001011",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800093600123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-31",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001026",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801389600123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-06",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001032",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801908000123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-13",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002008",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1799834460123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-11",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002006",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1799661660123
+    },
+    {
+      "amount" : 1,
+      "area" : "college",
+      "contribution" : 0,
+      "day" : "2027-02-02",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000000104",
+      "kind" : "milestone",
+      "milestoneID" : "00000000-0000-0000-0000-000000000051",
+      "refID" : "00000000-0000-0000-0000-000000000005",
+      "timestamp" : 1801574400123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-31",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002026",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1801389660123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-17",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002012",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1800180060123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-22",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001017",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800612000123
+    },
+    {
+      "amount" : 1,
+      "area" : "reading",
+      "contribution" : 1,
+      "day" : "2027-01-20",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000000105",
+      "kind" : "mission",
+      "linkedGoalID" : "00000000-0000-0000-0000-000000000003",
+      "refID" : "00000000-0000-0000-0000-000000000010",
+      "timestamp" : 1800481200123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-02-02",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002028",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1801562460123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-05",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001000",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799143200123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-07",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001033",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801994400123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-30",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001025",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801303200123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-17",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001012",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800180000123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-10",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001005",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799575200123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-02-08",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002034",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1802080860123
+    },
+    {
+      "amount" : 69.95,
+      "area" : "weight",
+      "contribution" : 0,
+      "day" : "2027-01-26",
+      "difficulty" : "easy",
+      "id" : "00000000-0000-0000-0000-000000003021",
+      "kind" : "measurement",
+      "refID" : "00000000-0000-0000-0000-000000000004",
+      "timestamp" : 1800957720123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-02-12",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002038",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1802426460123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-23",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002018",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1800698460123
+    },
+    {
+      "amount" : 70.30000000000001,
+      "area" : "weight",
+      "contribution" : 0,
+      "day" : "2027-02-02",
+      "difficulty" : "easy",
+      "id" : "00000000-0000-0000-0000-000000003028",
+      "kind" : "measurement",
+      "refID" : "00000000-0000-0000-0000-000000000004",
+      "timestamp" : 1801562520123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-25",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001020",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800871200123
+    },
+    {
+      "amount" : 10,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-04",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000000100",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799056800123
+    },
+    {
+      "amount" : 68.9,
+      "area" : "weight",
+      "contribution" : 0,
+      "day" : "2027-01-05",
+      "difficulty" : "easy",
+      "id" : "00000000-0000-0000-0000-000000003000",
+      "kind" : "measurement",
+      "refID" : "00000000-0000-0000-0000-000000000004",
+      "timestamp" : 1799143320123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-11",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001037",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1802340000123
+    },
+    {
+      "amount" : 70.65,
+      "area" : "weight",
+      "contribution" : 0,
+      "day" : "2027-02-09",
+      "difficulty" : "easy",
+      "id" : "00000000-0000-0000-0000-000000003035",
+      "kind" : "measurement",
+      "refID" : "00000000-0000-0000-0000-000000000004",
+      "timestamp" : 1802167320123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-28",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001023",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801130400123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-15",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001010",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800007200123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-27",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001022",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801044000123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-25",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002020",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1800871260123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-04",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001030",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801735200123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-21",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002016",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1800525660123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-09",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002004",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1799488860123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-15",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002010",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1800007260123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-02-10",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002036",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1802253660123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-19",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001014",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800352800123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-13",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001008",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799834400123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-24",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001019",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800784800123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-21",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001016",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800525600123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-09",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001004",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799488800123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-12",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001038",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1802426400123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-10",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001036",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1802253600123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-27",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002022",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1801044060123
+    },
+    {
+      "amount" : 68.9,
+      "area" : "weight",
+      "contribution" : 0,
+      "day" : "2027-01-04",
+      "difficulty" : "easy",
+      "id" : "00000000-0000-0000-0000-000000000103",
+      "kind" : "measurement",
+      "refID" : "00000000-0000-0000-0000-000000000004",
+      "timestamp" : 1799064000123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-08",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001034",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1802080800123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-12",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001007",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799748000123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-20",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001015",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800439200123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-23",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001018",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800698400123
+    },
+    {
+      "amount" : 5.5,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-04",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000000101",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799074800123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-14",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001009",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799920800123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-05",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001031",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801821600123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-26",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001021",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1800957600123
+    },
+    {
+      "amount" : 69.60000000000001,
+      "area" : "weight",
+      "contribution" : 0,
+      "day" : "2027-01-19",
+      "difficulty" : "easy",
+      "id" : "00000000-0000-0000-0000-000000003014",
+      "kind" : "measurement",
+      "refID" : "00000000-0000-0000-0000-000000000004",
+      "timestamp" : 1800352920123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-07",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002002",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1799316060123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-05",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002000",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1799143260123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-01-04",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000000102",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1799062800123
+    },
+    {
+      "amount" : 1,
+      "area" : "gym",
+      "contribution" : 0,
+      "day" : "2027-02-06",
+      "difficulty" : "hard",
+      "id" : "00000000-0000-0000-0000-000000002032",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000002",
+      "timestamp" : 1801908060123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-01",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001027",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801476000123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-02-03",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001029",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1801648800123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-08",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001003",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799402400123
+    },
+    {
+      "amount" : 20,
+      "area" : "reading",
+      "contribution" : 0,
+      "day" : "2027-01-11",
+      "difficulty" : "medium",
+      "id" : "00000000-0000-0000-0000-000000001006",
+      "kind" : "mission",
+      "refID" : "00000000-0000-0000-0000-000000000001",
+      "timestamp" : 1799661600123
+    }
+  ],
+  "missions" : [
+    {
+      "area" : "reading",
+      "contribution" : 1,
+      "createdOn" : "2027-01-04",
+      "difficulty" : "hard",
+      "goalID" : "00000000-0000-0000-0000-000000000003",
+      "id" : "00000000-0000-0000-0000-000000000010",
+      "isPinned" : false,
+      "recurrence" : [
+        {
+          "amount" : 1,
+          "effectiveFrom" : "2027-01-04",
+          "period" : "monthly",
+          "target" : "check"
+        }
+      ],
+      "schedule" : "recurring",
+      "title" : "Terminar um livro"
+    },
+    {
+      "area" : "work",
+      "contribution" : 0,
+      "createdOn" : "2027-01-04",
+      "difficulty" : "medium",
+      "due" : "2027-01-15",
+      "id" : "00000000-0000-0000-0000-000000000011",
+      "isPinned" : false,
+      "schedule" : "once",
+      "title" : "Entregar relatório"
+    },
+    {
+      "archivedOn" : "2027-02-01",
+      "area" : "work",
+      "contribution" : 0,
+      "createdOn" : "2027-01-04",
+      "difficulty" : "easy",
+      "id" : "00000000-0000-0000-0000-000000000012",
+      "isPinned" : true,
+      "schedule" : "once",
+      "title" : "Antiga"
+    }
+  ],
+  "version" : 1
+}
