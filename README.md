@@ -17,6 +17,10 @@ Packages/Engine/       pacote local com dois módulos em Swift puro, com testes:
                          Engine: regras do jogo
                          Backup: formato JSON versionado do backup (e forma dos dados salvos)
 Goals/Persistence/     SwiftData: esquema versionado (SchemaV1), plano de migração, GameStore
+Goals/DesignSystem/    tokens da marca (cores, tipografia, medidas) e componentes
+Goals/Home/            Home (por enquanto estática)
+Goals/Gallery/         galeria de componentes, só em DEBUG
+goals-marca/           arquivos da marca (ícone, símbolo, SVGs)
 Config/                xcconfig compartilhado; Local.xcconfig é pessoal e ignorado pelo git
 scripts/               test.sh e checagem de pureza do motor
 docs/DECISIONS.md      decisões não óbvias, uma linha cada
@@ -41,6 +45,16 @@ Tudo fica no aparelho, em SwiftData. Por enquanto, a tela inicial provisória te
 Antes de apagar o app, exporte um backup. Backups nunca devem ser comitados (`goals-backup-*.json`, `goals-dados-brutos-*.json` e os antigos `cem-backup-*.json` estão no `.gitignore`).
 
 Em DEBUG, o argumento de inicialização `-previewPendingImport` abre a confirmação com dados fictícios, para capturas de tela.
+
+## Galeria (DEBUG)
+
+Em Product › Scheme › Edit Scheme › Arguments, adicione `-gallery` seguido da página:
+
+- `tokens` e `components`: cores, tipografia e componentes
+- `launch`: a tela de abertura
+- `home-low`, `home-medium`, `home-high`, `home-empty`: a Home com dados fictícios
+
+Opcional: `-scroll attributes|missions|bottom` abre a Home já rolada até esse ponto. `-previewRecovery` abre a tela de recuperação com dados inválidos em memória.
 
 ## Testes
 

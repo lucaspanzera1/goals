@@ -70,3 +70,12 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E2] A abertura usa `LaunchMark` (símbolo preto no claro e branco no escuro, 96 pt) sobre `LaunchBackground` (#FFFFFF / #0A0A0A): telas de abertura não aplicam tint de template.
 - 2026-12-29: [E2] As chaves da abertura ficam em `Config/Goals-Info.plist`, mesclado ao Info.plist gerado; fora da pasta sincronizada para não virar recurso.
 - 2026-12-29: [E2] Skyline removido do projeto; as barras de atributos são o elemento principal da Home.
+- 2026-12-29: [Etapa 3] Tema claro: fundo #FFFFFF, texto #0A0A0A, secundário #5C5C5C, linhas #D9D9D9. Escuro: fundo #0A0A0A, texto #FFFFFF, secundário #D9D9D9, linhas #5C5C5C.
+- 2026-12-29: [Etapa 3] Números e rótulos em SF Mono (`design: .monospaced`), texto em SF Pro; cantos retos; linhas de 1 pt.
+- 2026-12-29: [Etapa 3] 100% do ano em 56 pt escalável; se não couber ao lado de nível e respeito, eles descem para baixo dele.
+- 2026-12-29: [Etapa 3] A partir do tamanho de texto XXL, barras e missões passam a ocupar duas linhas, para não quebrar palavras.
+- 2026-12-29: [Etapa 3] Missão concluída: fundo e texto invertidos; a marcação é um quadrado.
+- 2026-12-29: [Etapa 3] Data da Home em formato curto maiúsculo ("TER 29 DEZ"); o VoiceOver lê a data por extenso.
+- 2026-12-29: [Etapa 3] Ícones das áreas em SF Symbols: graduationcap, briefcase, dumbbell, book, fork.knife, scalemass.
+- 2026-12-29: [Etapa 3] Galeria só em DEBUG, aberta com `-gallery <página>` e `-scroll <âncora>`; a Home dela é estática e com dados fictícios.
+- 2026-12-29: [Etapa 3] As telas temporárias (início, recuperação, erro) já usam os tokens; o vermelho de "Substituir" segue como única exceção.
