@@ -142,7 +142,8 @@ struct HomeView: View {
         }
         .contextMenu {
             if let note = mission.periodNote {
-                Section(note) {}
+                // An empty titled Section is dropped by the menu; a Text shows as a plain line.
+                Section { Text(note) }
             }
             if mission.acceptsAmount, let onEnterAmount {
                 Button("Informar valor", systemImage: "number") { onEnterAmount(mission) }
