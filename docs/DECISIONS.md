@@ -25,16 +25,18 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E0] Os 80% e as tolerâncias ficam no `GameBalance`.
 - 2026-12-29: `DayKey` guarda dias desde 1970-01-01; a conversão de `Date` passa por `DayCalendar` (fuso + hora da virada), imune a horário de verão.
 - 2026-12-29: Tipos do motor ainda não são `Codable`; o formato salvo e o do backup são decididos na Etapa 2.
-- 2026-12-29: Estado salvo da meta é ativa/pausada/arquivada; "concluída" é derivada do histórico, para que desfazer funcione.
-- 2026-12-29: `archivedOn` é o primeiro dia inativo; o plano da meta termina na véspera.
-- 2026-12-29: Meta `recurring` arquivada conta no 100% só com os períodos até a véspera do arquivamento.
-- 2026-12-29: Meta de outro tipo arquivada continua no 100% do ano do prazo, com o progresso congelado (a confirmar).
+- 2026-12-29: Estado salvo da meta é ativa/pausada mais um encerramento opcional (arquivada ou tirada do ano); "concluída" é derivada do histórico, para que desfazer funcione.
+- 2026-12-29: O dia do encerramento é o primeiro dia inativo: a meta gera missões até a véspera, e registros a partir dele não contam para o progresso.
+- 2026-12-29: [E1] Arquivar: a meta continua no 100% com o progresso congelado; em `recurring`, todos os períodos até o prazo original seguem planejados, e os posteriores ao arquivamento valem 0.
+- 2026-12-29: [E1] Tirar do ano: a meta sai do 100% (progresso e peso), mantendo histórico, atributos e respeito já ganhos; a confirmação fica na interface.
+- 2026-12-29: [E1] Nenhum encerramento dá os +500; os dois são desfeitos voltando o encerramento para nulo. Meta concluída antes de ser encerrada mantém o bônus já ganho.
 - 2026-12-29: Na média de cumprimento, cada período pesa a fração de dias planejados e não pausados (semana parcial de 3 dias pesa 3/7).
 - 2026-12-29: Alvo proporcional em número de vezes arredonda para o mais próximo (meio para cima), com mínimo de 1.
 - 2026-12-29: Pausa reduz o alvo do período na proporção dos dias pausados; período todo pausado sai da conta; registro feito num dia pausado ainda conta.
 - 2026-12-29: Período que cruza a virada do ano é dividido; no 100% de cada ano só contam os registros da parte daquele ano.
 - 2026-12-29: Registro em dia não agendado (dias específicos) evita a queda, mas não dá ganho nem respeito.
-- 2026-12-29: Missão semanal/mensal conta como "feita hoje" se houve registro hoje ou se o alvo do período já foi batido (vale para o bônus de dia completo).
+- 2026-12-29: Missão semanal/mensal conta como "feita hoje" se houve registro hoje ou se o alvo do período já foi batido.
+- 2026-12-29: [E1] Dia completo exige também pelo menos um registro de uma das missões principais naquele dia; vale uma vez por dia (se houver mais de um plano no dia, vale o último).
 - 2026-12-29: A pesagem semanal é um `checkIn` da meta `targetValue` e gera a própria missão; ela conta para a tolerância de queda da área.
 - 2026-12-29: Toda medição dá ganho de missão fácil, no máximo 1x por dia por meta, com ou sem `checkIn`.
 - 2026-12-29: O dia de hoje nunca causa queda; só dias já encerrados entram na contagem.

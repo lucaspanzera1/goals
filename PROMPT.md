@@ -1,6 +1,6 @@
 # Projeto: app iOS de metas pessoais gamificado (nome provisório: "Cem")
 
-Especificação viva do projeto. Regras alteradas depois da Etapa 0 estão marcadas com **[E0]**; o histórico fica na seção 11 e em `docs/DECISIONS.md`.
+Especificação viva do projeto. Regras alteradas nas revisões estão marcadas com **[E0]** (Etapa 0) e **[E1]** (Etapa 1); o histórico fica nas seções 11 e 12 e em `docs/DECISIONS.md`.
 
 Você vai construir, por etapas, um app iOS nativo para iPhone. É de uso pessoal, para um único usuário: eu. Não vai para a App Store, não tem login, não tem backend.
 
@@ -44,7 +44,7 @@ Preenchidas por mim. **Se algo estiver em branco, não invente**: o app deve per
 ## 4. Modelo de domínio
 
 - **Area**: as seis áreas fixas. Pode ser pausada (ex.: Faculdade nas férias).
-- **Goal** (meta): área, título, início, fim, importância de 1 a 3, estado (ativa, pausada, concluída, arquivada) e um tipo:
+- **Goal** (meta): área, título, início, fim, importância de 1 a 3, estado (ativa, pausada, concluída, arquivada, tirada do ano) e um tipo:
   - **[E0]** Datas padrão: início hoje e fim em 31 de dezembro do ano corrente. Nos últimos 30 dias do ano, o padrão passa a ser de 1º de janeiro a 31 de dezembro do ano seguinte, mas posso escolher começar hoje.
   - `recurring`: atingir um alvo a cada período. Ex.: ler 15 páginas por dia, treinar 4 vezes por semana, terminar 1 livro por mês. Detalhes logo abaixo.
   - `cumulative`: somar até um total. Ex.: 12 livros.
@@ -85,17 +85,22 @@ Reúna todas as constantes em um único `GameBalance`, inclusive os 80% e as tol
 
 **Respeito** (não tem queda nem penalidade; é bônus e não entra no 100%)
 - Missão fácil 10, média 20, difícil 35.
-- **[E0]** Completar todas as missões principais do dia, sejam quantas forem: +15. Não vale com zero missões principais.
+- **[E0]** Completar todas as missões principais do dia, sejam quantas forem: +15. Não vale com zero missões principais. **[E1]** Exige também pelo menos um registro feito naquele dia, e o bônus vale uma vez por dia.
 - Concluir etapa: +100. Concluir meta: +500.
 - **[E0]** Desfazer uma ação devolve o respeito dela e pode baixar o nível. Refazer não repete a celebração.
 - Respeito total para chegar ao nível `n`: `50 * n * (n - 1)`. Crie títulos originais e bem-humorados em português para os níveis.
 
 **[E0] Conclusão de meta `recurring`**
 - É concluída quando o prazo termina com pelo menos 80% de cumprimento, e aí entram os +500.
-- Encerrar antes é permitido, mas arquiva a meta sem bônus.
+- Encerrar antes é permitido, sem bônus. **[E1]** Ver "Encerrar meta antes de concluir" abaixo.
+
+**[E1] Encerrar meta antes de concluir** (todos os tipos; duas ações diferentes)
+- **Arquivar:** continua no 100% do ano, com o progresso congelado. Em metas `recurring`, o cálculo usa todos os períodos planejados até o prazo original, e os posteriores ao arquivamento valem 0. Arquivar cedo nunca pode inflar o número.
+- **Tirar do ano:** pede confirmação e remove a meta do 100%, tanto do progresso quanto do peso na média. Mantém histórico, atributos e respeito já ganhos.
+- Nenhuma das duas dá os +500, e as duas podem ser desfeitas.
 
 **100% do ano**
-- Média do progresso das metas não pausadas, ponderada pela importância. Sempre entre 0 e 100, com uma casa decimal. Sem metas, mostrar um convite para criar a primeira, não "0%" nem erro.
+- Média do progresso das metas não pausadas e não tiradas do ano, ponderada pela importância. Sempre entre 0 e 100, com uma casa decimal. Sem metas, mostrar um convite para criar a primeira, não "0%" nem erro.
 - **[E0]** Quais metas entram em cada ano: metas `recurring` contam em cada ano só com os períodos daquele ano. Os outros tipos contam apenas no ano do prazo, com o progresso total. As demais aparecem em Metas, fora do 100%.
 - `cumulative`: soma / total.
 - `targetValue`: `(atual - inicial) / (alvo - inicial)`. Deve funcionar para alvo maior ou menor que o inicial e tratar alvo igual ao inicial como dado inválido. Para peso, "atual" é a média das medições dos últimos 7 dias ou, sem nenhuma nesse período, a última medição.
@@ -158,10 +163,10 @@ Projeto, `.gitignore`, alvos de app e testes, estrutura de pastas, README. Apres
 
 ### Etapa 1: Motor do jogo
 Domínio e regras da seção 5 em Swift puro, com testes.
-**Pronto quando:** há testes para ganho, queda, piso, pausa, desfazer, os quatro tipos de meta, alvo menor que o inicial, metas diárias, de dias específicos, semanais e mensais, registro parcial, período acima do alvo, mudança de alvo no meio do período, meta criada no meio do ano, nenhuma meta, virada às 03:00 e virada de ano. **[E0]** Também para as regras da seção 11.
+**Pronto quando:** há testes para ganho, queda, piso, pausa, desfazer, os quatro tipos de meta, alvo menor que o inicial, metas diárias, de dias específicos, semanais e mensais, registro parcial, período acima do alvo, mudança de alvo no meio do período, meta criada no meio do ano, nenhuma meta, virada às 03:00 e virada de ano. **[E0]** Também para as regras das seções 11 e 12.
 
 ### Etapa 2: Persistência e backup
-SwiftData com esquema versionado e exportação/importação em JSON versionado. O backup vem cedo porque posso precisar reinstalar o app.
+SwiftData com esquema versionado e exportação/importação em JSON versionado. O backup vem cedo porque posso precisar reinstalar o app. **[E1]** O backup preserva metas arquivadas e tiradas do ano, pausas, planos do dia e o histórico de mudanças de alvo e frequência.
 **Pronto quando:** exportar, apagar tudo e importar devolve o mesmo estado, comprovado por teste. Arquivo inválido não altera nada. Importar pede confirmação antes de substituir dados.
 
 ### Etapa 3: Identidade visual
@@ -192,7 +197,7 @@ Leitura de treinos e peso pelo HealthKit, somente leitura e sem duplicar registr
 
 ## 10. Estado
 
-Etapa 0 aprovada em 2026-12-29.
+Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes da seção 12.
 
 ## 11. Regras acordadas na revisão da Etapa 0 (2026-12-29)
 
@@ -206,3 +211,12 @@ Etapa 0 aprovada em 2026-12-29.
 8. Pesagem é missão fácil da área Peso, com ganho no máximo uma vez por dia e independente do valor; padrão sugerido: semanal.
 9. Bônus de dia completo: todas as missões principais, quantas forem; não vale com zero.
 10. Progresso de `recurring` no 100%: `min(1, cumprimento / 0,8)`; o ritmo compara o cumprimento real com 80% dos períodos já passados.
+
+## 12. Ajustes da revisão da Etapa 1 (2026-12-29)
+
+1. Encerrar meta antes de concluir, para todos os tipos, tem duas ações:
+   - **Arquivar:** continua no 100% com o progresso congelado; em `recurring`, os períodos planejados vão até o prazo original e os posteriores ao arquivamento valem 0.
+   - **Tirar do ano:** com confirmação, sai do 100% (progresso e peso), mantendo histórico, atributos e respeito já ganhos.
+   - Nenhuma dá os +500; as duas podem ser desfeitas.
+2. Dia completo exige também pelo menos um registro feito naquele dia; o bônus vale uma vez por dia.
+3. As demais decisões da Etapa 1 foram aceitas.
