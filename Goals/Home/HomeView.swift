@@ -12,6 +12,8 @@ struct HomeModel {
         /// Quantities and measurements: a long press asks for a value.
         var acceptsAmount = false
         var unit: String?
+        /// `Semana curta: 3 em vez de 4`, when the period target is reduced.
+        var periodNote: String?
     }
 
     let day: DayKey
@@ -139,6 +141,9 @@ struct HomeView: View {
             onToggleMission(mission.id)
         }
         .contextMenu {
+            if let note = mission.periodNote {
+                Section(note) {}
+            }
             if mission.acceptsAmount, let onEnterAmount {
                 Button("Informar valor", systemImage: "number") { onEnterAmount(mission) }
             }

@@ -29,7 +29,8 @@ enum HomeBuilder {
                 HomeModel.MissionItem(id: $0.id, title: $0.title, area: $0.area,
                                       detail: MissionDetail.text($0, balance: balance), isDone: QuickLog.showsDone($0),
                                       acceptsAmount: $0.rule?.target.isQuantity == true || $0.isMeasurement,
-                                      unit: $0.isMeasurement ? measurementUnit(of: $0.id, in: state) : $0.unit)
+                                      unit: $0.isMeasurement ? measurementUnit(of: $0.id, in: state) : $0.unit,
+                                      periodNote: MissionDetail.shortPeriodNote($0))
             }
         }
 
@@ -70,6 +71,20 @@ enum MissionDetail {
         case .quantity(_, let unit):
             return "\(Formatting.amount(status.done))/\(Formatting.amount(status.target)) \(unit)"
         }
+    }
+
+    /// Why the target is lower this week or month: `Semana curta: 3 em vez de 4`.
+    /// Nil when the period is whole.
+    static func shortPeriodNote(_ status: MissionStatus) -> String? {
+        guard let rule = status.rule, status.target < status.fullTarget - 1e-9 else { return nil }
+        let name: String
+        switch rule.period {
+        case .weekly: name = "Semana curta"
+        case .monthly: name = "Mês curto"
+        case .daily, .weekdays: return nil
+        }
+        let unit = status.unit.map { " \($0)" } ?? ""
+        return "\(name): \(Formatting.amount(status.target)) em vez de \(Formatting.amount(status.fullTarget))\(unit)"
     }
 
     static func suffix(_ period: PeriodKind) -> String {

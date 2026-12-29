@@ -8,8 +8,10 @@ public struct MissionStatus: Hashable, Sendable, Identifiable {
     public var difficulty: Difficulty
     /// Done in the current period (times or quantity).
     public var done: Double
-    /// Target of the current period.
+    /// Target of the current period (reduced in proportion in a short week or month).
     public var target: Double
+    /// Target of a whole period, as set in the goal or mission.
+    public var fullTarget: Double
     public var unit: String?
     public var isMet: Bool
     public var isDoneToday: Bool
@@ -118,7 +120,8 @@ public enum DayPlanner {
         var isMeasurement = false
         if case .checkIn = s.kind { isMeasurement = true }
         return MissionStatus(
-            id: s.id, area: s.area, title: s.title, difficulty: s.difficulty, done: done, target: target, unit: unit,
+            id: s.id, area: s.area, title: s.title, difficulty: s.difficulty, done: done, target: target,
+            fullTarget: rule?.target.amount ?? target, unit: unit,
             isMet: isMet, isDoneToday: doneToday, risk: risk, isAtRisk: atRisk, isPinned: s.isPinned,
             importance: s.importance, isMultiDay: multiDay, rule: rule, isMeasurement: isMeasurement
         )

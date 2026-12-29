@@ -9,6 +9,8 @@ struct GoalFormView<Extra: View>: View {
     let existing: Goal?
     let saveTitle: String
     let onSave: (Goal) -> Void
+    /// Explains a reduced target this period (editing only).
+    var targetNote: String?
     @ViewBuilder var extra: Extra
 
     private var defaultRange: ClosedRange<DayKey> { GoalDefaults.dateRange(today: today) }
@@ -74,7 +76,8 @@ struct GoalFormView<Extra: View>: View {
             FormSection(title: "Dias") { WeekdayPicker(selection: $draft.weekdays) }
         }
         FormSection(title: "Meta \(draft.frequency.periodName)",
-                    note: hasStarted ? "Mudanças de alvo ou de dias valem a partir do próximo período." : nil) {
+                    note: [targetNote, hasStarted ? "Mudanças de alvo ou de dias valem a partir do próximo período." : nil]
+                        .compactMap { $0 }.joined(separator: "\n").nilIfEmpty) {
             ChoiceBar(options: TargetKind.allCases, selection: $draft.target, title: \.title)
             switch draft.target {
             case .check:
@@ -166,6 +169,10 @@ struct GoalFormView<Extra: View>: View {
             DayField(label: "Prazo", day: $draft.end)
         }
     }
+}
+
+extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }
 
 extension GoalFormView where Extra == EmptyView {

@@ -121,4 +121,15 @@ struct GameEngineTests {
         #expect(engine.yearSummary(of: GameState(), year: 2027, today: jan4) == .noGoals)
         #expect(engine.proposePlan(for: GameState(), today: jan4) == ProposedPlan(main: [], extras: []))
     }
+
+    @Test func shortWeekKeepsTheFullTargetForExplaining() throws {
+        // Goal starts on Wednesday: 5 of 7 days → round(4 × 5/7) = 3.
+        let wednesday = F.day(2027, 3, 10)
+        let g = F.recurring(.gym, .weekly, .count(4), from: wednesday, to: F.day(2027, 12, 31))
+        let status = try #require(DayPlanner.statuses(in: GameState(goals: [g]), today: wednesday).first)
+        #expect(status.target == 3)
+        #expect(status.fullTarget == 4)
+        let next = try #require(DayPlanner.statuses(in: GameState(goals: [g]), today: F.day(2027, 3, 15)).first)
+        #expect(next.target == 4 && next.fullTarget == 4)
+    }
 }

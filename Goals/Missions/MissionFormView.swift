@@ -27,6 +27,9 @@ struct MissionEditor: View {
     }
 
     private var linkedGoal: Goal? { draft.goalID.flatMap(session.goal) }
+    private var periodNote: String? {
+        existing.flatMap { m in session.statuses.first { $0.id == m.id } }.flatMap(MissionDetail.shortPeriodNote)
+    }
     private var problems: [String] { draft.problems(linkedGoal: linkedGoal) }
 
     var body: some View {
@@ -49,7 +52,7 @@ struct MissionEditor: View {
                         }
                     }
                     if let frequency = draft.when.frequency {
-                        FormSection(title: "Meta \(frequency.periodName)") {
+                        FormSection(title: "Meta \(frequency.periodName)", note: periodNote) {
                             ChoiceBar(options: TargetKind.allCases, selection: $draft.target, title: \.title)
                             if draft.target == .count {
                                 StepperRow(label: "Vezes", value: $draft.count, range: 1...50).padding(.top, Metrics.xs)

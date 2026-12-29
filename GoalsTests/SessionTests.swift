@@ -158,6 +158,24 @@ struct MissionDetailTests {
         return MissionDetail.text(status)
     }
 
+    @Test func shortWeekIsExplained() throws {
+        let wednesday = DayKey(year: 2027, month: 3, day: 10)
+        let goal = Goal(area: .gym, title: "Treinar", start: wednesday, end: wednesday.endOfYear,
+                        kind: .recurring(Recurrence(RecurrenceRule(period: .weekly, target: .count(4)), from: wednesday), difficulty: .medium))
+        let status = try #require(GameEngine().missionStatuses(in: GameState(goals: [goal]), today: wednesday).first)
+        #expect(MissionDetail.shortPeriodNote(status) == "Semana curta: 3 em vez de 4")
+        let model = HomeBuilder.model(state: GameState(goals: [goal]), today: wednesday, plan: nil, engine: GameEngine())
+        #expect(model.extras.first?.periodNote == "Semana curta: 3 em vez de 4")
+        let whole = try #require(GameEngine().missionStatuses(in: GameState(goals: [goal]), today: DayKey(year: 2027, month: 3, day: 15)).first)
+        #expect(MissionDetail.shortPeriodNote(whole) == nil)
+
+        let reading = Goal(area: .reading, title: "Ler", start: DayKey(year: 2027, month: 3, day: 21), end: wednesday.endOfYear,
+                           kind: .recurring(Recurrence(RecurrenceRule(period: .monthly, target: .quantity(300, unit: "páginas")), from: DayKey(year: 2027, month: 3, day: 21)), difficulty: .medium))
+        let month = try #require(GameEngine().missionStatuses(in: GameState(goals: [reading]), today: DayKey(year: 2027, month: 3, day: 21)).first)
+        #expect(MissionDetail.shortPeriodNote(month)?.hasPrefix("Mês curto: ") == true)
+        #expect(MissionDetail.shortPeriodNote(month)?.hasSuffix("em vez de 300 páginas") == true)
+    }
+
     @Test func checkShowsRespectThenDone() {
         #expect(text(.daily, .check) == "+20")
         #expect(text(.daily, .check, difficulty: .hard) == "+35")

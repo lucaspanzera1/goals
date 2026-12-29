@@ -19,13 +19,16 @@ struct GoalEditor: View {
     }
 
     private var current: Goal { session.goal(goal.id) ?? goal }
+    private var periodNote: String? {
+        session.statuses.first { $0.id == goal.id }.flatMap(MissionDetail.shortPeriodNote)
+    }
 
     var body: some View {
         NavigationStack {
-            GoalFormView(draft: $draft, today: session.today, existing: current, saveTitle: "Salvar") { edited in
+            GoalFormView(draft: $draft, today: session.today, existing: current, saveTitle: "Salvar", onSave: { edited in
                 session.save(goal: edited)
                 if session.failure == nil { dismiss() }
-            } extra: {
+            }, targetNote: periodNote) {
                 VStack(alignment: .leading, spacing: Metrics.l) {
                     progressSection
                     closeSection
