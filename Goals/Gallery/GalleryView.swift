@@ -137,7 +137,7 @@ private struct ComponentsPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Metrics.l) {
                 SectionLabel("Barra de 10 segmentos")
-                ForEach([0.2, 3.5, 7.0, 9.6], id: \.self) { SegmentBar(fill: AttributeLevel(exact: $0).fill) }
+                ForEach([0.1, 0.2, 3.5, 7.0, 9.6], id: \.self) { SegmentBar(fill: AttributeLevel(exact: $0).fill) }
                 SectionLabel("Atributo")
                 AttributeRow(area: .reading, level: 4.3)
                 SectionLabel("Ano")

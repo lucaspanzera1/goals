@@ -76,4 +76,13 @@ struct DesignSystemTests {
         #expect(reading.display == 0)
         #expect(abs(reading.exact - 0.2) < 1e-9) // medium mission: +2 of 100
     }
+
+    @Test func smallFillStaysVisibleInsideTheOutline() {
+        // 1 point of 100 = 0.1 of a segment: 1.8 pt of an 18 pt segment, drawn as 2 pt.
+        #expect(SegmentBar.fillWidth(amount: 0.1, innerWidth: 18) == 2)
+        #expect(SegmentBar.fillWidth(amount: 0, innerWidth: 18) == 0)
+        #expect(SegmentBar.fillWidth(amount: 0.5, innerWidth: 18) == 9)
+        #expect(SegmentBar.fillWidth(amount: 1, innerWidth: 18) == 18)
+        #expect(SegmentBar.fillWidth(amount: 0.05, innerWidth: 1) == 1)
+    }
 }

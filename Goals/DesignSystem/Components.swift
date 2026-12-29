@@ -177,17 +177,30 @@ struct SegmentBar: View {
             ForEach(0..<total, id: \.self) { index in
                 let amount = min(1, max(0, fill - Double(index)))
                 Rectangle()
-                    .fill(Color.clear)
-                    .overlay(alignment: .leading) {
-                        Rectangle()
-                            .fill(Theme.foreground)
-                            .scaleEffect(x: amount, y: 1, anchor: .leading)
+                    .strokeBorder(amount >= 1 ? Theme.foreground : Theme.secondary, lineWidth: Metrics.hairline)
+                    .overlay {
+                        // The fill sits inside the outline, so a small value is never hidden by it.
+                        GeometryReader { geo in
+                            let inset = Metrics.hairline
+                            let inner = CGSize(width: max(0, geo.size.width - 2 * inset), height: max(0, geo.size.height - 2 * inset))
+                            Rectangle()
+                                .fill(Theme.foreground)
+                                .frame(width: Self.fillWidth(amount: amount, innerWidth: inner.width), height: inner.height)
+                                .offset(x: inset, y: inset)
+                        }
                     }
-                    .overlay(Rectangle().strokeBorder(amount >= 1 ? Theme.foreground : Theme.secondary, lineWidth: Metrics.hairline))
             }
         }
         .frame(height: height)
         .accessibilityHidden(true)
+    }
+
+    /// Smallest fill drawn for a value above zero, so 1 point of 100 still shows.
+    static let minVisibleFill: CGFloat = 2
+
+    static func fillWidth(amount: Double, innerWidth: CGFloat) -> CGFloat {
+        guard amount > 0, innerWidth > 0 else { return 0 }
+        return min(innerWidth, max(minVisibleFill, innerWidth * amount))
     }
 }
 
