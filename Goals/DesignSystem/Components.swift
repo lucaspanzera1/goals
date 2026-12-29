@@ -204,9 +204,18 @@ struct SegmentBar: View {
     }
 }
 
-/// Icon, area name, segment bar and `4/10`.
+/// Name and icon of a category, as shown next to bars and missions.
+struct CategoryLabel: Hashable {
+    let name: String
+    let icon: String
+
+    /// The icon to draw: unknown ones become the default.
+    var symbol: String { IconCatalog.symbol(icon) }
+}
+
+/// Icon, category name, segment bar and `4/10`.
 struct AttributeRow: View {
-    let area: Area
+    let category: CategoryLabel
     let level: AttributeLevel
     @Environment(\.dynamicTypeSize) private var typeSize
     // The icon stops growing at XXXL, leaving room for the name.
@@ -216,7 +225,7 @@ struct AttributeRow: View {
     var body: some View {
         Group {
             if typeSize.prefersStackedRows {
-                // Name close to its own bar; the list adds more space between areas.
+                // Name close to its own bar; the list adds more space between categories.
                 VStack(alignment: .leading, spacing: Metrics.xxs) {
                     HStack(spacing: Metrics.xs) { icon; name; Spacer(); score }
                     SegmentBar(fill: level.fill)
@@ -233,12 +242,12 @@ struct AttributeRow: View {
         .frame(minHeight: Metrics.minTouch)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(area.displayName)
+        .accessibilityLabel(category.name)
         .accessibilityValue(level.spoken)
     }
 
     private var icon: some View {
-        Image(systemName: area.symbolName)
+        Image(systemName: category.symbol)
             .font(Typography.body)
             .frame(width: min(iconWidth, 34))
             .foregroundStyle(Theme.foreground)
@@ -246,8 +255,8 @@ struct AttributeRow: View {
     }
 
     private var name: some View {
-        // Area names are single words: shrink a little rather than split them.
-        Text(area.displayName)
+        // Names are short: shrink a little rather than split them.
+        Text(category.name)
             .font(Typography.body)
             .foregroundStyle(Theme.foreground)
             .lineLimit(1)
@@ -271,7 +280,7 @@ struct AttributeRow: View {
 
 // MARK: - Year progress
 
-/// The year percentage, big, with level and respect beside it.
+/// The year percentage, big, with the level, its title and a thin bar to the next level beside it.
 struct YearProgressBlock: View {
     enum Headline: Equatable {
         case percent(Double)
@@ -282,7 +291,8 @@ struct YearProgressBlock: View {
     let headline: Headline
     let level: Int
     let levelTitle: String
-    let respect: Int
+    /// 0...1, share of the way to the next level.
+    let levelProgress: Double
     @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = Typography.heroSize
 
     var body: some View {
@@ -292,7 +302,7 @@ struct YearProgressBlock: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(headlineSpoken)
-        .accessibilityValue("Nível \(level), \(levelTitle). \(Formatting.integer(respect)) de respeito")
+        .accessibilityValue("Nível \(level), \(levelTitle). \(LevelBar.spoken(levelProgress))")
     }
 
     private var headlineSpoken: String {
@@ -339,11 +349,32 @@ struct YearProgressBlock: View {
                 .font(Typography.caption)
                 .foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("\(Formatting.integer(respect)) RESPEITO")
-                .font(Typography.number)
-                .foregroundStyle(Theme.foreground)
+            LevelBar(progress: levelProgress)
+                .padding(.top, Metrics.xxs)
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// A thin line to the next level: the outline in the secondary color, the progress in the foreground.
+struct LevelBar: View {
+    let progress: Double
+    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 112
+
+    var body: some View {
+        let share = min(1, max(0, progress))
+        Rectangle()
+            .fill(Theme.line)
+            .frame(width: width, height: 2)
+            .overlay(alignment: .leading) {
+                Rectangle().fill(Theme.foreground).frame(width: share > 0 ? max(2, width * share) : 0, height: 2)
+            }
+            .accessibilityHidden(true)
+    }
+
+    /// `40% do caminho até o próximo nível`.
+    static func spoken(_ progress: Double) -> String {
+        "\(Int((min(1, max(0, progress)) * 100).rounded()))% do caminho até o próximo nível"
     }
 }
 
@@ -375,7 +406,7 @@ struct NoGoalsBlock: View {
 /// A mission of the day. Done: colors inverted. One tap toggles.
 struct MissionRow: View {
     let title: String
-    let area: Area
+    let category: CategoryLabel
     let detail: String
     let isDone: Bool
     var action: () -> Void = {}
@@ -387,7 +418,7 @@ struct MissionRow: View {
             Group {
                 if typeSize.prefersStackedRows {
                     // Large text: stack so no word is split.
-                    // Box centered on the title's first line; area and progress start where the title starts.
+                    // Box centered on the title's first line; category and progress start where the title starts.
                     HStack(alignment: .top, spacing: Metrics.s) {
                         Text(verbatim: "A")
                             .font(Typography.body)
@@ -396,7 +427,7 @@ struct MissionRow: View {
                             .overlay { CheckSquare(isOn: isDone, color: rowForeground) }
                         VStack(alignment: .leading, spacing: Metrics.xs) {
                             titleText
-                            areaLabel
+                            categoryLine
                             detailText
                         }
                     }
@@ -405,7 +436,7 @@ struct MissionRow: View {
                         CheckSquare(isOn: isDone, color: rowForeground)
                         VStack(alignment: .leading, spacing: 2) {
                             titleText
-                            areaLabel
+                            categoryLine
                         }
                         Spacer(minLength: Metrics.xs)
                         detailText.multilineTextAlignment(.trailing)
@@ -422,13 +453,13 @@ struct MissionRow: View {
         }
         .buttonStyle(PressableStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title), \(area.displayName)")
-        .accessibilityValue(isDone ? (detail == MissionRow.doneDetail ? "concluída" : "concluída, \(detail)") : detail)
+        .accessibilityLabel("\(title), \(category.name)")
+        .accessibilityValue(isDone ? (detail == MissionRow.doneDetail ? "concluída" : "concluída, \(detail)") : (detail.isEmpty ? "a fazer" : detail))
         .accessibilityAddTraits(isDone ? [.isButton, .isSelected] : .isButton)
         .accessibilityHint(isDone ? "Toque para desfazer" : "Toque para concluir")
     }
 
-    /// Shown on a done "fiz / não fiz" mission instead of the respect it gives.
+    /// Shown on a done "fiz / não fiz" mission; before that, nothing.
     static let doneDetail = "Feita"
 
     private var rowForeground: Color { isDone ? Theme.background : Theme.foreground }
@@ -439,10 +470,10 @@ struct MissionRow: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var areaLabel: some View {
+    private var categoryLine: some View {
         HStack(spacing: Metrics.xs) {
-            Image(systemName: area.symbolName)
-            Text(area.displayName.uppercased())
+            Image(systemName: category.symbol)
+            Text(category.name.uppercased())
                 .tracking(Typography.labelTracking)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)

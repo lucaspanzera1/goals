@@ -12,7 +12,8 @@ public struct BackupDocument: Codable, Hashable, Sendable {
         guard let name else { return false }
         return name == formatName || legacyFormatNames.contains(name)
     }
-    public static let currentVersion = 1
+    /// 2: categories made by the user. 1: the six fixed areas (still imported).
+    public static let currentVersion = 2
 
     public var format: String
     public var version: Int
@@ -22,12 +23,15 @@ public struct BackupDocument: Codable, Hashable, Sendable {
     public var missions: [MissionRecord]
     public var logs: [LogRecord]
     public var dayPlans: [DayPlanRecord]
-    public var areaPauses: [AreaPauseRecord]
+    /// Format 2.
+    public var categories: [CategoryRecord]?
+    /// Format 1 only: pauses of the fixed areas.
+    public var areaPauses: [AreaPauseRecord]?
 
     public init(
         format: String = BackupDocument.formatName, version: Int = BackupDocument.currentVersion,
         exportedAt: Int64, goals: [GoalRecord], missions: [MissionRecord], logs: [LogRecord],
-        dayPlans: [DayPlanRecord], areaPauses: [AreaPauseRecord]
+        dayPlans: [DayPlanRecord], categories: [CategoryRecord]? = nil, areaPauses: [AreaPauseRecord]? = nil
     ) {
         self.format = format
         self.version = version
@@ -36,14 +40,36 @@ public struct BackupDocument: Codable, Hashable, Sendable {
         self.missions = missions
         self.logs = logs
         self.dayPlans = dayPlans
+        self.categories = categories
         self.areaPauses = areaPauses
+    }
+}
+
+public struct CategoryRecord: Codable, Hashable, Sendable {
+    public var id: UUID
+    public var name: String
+    /// SF Symbol name.
+    public var icon: String
+    public var order: Int
+    public var pauses: [PauseRecord]
+    public var archivedOn: String?
+    /// Suggestion it came from, if any.
+    public var template: String?
+
+    public init(id: UUID, name: String, icon: String, order: Int, pauses: [PauseRecord] = [], archivedOn: String? = nil,
+                template: String? = nil) {
+        self.id = id; self.name = name; self.icon = icon; self.order = order; self.pauses = pauses; self.archivedOn = archivedOn
+        self.template = template
     }
 }
 
 /// Days are `YYYY-MM-DD` strings; enums are their raw English names.
 public struct GoalRecord: Codable, Hashable, Sendable {
     public var id: UUID
-    public var area: String
+    /// Format 2.
+    public var category: UUID?
+    /// Format 1: one of the fixed areas.
+    public var area: String?
     public var title: String
     public var start: String
     public var end: String
@@ -60,6 +86,8 @@ public struct GoalRecord: Codable, Hashable, Sendable {
     public var initial: Double?
     public var target: Double?
     public var smoothsRecentValues: Bool?
+    /// targetValue: name of the check-in mission ("Registrar peso").
+    public var checkInTitle: String?
     /// recurring: the rule history. targetValue: the check-in history, if any.
     public var recurrence: [RecurrenceVersionRecord]?
     /// milestones, in order.
@@ -69,13 +97,13 @@ public struct GoalRecord: Codable, Hashable, Sendable {
     public var isPinned: Bool
 
     public init(
-        id: UUID, area: String, title: String, start: String, end: String, importance: Int, kind: String,
+        id: UUID, category: UUID, title: String, start: String, end: String, importance: Int, kind: String,
         difficulty: String? = nil, total: Double? = nil, unit: String? = nil, initial: Double? = nil,
         target: Double? = nil, smoothsRecentValues: Bool? = nil, recurrence: [RecurrenceVersionRecord]? = nil,
         milestones: [MilestoneRecord]? = nil, pauses: [PauseRecord] = [], closure: ClosureRecord? = nil,
         isPinned: Bool = false
     ) {
-        self.id = id; self.area = area; self.title = title; self.start = start; self.end = end
+        self.id = id; self.category = category; self.title = title; self.start = start; self.end = end
         self.importance = importance; self.kind = kind; self.difficulty = difficulty; self.total = total
         self.unit = unit; self.initial = initial; self.target = target
         self.smoothsRecentValues = smoothsRecentValues; self.recurrence = recurrence
@@ -131,7 +159,10 @@ public struct ClosureRecord: Codable, Hashable, Sendable {
 
 public struct MissionRecord: Codable, Hashable, Sendable {
     public var id: UUID
-    public var area: String
+    /// Format 2.
+    public var category: UUID?
+    /// Format 1: one of the fixed areas.
+    public var area: String?
     public var title: String
     public var difficulty: String
     /// recurring | once
@@ -145,11 +176,11 @@ public struct MissionRecord: Codable, Hashable, Sendable {
     public var isPinned: Bool
 
     public init(
-        id: UUID, area: String, title: String, difficulty: String, schedule: String,
+        id: UUID, category: UUID, title: String, difficulty: String, schedule: String,
         recurrence: [RecurrenceVersionRecord]? = nil, due: String? = nil, createdOn: String,
         goalID: UUID? = nil, contribution: Double = 0, archivedOn: String? = nil, isPinned: Bool = false
     ) {
-        self.id = id; self.area = area; self.title = title; self.difficulty = difficulty
+        self.id = id; self.category = category; self.title = title; self.difficulty = difficulty
         self.schedule = schedule; self.recurrence = recurrence; self.due = due; self.createdOn = createdOn
         self.goalID = goalID; self.contribution = contribution; self.archivedOn = archivedOn; self.isPinned = isPinned
     }
@@ -160,7 +191,10 @@ public struct LogRecord: Codable, Hashable, Sendable {
     /// Milliseconds since 1970.
     public var timestamp: Int64
     public var day: String
-    public var area: String
+    /// Format 2.
+    public var category: UUID?
+    /// Format 1: one of the fixed areas.
+    public var area: String?
     /// mission | measurement | milestone | increment
     public var kind: String
     /// Mission id (mission) or goal id (the others).
@@ -172,10 +206,10 @@ public struct LogRecord: Codable, Hashable, Sendable {
     public var contribution: Double
 
     public init(
-        id: UUID, timestamp: Int64, day: String, area: String, kind: String, refID: UUID,
+        id: UUID, timestamp: Int64, day: String, category: UUID, kind: String, refID: UUID,
         milestoneID: UUID? = nil, amount: Double, difficulty: String, linkedGoalID: UUID? = nil, contribution: Double = 0
     ) {
-        self.id = id; self.timestamp = timestamp; self.day = day; self.area = area; self.kind = kind
+        self.id = id; self.timestamp = timestamp; self.day = day; self.category = category; self.kind = kind
         self.refID = refID; self.milestoneID = milestoneID; self.amount = amount; self.difficulty = difficulty
         self.linkedGoalID = linkedGoalID; self.contribution = contribution
     }

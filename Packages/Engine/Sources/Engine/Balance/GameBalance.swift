@@ -42,6 +42,9 @@ public struct GameBalance: Hashable, Sendable {
     /// Hour (local) at which a new game day begins.
     public var dayStartHour: Int = 3
     public var maxMainMissions: Int = 3
+    /// Categories: at most this many not archived, names up to this many characters.
+    public var maxActiveCategories: Int = 12
+    public var categoryNameMaxLength: Int = 20
     /// Times targets are at risk when times left ÷ days left reaches this ratio.
     public var riskThreshold: Double = 1.0
     /// Quantity targets are at risk when (share still needed ÷ share of time left)

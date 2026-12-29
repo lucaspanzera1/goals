@@ -21,12 +21,12 @@ struct SessionTests {
     }
 
     func makeSession(clock: FixedClock? = nil, settings: AppSettings? = nil) throws -> GameSession {
-        let store = GameStore(container: try Persistence.makeContainer(inMemory: true))
+        let store = try GameStore.withTestCategories()
         return GameSession(store: store, state: GameState(), clock: clock ?? self.clock(), settings: settings ?? self.settings())
     }
 
-    func recurring(_ title: String, _ area: Area, _ period: PeriodKind, _ target: RecurringTarget) -> Goal {
-        Goal(area: area, title: title, start: start, end: end,
+    func recurring(_ title: String, _ category: CategoryID, _ period: PeriodKind, _ target: RecurringTarget) -> Goal {
+        Goal(category: category, title: title, start: start, end: end,
              kind: .recurring(Recurrence(RecurrenceRule(period: period, target: target), from: start), difficulty: .medium))
     }
 
@@ -43,7 +43,7 @@ struct SessionTests {
         let stored = try session.store.loadState()
         #expect(stored.logs.count == 3)
         #expect(stored.goals.count == 3)
-        #expect(session.home.respect > 0)
+        #expect(session.engine.snapshot(of: session.state, today: session.today).respect > 0)
     }
 
     @Test func secondTapUndoes() throws {
@@ -73,8 +73,8 @@ struct SessionTests {
 
     @Test func swappingPutsAnExtraInTheMainList() throws {
         let session = try makeSession()
-        for (title, area) in [("A", Area.food), ("B", .gym), ("C", .college), ("D", .work)] {
-            session.save(goal: recurring(title, area, .daily, .check))
+        for (title, category) in [("A", CategoryID.food), ("B", .gym), ("C", .college), ("D", .work)] {
+            session.save(goal: recurring(title, category, .daily, .check))
         }
         let main = try #require(session.home.missions.first?.id)
         let extra = try #require(session.home.extras.first?.id)
@@ -94,7 +94,7 @@ struct SessionTests {
 
     @Test func weighInAsksForAValue() throws {
         let session = try makeSession()
-        let goal = Goal(area: .weight, title: "Pesagem", start: start, end: end,
+        let goal = Goal(category: .weight, title: "Pesagem", start: start, end: end,
                         kind: .targetValue(TargetValueSpec(initial: 60, target: 66, unit: "kg",
                                                            checkIn: Recurrence(GoalDefaults.weighInRule(), from: start), smoothsRecentValues: true)))
         session.save(goal: goal)
@@ -111,9 +111,9 @@ struct SessionTests {
         func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int = 0) -> FixedClock {
             FixedClock(calendar.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!)
         }
-        let goal = Goal(area: .reading, title: "Ler", start: DayKey(year: 2026, month: 12, day: 29), end: DayKey(year: 2027, month: 12, day: 31),
+        let goal = Goal(category: .reading, title: "Ler", start: DayKey(year: 2026, month: 12, day: 29), end: DayKey(year: 2027, month: 12, day: 31),
                         kind: .recurring(Recurrence(RecurrenceRule(period: .daily, target: .check), from: DayKey(year: 2026, month: 12, day: 29)), difficulty: .medium))
-        let store = GameStore(container: try Persistence.makeContainer(inMemory: true))
+        let store = try GameStore.withTestCategories()
         try store.save(goal: goal)
         let state = try store.loadState()
 
@@ -121,7 +121,7 @@ struct SessionTests {
         #expect(dec29.home.warmUp?.year == 2027 && dec29.home.warmUp?.daysLeft == 3)
         #expect(dec29.home.yearPercent == nil)
         dec29.tap(missionID: goal.id)
-        #expect(dec29.home.respect == 35) // 20 for the mission + 15 for the complete day
+        #expect(dec29.engine.snapshot(of: dec29.state, today: dec29.today).respect == 35) // 20 for the mission + 15 for the complete day
 
         let night = GameSession(store: store, state: try store.loadState(), clock: at(2027, 1, 1, 2, 59), settings: settings())
         #expect(night.today == DayKey(year: 2026, month: 12, day: 31))
@@ -135,7 +135,7 @@ struct SessionTests {
 
     @Test func goalsOnlyForNextYearExplainTheEmptyPercentage() throws {
         let session = try makeSession()
-        session.save(goal: Goal(area: .reading, title: "12 livros", start: DayKey(year: 2028, month: 1, day: 1),
+        session.save(goal: Goal(category: .reading, title: "12 livros", start: DayKey(year: 2028, month: 1, day: 1),
                                 end: DayKey(year: 2028, month: 12, day: 31), kind: .cumulative(total: 12, unit: "livros")))
         let home = session.home
         #expect(home.yearPercent == nil)
@@ -149,10 +149,10 @@ struct MissionDetailTests {
     let today = DayKey(year: 2027, month: 3, day: 10)
 
     func text(_ period: PeriodKind, _ target: RecurringTarget, difficulty: Difficulty = .medium, logged: [Double] = []) -> String {
-        let goal = Goal(area: .reading, title: "x", start: DayKey(year: 2027, month: 1, day: 1), end: DayKey(year: 2027, month: 12, day: 31),
+        let goal = Goal(category: .reading, title: "x", start: DayKey(year: 2027, month: 1, day: 1), end: DayKey(year: 2027, month: 12, day: 31),
                         kind: .recurring(Recurrence(RecurrenceRule(period: period, target: target), from: DayKey(year: 2027, month: 1, day: 1)), difficulty: difficulty))
         let logs = logged.enumerated().map { i, amount in
-            LogEntry(timestamp: Date(timeIntervalSince1970: Double(i)), day: today, area: .reading, kind: .mission(goal.id), amount: amount)
+            LogEntry(timestamp: Date(timeIntervalSince1970: Double(i)), day: today, category: .reading, kind: .mission(goal.id), amount: amount)
         }
         let status = GameEngine().missionStatuses(in: GameState(goals: [goal], logs: logs), today: today).first!
         return MissionDetail.text(status)
@@ -160,7 +160,7 @@ struct MissionDetailTests {
 
     @Test func shortWeekIsExplained() throws {
         let wednesday = DayKey(year: 2027, month: 3, day: 10)
-        let goal = Goal(area: .gym, title: "Treinar", start: wednesday, end: wednesday.endOfYear,
+        let goal = Goal(category: .gym, title: "Treinar", start: wednesday, end: wednesday.endOfYear,
                         kind: .recurring(Recurrence(RecurrenceRule(period: .weekly, target: .count(4)), from: wednesday), difficulty: .medium))
         let status = try #require(GameEngine().missionStatuses(in: GameState(goals: [goal]), today: wednesday).first)
         #expect(MissionDetail.shortPeriodNote(status) == "Semana curta: 3 em vez de 4")
@@ -169,7 +169,7 @@ struct MissionDetailTests {
         let whole = try #require(GameEngine().missionStatuses(in: GameState(goals: [goal]), today: DayKey(year: 2027, month: 3, day: 15)).first)
         #expect(MissionDetail.shortPeriodNote(whole) == nil)
 
-        let reading = Goal(area: .reading, title: "Ler", start: DayKey(year: 2027, month: 3, day: 21), end: wednesday.endOfYear,
+        let reading = Goal(category: .reading, title: "Ler", start: DayKey(year: 2027, month: 3, day: 21), end: wednesday.endOfYear,
                            kind: .recurring(Recurrence(RecurrenceRule(period: .monthly, target: .quantity(300, unit: "páginas")), from: DayKey(year: 2027, month: 3, day: 21)), difficulty: .medium))
         let month = try #require(GameEngine().missionStatuses(in: GameState(goals: [reading]), today: DayKey(year: 2027, month: 3, day: 21)).first)
         #expect(MissionDetail.shortPeriodNote(month)?.hasPrefix("Mês curto: ") == true)
@@ -178,27 +178,32 @@ struct MissionDetailTests {
 
     @Test func checkInIsNamedForTheActionNotTheGoal() throws {
         let today = DayKey(year: 2027, month: 3, day: 10)
-        func goal(_ area: Area) -> Goal {
-            Goal(area: area, title: "Chegar ao peso", start: today, end: today.endOfYear,
+        // The name is an option of the value goal, never derived from the category.
+        func goal(_ category: CategoryID, title: String?) -> Goal {
+            Goal(category: category, title: "Chegar ao peso", start: today, end: today.endOfYear,
                  kind: .targetValue(TargetValueSpec(initial: 70, target: 75, unit: "kg",
                                                     checkIn: Recurrence(RecurrenceRule(period: .weekly, target: .check), from: today),
-                                                    smoothsRecentValues: area == .weight)))
+                                                    checkInTitle: title)))
         }
-        let weight = HomeBuilder.model(state: GameState(goals: [goal(.weight)]), today: today, plan: nil, engine: GameEngine())
-        #expect((weight.missions + weight.extras).map(\.title) == ["Registrar peso"])
-        let other = HomeBuilder.model(state: GameState(goals: [goal(.work)]), today: today, plan: nil, engine: GameEngine())
-        #expect((other.missions + other.extras).map(\.title) == ["Registrar valor"])
-        let gym = Goal(area: .gym, title: "Treinar", start: today, end: today.endOfYear,
+        let named = HomeBuilder.model(state: GameState(goals: [goal(.work, title: "Registrar peso")]), today: today, plan: nil, engine: GameEngine())
+        #expect((named.missions + named.extras).map(\.title) == ["Registrar peso"])
+        let unnamed = HomeBuilder.model(state: GameState(goals: [goal(.weight, title: nil)]), today: today, plan: nil, engine: GameEngine())
+        #expect((unnamed.missions + unnamed.extras).map(\.title) == ["Registrar valor"])
+        let gym = Goal(category: .gym, title: "Treinar", start: today, end: today.endOfYear,
                        kind: .recurring(Recurrence(RecurrenceRule(period: .daily, target: .check), from: today), difficulty: .medium))
         let plain = HomeBuilder.model(state: GameState(goals: [gym]), today: today, plan: nil, engine: GameEngine())
         #expect((plain.missions + plain.extras).map(\.title) == ["Treinar"])
     }
 
-    @Test func checkShowsRespectThenDone() {
-        #expect(text(.daily, .check) == "+20")
-        #expect(text(.daily, .check, difficulty: .hard) == "+35")
-        #expect(text(.daily, .check, difficulty: .easy) == "+10")
+    @Test func checkShowsNothingThenDone() {
+        // No points on screen: nothing until it is done.
+        #expect(text(.daily, .check) == "")
+        #expect(text(.daily, .check, difficulty: .hard) == "")
         #expect(text(.daily, .check, logged: [1]) == "Feita")
+    }
+
+    @Test func moneyQuantitiesUseReais() {
+        #expect(text(.monthly, .quantity(300, unit: "R$"), logged: [100]) == "R$\u{00A0}100,00 de R$\u{00A0}300,00")
     }
 
     @Test func timesAndQuantitiesShowProgress() {

@@ -13,17 +13,31 @@ extension BackupDocument {
             missions: state.missions.map(MissionRecord.init).sorted { $0.id.uuidString < $1.id.uuidString },
             logs: state.logs.map(LogRecord.init).sorted { ($0.day, $0.timestamp, $0.id.uuidString) < ($1.day, $1.timestamp, $1.id.uuidString) },
             dayPlans: state.dayPlans.map { DayPlanRecord(day: $0.day.description, missionIDs: $0.missionIDs) }.sorted { $0.day < $1.day },
-            areaPauses: state.areaPauses.flatMap { area, ranges in
-                ranges.map { AreaPauseRecord(area: area.rawValue, start: $0.start.description, end: $0.end?.description) }
-            }.sorted { ($0.area, $0.start) < ($1.area, $1.start) }
+            categories: state.categories.map(CategoryRecord.init).sorted { ($0.order, $0.id.uuidString) < ($1.order, $1.id.uuidString) }
         )
+    }
+}
+
+extension CategoryRecord {
+    public init(_ category: GoalCategory) {
+        self.init(id: category.id.rawValue, name: category.name, icon: category.icon, order: category.order,
+                  pauses: category.pauses.map(PauseRecord.init), archivedOn: category.archivedOn?.description,
+                  template: category.template)
+    }
+
+    public func category() throws -> GoalCategory {
+        let name = CategoryRules.normalizedName(self.name)
+        guard !name.isEmpty else { throw BackupError.invalidValue(field: "category.name") }
+        return GoalCategory(id: CategoryID(id), name: name, icon: icon, order: order,
+                               pauses: try pauses.map { try parseRange($0.start, $0.end) },
+                               archivedOn: try archivedOn.map { try parseDay($0) }, template: template)
     }
 }
 
 extension GoalRecord {
     public init(_ goal: Goal) {
         self.init(
-            id: goal.id, area: goal.area.rawValue, title: goal.title, start: goal.start.description,
+            id: goal.id, category: goal.category.rawValue, title: goal.title, start: goal.start.description,
             end: goal.end.description, importance: goal.importance, kind: "",
             pauses: goal.pauses.map(PauseRecord.init), closure: goal.closure.map(ClosureRecord.init), isPinned: goal.isPinned
         )
@@ -42,6 +56,7 @@ extension GoalRecord {
             target = spec.target
             unit = spec.unit
             smoothsRecentValues = spec.smoothsRecentValues
+            checkInTitle = spec.checkInTitle
             recurrence = spec.checkIn?.versions.map(RecurrenceVersionRecord.init)
         case .milestones(let milestones):
             kind = "milestones"
@@ -97,7 +112,7 @@ extension MissionRecord {
         case .once(let d): due = d?.description
         }
         self.init(
-            id: mission.id, area: mission.area.rawValue, title: mission.title, difficulty: mission.difficulty.rawValue,
+            id: mission.id, category: mission.category.rawValue, title: mission.title, difficulty: mission.difficulty.rawValue,
             schedule: schedule, recurrence: recurrence, due: due, createdOn: mission.createdOn.description,
             goalID: mission.goalID, contribution: mission.contribution, archivedOn: mission.archivedOn?.description,
             isPinned: mission.isPinned
@@ -118,7 +133,7 @@ extension LogRecord {
         }
         self.init(
             id: log.id, timestamp: Timestamps.milliseconds(log.timestamp), day: log.day.description,
-            area: log.area.rawValue, kind: kind, refID: refID, milestoneID: milestoneID, amount: log.amount,
+            category: log.category.rawValue, kind: kind, refID: refID, milestoneID: milestoneID, amount: log.amount,
             difficulty: log.difficulty.rawValue, linkedGoalID: log.linkedGoalID, contribution: log.contribution
         )
     }
@@ -136,16 +151,47 @@ extension BackupDocument {
         var planDays = Set<String>()
         for plan in dayPlans where !planDays.insert(plan.day).inserted { throw BackupError.duplicateDayPlan(plan.day) }
 
-        var areaPauses: [Area: [DayRange]] = [:]
-        for record in self.areaPauses {
-            areaPauses[try parseArea(record.area), default: []].append(try parseRange(record.start, record.end))
+        let categories: [GoalCategory]
+        if version == 1 {
+            // The six fixed areas become categories with stable ids; nothing is lost.
+            var pauses: [String: [DayRange]] = [:]
+            for record in areaPauses ?? [] {
+                guard LegacyAreas.id(forKey: record.area) != nil else { throw BackupError.invalidValue(field: "area") }
+                pauses[record.area, default: []].append(try parseRange(record.start, record.end))
+            }
+            categories = LegacyAreas.categories(pauses: pauses)
+        } else {
+            categories = try (self.categories ?? []).map { try $0.category() }
+            try unique(categories.map(\.id.rawValue))
+            var names = Set<String>()
+            for category in categories where category.archivedOn == nil {
+                let key = category.name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "pt_BR"))
+                if !names.insert(key).inserted { throw BackupError.invalidValue(field: "category.name") }
+            }
+        }
+        let known = Set(categories.map(\.id))
+        func resolve(_ id: UUID?, _ area: String?) throws -> CategoryID {
+            let resolved: CategoryID?
+            if version == 1 { resolved = area.flatMap(LegacyAreas.id(forKey:)) } else { resolved = id.map(CategoryID.init) }
+            guard let resolved, known.contains(resolved) else { throw BackupError.unknownCategory }
+            return resolved
+        }
+        var goals = try self.goals.map { try $0.goal(category: try resolve($0.category, $0.area)) }
+        if version == 1 {
+            // The old app named a weight check-in after the area; keep that name.
+            for index in goals.indices where self.goals[index].area == "weight" {
+                if case .targetValue(var spec) = goals[index].kind, spec.checkIn != nil, spec.checkInTitle == nil {
+                    spec.checkInTitle = LegacyAreas.weighInTitle
+                    goals[index].kind = .targetValue(spec)
+                }
+            }
         }
         return GameState(
-            goals: try goals.map { try $0.goal() },
-            missions: try missions.map { try $0.mission() },
-            logs: try logs.map { try $0.entry() },
+            goals: goals,
+            missions: try missions.map { try $0.mission(category: try resolve($0.category, $0.area)) },
+            logs: try logs.map { try $0.entry(category: try resolve($0.category, $0.area)) },
             dayPlans: try dayPlans.map { DayPlan(day: try parseDay($0.day), missionIDs: $0.missionIDs) },
-            areaPauses: areaPauses
+            categories: categories
         )
     }
 
@@ -156,7 +202,7 @@ extension BackupDocument {
 }
 
 extension GoalRecord {
-    public func goal() throws -> Goal {
+    public func goal(category: CategoryID) throws -> Goal {
         guard (1...3).contains(importance) else { throw BackupError.invalidValue(field: "goal.importance") }
         let kind: GoalKind
         switch self.kind {
@@ -170,7 +216,8 @@ extension GoalRecord {
             guard let initial, let target else { throw BackupError.invalidValue(field: "goal.target") }
             let checkIn = try recurrence.map { try recurrenceHistory($0) }
             kind = .targetValue(TargetValueSpec(initial: initial, target: target, unit: unit ?? "",
-                                                checkIn: checkIn, smoothsRecentValues: smoothsRecentValues ?? false))
+                                                checkIn: checkIn, smoothsRecentValues: smoothsRecentValues ?? false,
+                                                checkInTitle: checkInTitle))
         case "milestones":
             guard let milestones, !milestones.isEmpty else { throw BackupError.invalidValue(field: "goal.milestones") }
             kind = .milestones(milestones.map { Milestone(id: $0.id, title: $0.title, weight: $0.weight) })
@@ -188,14 +235,14 @@ extension GoalRecord {
         let start = try parseDay(start), end = try parseDay(end)
         guard start <= end else { throw BackupError.invalidValue(field: "goal.end") }
         return Goal(
-            id: id, area: try parseArea(area), title: title, start: start, end: end, importance: importance,
+            id: id, category: category, title: title, start: start, end: end, importance: importance,
             kind: kind, pauses: try pauses.map { try parseRange($0.start, $0.end) }, closure: closure, isPinned: isPinned
         )
     }
 }
 
 extension MissionRecord {
-    public func mission() throws -> Mission {
+    public func mission(category: CategoryID) throws -> Mission {
         guard let difficulty = Difficulty(rawValue: difficulty) else { throw BackupError.invalidValue(field: "mission.difficulty") }
         let schedule: MissionSchedule
         switch self.schedule {
@@ -204,7 +251,7 @@ extension MissionRecord {
         default: throw BackupError.invalidValue(field: "mission.schedule")
         }
         return Mission(
-            id: id, area: try parseArea(area), title: title, difficulty: difficulty, schedule: schedule,
+            id: id, category: category, title: title, difficulty: difficulty, schedule: schedule,
             createdOn: try parseDay(createdOn), goalID: goalID, contribution: contribution,
             archivedOn: try archivedOn.map { try parseDay($0) }, isPinned: isPinned
         )
@@ -212,7 +259,7 @@ extension MissionRecord {
 }
 
 extension LogRecord {
-    public func entry() throws -> LogEntry {
+    public func entry(category: CategoryID) throws -> LogEntry {
         guard let difficulty = Difficulty(rawValue: difficulty) else { throw BackupError.invalidValue(field: "log.difficulty") }
         let kind: LogKind
         switch self.kind {
@@ -225,7 +272,7 @@ extension LogRecord {
         default: throw BackupError.invalidValue(field: "log.kind")
         }
         return LogEntry(
-            id: id, timestamp: Timestamps.date(milliseconds: timestamp), day: try parseDay(day), area: try parseArea(area),
+            id: id, timestamp: Timestamps.date(milliseconds: timestamp), day: try parseDay(day), category: category,
             kind: kind, amount: amount, difficulty: difficulty, linkedGoalID: linkedGoalID, contribution: contribution
         )
     }
@@ -270,11 +317,6 @@ private func recurrenceHistory(_ records: [RecurrenceVersionRecord]?) throws -> 
 private func parseDay(_ string: String) throws -> DayKey {
     guard string.count == 10, let key = DayKey(string), key.description == string else { throw BackupError.invalidDay(string) }
     return key
-}
-
-private func parseArea(_ raw: String) throws -> Area {
-    guard let area = Area(rawValue: raw) else { throw BackupError.invalidValue(field: "area") }
-    return area
 }
 
 private func parseRange(_ start: String, _ end: String?) throws -> DayRange {

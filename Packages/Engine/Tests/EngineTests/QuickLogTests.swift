@@ -57,7 +57,7 @@ struct QuickLogTests {
 
     @Test func weeklyCountAddsOneTimePerTap() throws {
         let goal = F.recurring(.gym, .weekly, .count(4), from: F.day(2027, 1, 1), to: F.day(2027, 12, 31))
-        var state = GameState(goals: [goal], logs: [F.did(goal.id, on: F.day(2027, 3, 8), area: .gym)])
+        var state = GameState(goals: [goal], logs: [F.did(goal.id, on: F.day(2027, 3, 8), category: .gym)])
         apply(QuickLog.tap(missionID: goal.id, in: state, today: today, now: now), to: &state)
         let s = try #require(status(goal.id, state))
         #expect(s.done == 2 && s.target == 4)
@@ -67,7 +67,7 @@ struct QuickLogTests {
     }
 
     @Test func measurementAsksForAValue() throws {
-        let goal = Goal(area: .weight, title: "Peso", start: F.day(2027, 1, 1), end: F.day(2027, 12, 31),
+        let goal = Goal(category: .weight, title: "Peso", start: F.day(2027, 1, 1), end: F.day(2027, 12, 31),
                         kind: .targetValue(TargetValueSpec(initial: 60, target: 66, unit: "kg",
                                                            checkIn: Recurrence(GoalDefaults.weighInRule(), from: F.day(2027, 1, 1)),
                                                            smoothsRecentValues: true)))
@@ -82,9 +82,9 @@ struct QuickLogTests {
     }
 
     @Test func linkedMissionAddsItsContributionToTheCumulativeGoal() throws {
-        let goal = Goal(area: .reading, title: "12 livros", start: F.day(2027, 1, 1), end: F.day(2027, 12, 31),
+        let goal = Goal(category: .reading, title: "12 livros", start: F.day(2027, 1, 1), end: F.day(2027, 12, 31),
                         kind: .cumulative(total: 12, unit: "livros"))
-        let mission = Mission(area: .reading, title: "Terminar um livro", schedule: .once(due: nil),
+        let mission = Mission(category: .reading, title: "Terminar um livro", schedule: .once(due: nil),
                               createdOn: F.day(2027, 1, 1), goalID: goal.id, contribution: 1)
         var state = GameState(goals: [goal], missions: [mission])
         apply(QuickLog.tap(missionID: mission.id, in: state, today: today, now: now), to: &state)

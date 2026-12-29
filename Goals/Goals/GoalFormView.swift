@@ -5,6 +5,10 @@ import SwiftUI
 /// those of the chosen frequency and kind are shown.
 struct GoalFormView<Extra: View>: View {
     @Binding var draft: GoalDraft
+    /// Name and icon of the goal's category, for the header.
+    let category: CategoryLabel
+    /// Values the category suggests (neutral for one made up by the user).
+    var suggestion: GoalSuggestion = .neutral
     let today: DayKey
     let existing: Goal?
     let saveTitle: String
@@ -30,7 +34,7 @@ struct GoalFormView<Extra: View>: View {
                     ChoiceBar(options: Importance.options, selection: $draft.importance, title: Importance.title)
                 }
                 dates
-                if draft.isRecurring || (draft.deadlineKind == .targetValue && draft.checkInWeekly) {
+                if draft.isRecurring || (draft.deadlineKind == .targetValue && draft.value.checkInWeekly) {
                     CheckRow(title: "Fixar nas missões principais", subtitle: "A missão desta meta entra sempre entre as 3 do dia.", isOn: $draft.isPinned)
                 }
                 extra
@@ -49,8 +53,8 @@ struct GoalFormView<Extra: View>: View {
 
     private var header: some View {
         HStack(spacing: Metrics.xs) {
-            Image(systemName: draft.area.symbolName)
-            Text("\(draft.area.displayName.uppercased()) · \(draft.frequency.title.uppercased())")
+            Image(systemName: category.symbol)
+            Text("\(category.name.uppercased()) · \(draft.frequency.title.uppercased())")
                 .tracking(Typography.labelTracking)
         }
         .font(Typography.label)
@@ -59,7 +63,6 @@ struct GoalFormView<Extra: View>: View {
     }
 
     private var placeholder: String {
-        let suggestion = AreaSuggestion.of(draft.area)
         return suggestion.frequency == draft.frequency ? suggestion.title : "Ex.: \(draft.frequency.example.replacingOccurrences(of: "Ex.: ", with: ""))"
     }
 
@@ -89,7 +92,7 @@ struct GoalFormView<Extra: View>: View {
                 }
             }
         }
-        FormSection(title: "Dificuldade", note: "Quanto cada vez vale em atributo e respeito.") {
+        FormSection(title: "Dificuldade", note: "Quanto cada vez faz o atributo subir e o nível avançar.") {
             ChoiceBar(options: Difficulty.allCases, selection: $draft.difficulty, title: \.displayName)
         }
     }
@@ -130,8 +133,22 @@ struct GoalFormView<Extra: View>: View {
                     .frame(maxWidth: 80)
                 }
             }
-            CheckRow(title: draft.area == .weight ? "Pesagem toda semana" : "Registrar toda semana",
-                     subtitle: "Cria uma missão semanal para registrar o valor.", isOn: $draft.checkInWeekly)
+            FormSection(title: "Opções") {
+                CheckRow(title: "Usar a média dos últimos 7 dias",
+                         subtitle: "O valor atual é a média das medições da semana, para um dia fora da curva não pesar.",
+                         isOn: $draft.value.smoothsRecentValues)
+                    .accessibilityIdentifier("goal.smooths")
+                CheckRow(title: "Lembrete toda semana",
+                         subtitle: "Cria uma missão semanal para registrar o valor.", isOn: $draft.value.checkInWeekly)
+                    .accessibilityIdentifier("goal.checkIn")
+                if draft.value.checkInWeekly {
+                    LabeledField(label: "Nome da missão") {
+                        BrandTextField(label: "Nome da missão de registro", text: $draft.value.checkInTitle,
+                                       placeholder: ValueOptions.neutralCheckInTitle)
+                            .accessibilityIdentifier("goal.checkInTitle")
+                    }
+                }
+            }
         case .milestones:
             FormSection(title: "Etapas") {
                 ForEach(draft.milestones.indices, id: \.self) { index in
@@ -176,7 +193,9 @@ extension String {
 }
 
 extension GoalFormView where Extra == EmptyView {
-    init(draft: Binding<GoalDraft>, today: DayKey, existing: Goal?, saveTitle: String, onSave: @escaping (Goal) -> Void) {
-        self.init(draft: draft, today: today, existing: existing, saveTitle: saveTitle, onSave: onSave) { EmptyView() }
+    init(draft: Binding<GoalDraft>, category: CategoryLabel, suggestion: GoalSuggestion = .neutral, today: DayKey,
+         existing: Goal?, saveTitle: String, onSave: @escaping (Goal) -> Void) {
+        self.init(draft: draft, category: category, suggestion: suggestion, today: today, existing: existing,
+                  saveTitle: saveTitle, onSave: onSave) { EmptyView() }
     }
 }

@@ -20,10 +20,41 @@ struct DesignSystemTests {
         #expect(Formatting.shortDate(DayKey(year: 2027, month: 3, day: 7)) == "DOM 7 MAR")
     }
 
-    @Test func everyAreaHasANameAndAnIcon() {
-        #expect(Set(Area.allCases.map(\.displayName)).count == 6)
-        #expect(Area.allCases.allSatisfy { UIImage(systemName: $0.symbolName) != nil })
-        #expect(Area.allCases.map(\.displayName) == ["Faculdade", "Trabalho", "Academia", "Leitura", "Comida", "Peso"])
+    @Test func iconCatalogHasAboutSixtyRealOutlinedSymbols() {
+        let symbols = IconCatalog.all.map(\.symbol)
+        #expect((55...65).contains(symbols.count))
+        #expect(Set(symbols).count == symbols.count)
+        #expect(IconCatalog.groups.map(\.title) == ["Estudo", "Trabalho", "Corpo", "Comida", "Dinheiro", "Casa", "Lazer", "Pessoas"])
+        #expect(symbols.allSatisfy { UIImage(systemName: $0) != nil })
+        #expect(!symbols.contains { $0.hasSuffix(".fill") })
+        #expect(IconCatalog.all.allSatisfy { !$0.name.isEmpty })
+        #expect(UIImage(systemName: IconCatalog.fallback) != nil)
+        // Every suggestion uses an icon of the catalog.
+        #expect(CategoryTemplate.all.allSatisfy { symbols.contains($0.icon) })
+        #expect(CategoryTemplate.all.map(\.name) == ["Faculdade", "Trabalho", "Academia", "Leitura", "Comida", "Peso", "Investimento", "Sono", "Projetos"])
+    }
+
+    @Test func iconSearchInPortugueseIgnoresAccents() {
+        #expect(IconCatalog.search("dinheiro").flatMap(\.icons).contains { $0.symbol == "banknote" })
+        #expect(IconCatalog.search("musica").flatMap(\.icons).contains { $0.symbol == "music.note" })
+        #expect(IconCatalog.search("SONO").flatMap(\.icons).contains { $0.symbol == "bed.double" })
+        #expect(IconCatalog.search("zzzz").isEmpty)
+        #expect(IconCatalog.search("").count == IconCatalog.groups.count)
+    }
+
+    @Test func unknownIconsFallBack() {
+        #expect(IconCatalog.symbol("not.a.symbol") == IconCatalog.fallback)
+        #expect(IconCatalog.symbol("book") == "book")
+        #expect(CategoryLabel(name: "X", icon: "nope").symbol == IconCatalog.fallback)
+    }
+
+    @Test func moneyIsBrazilian() {
+        #expect(Formatting.money(1500) == "R$\u{00A0}1.500,00")
+        #expect(Formatting.quantity(300, unit: "R$") == "R$\u{00A0}300,00")
+        #expect(Formatting.quantity(15, unit: "páginas") == "15 páginas")
+        #expect(Formatting.progress(100, of: 300, unit: "R$") == "R$\u{00A0}100,00 de R$\u{00A0}300,00")
+        #expect(Formatting.progress(10, of: 15, unit: "páginas") == "10/15 páginas")
+        #expect(Formatting.parseAmount("1.500,50") == 1500.5)
     }
 
     @Test func brandAssetsAreInTheCatalog() {
@@ -68,11 +99,12 @@ struct DesignSystemTests {
 
     @Test func homeUsesTheEngineValueForBars() throws {
         let day = DayKey(year: 2027, month: 3, day: 10)
-        let goal = Goal(area: .reading, title: "Ler", start: day, end: day.endOfYear,
+        let goal = Goal(category: .reading, title: "Ler", start: day, end: day.endOfYear,
                         kind: .recurring(Recurrence(RecurrenceRule(period: .daily, target: .check), from: day), difficulty: .medium))
-        let state = GameState(goals: [goal], logs: [LogEntry(timestamp: Date(), day: day, area: .reading, kind: .mission(goal.id))])
+        let state = GameState(goals: [goal], logs: [LogEntry(timestamp: Date(), day: day, category: .reading, kind: .mission(goal.id))],
+                              categories: [GoalCategory(id: .reading, name: "Leitura", icon: "book", order: 0)])
         let model = HomeBuilder.model(state: state, today: day, plan: nil, engine: GameEngine())
-        let reading = try #require(model.attributes[.reading])
+        let reading = try #require(model.attributes.first { $0.id == .reading }?.level)
         #expect(reading.display == 0)
         #expect(abs(reading.exact - 0.2) < 1e-9) // medium mission: +2 of 100
     }

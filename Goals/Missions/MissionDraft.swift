@@ -27,7 +27,7 @@ enum MissionWhen: String, CaseIterable, Identifiable {
 
 /// Everything the mission form edits. Turns into a `Mission` only when valid.
 struct MissionDraft: Equatable {
-    var area: Area
+    var category: CategoryID
     var title = ""
     var difficulty: Difficulty = GameBalance.standard.defaultMissionDifficulty
     var when: MissionWhen = .once
@@ -42,14 +42,14 @@ struct MissionDraft: Equatable {
     var contributionText = "1"
     var isPinned = false
 
-    init(area: Area, today: DayKey, goal: Goal? = nil) {
-        self.area = goal?.area ?? area
+    init(category: CategoryID, today: DayKey, goal: Goal? = nil) {
+        self.category = goal?.category ?? category
         due = today
         goalID = goal?.id
     }
 
     init(mission: Mission, today: DayKey) {
-        area = mission.area
+        category = mission.category
         title = mission.title
         difficulty = mission.difficulty
         due = today
@@ -125,7 +125,7 @@ struct MissionDraft: Equatable {
         var contribution = 0.0
         if let linkedGoal, case .cumulative = linkedGoal.kind { contribution = Formatting.parseAmount(contributionText) ?? 0 }
         return Mission(
-            id: existing?.id ?? UUID(), area: area, title: title.trimmingCharacters(in: .whitespacesAndNewlines),
+            id: existing?.id ?? UUID(), category: category, title: title.trimmingCharacters(in: .whitespacesAndNewlines),
             difficulty: difficulty, schedule: schedule, createdOn: existing?.createdOn ?? today,
             goalID: linkedGoal?.id, contribution: contribution, archivedOn: existing?.archivedOn, isPinned: isPinned
         )
@@ -139,9 +139,10 @@ enum GoalSummary {
         case .recurring(let recurrence, _):
             return rule(recurrence.currentRule)
         case .cumulative(let total, let unit):
-            return "\(Formatting.amount(total)) \(unit) até \(Formatting.fullDate(goal.end))"
+            return "\(Formatting.quantity(total, unit: unit)) até \(Formatting.fullDate(goal.end))"
         case .targetValue(let spec):
-            return "De \(Formatting.amount(spec.initial)) a \(Formatting.amount(spec.target)) \(spec.unit) até \(Formatting.fullDate(goal.end))"
+            let from = Formatting.isCurrency(spec.unit) ? Formatting.money(spec.initial) : Formatting.amount(spec.initial)
+            return "De \(from) a \(Formatting.quantity(spec.target, unit: spec.unit)) até \(Formatting.fullDate(goal.end))"
         case .milestones(let list):
             return "\(list.count) \(list.count == 1 ? "etapa" : "etapas") até \(Formatting.fullDate(goal.end))"
         }
@@ -165,7 +166,7 @@ enum GoalSummary {
         switch rule.target {
         case .check: return when
         case .count(let n): return "\(when) · \(n)x"
-        case .quantity(let q, let unit): return "\(when) · \(Formatting.amount(q)) \(unit)"
+        case .quantity(let q, let unit): return "\(when) · \(Formatting.quantity(q, unit: unit))"
         }
     }
 }

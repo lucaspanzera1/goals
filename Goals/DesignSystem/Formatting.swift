@@ -20,6 +20,32 @@ enum Formatting {
         value.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
     }
 
+    /// Unit that marks money: shown before the number, with cents.
+    static let currencyUnit = "R$"
+
+    static func isCurrency(_ unit: String?) -> Bool {
+        unit?.trimmingCharacters(in: .whitespaces) == currencyUnit
+    }
+
+    /// `R$ 1.500,00` (non-breaking space, so it never wraps).
+    static func money(_ value: Double) -> String {
+        currencyUnit + "\u{00A0}" + value.formatted(.number.precision(.fractionLength(2)).locale(locale))
+    }
+
+    /// `15 páginas`, `R$ 300,00` or `15`.
+    static func quantity(_ value: Double, unit: String?) -> String {
+        if isCurrency(unit) { return money(value) }
+        let unit = unit?.trimmingCharacters(in: .whitespaces) ?? ""
+        return unit.isEmpty ? amount(value) : "\(amount(value)) \(unit)"
+    }
+
+    /// `10/15 páginas` or `R$ 100,00 de R$ 300,00`.
+    static func progress(_ done: Double, of target: Double, unit: String?) -> String {
+        if isCurrency(unit) { return "\(money(done)) de \(money(target))" }
+        let unit = unit?.trimmingCharacters(in: .whitespaces) ?? ""
+        return "\(amount(done))/\(amount(target))" + (unit.isEmpty ? "" : " \(unit)")
+    }
+
     private static let weekdays = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"]
     private static let months = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
     private static let weekdayNames = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"]

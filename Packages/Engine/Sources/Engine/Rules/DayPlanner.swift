@@ -3,7 +3,7 @@ import Foundation
 /// Where a mission stands today.
 public struct MissionStatus: Hashable, Sendable, Identifiable {
     public var id: UUID
-    public var area: Area
+    public var category: CategoryID
     public var title: String
     public var difficulty: Difficulty
     /// Done in the current period (times or quantity).
@@ -81,9 +81,9 @@ public enum DayPlanner {
     }
 
     /// Picks up to `maxMainMissions`: pinned first, then those at risk (most at risk
-    /// first), then those of the area with the lowest attribute. The rest are extras.
+    /// first), then those of the category with the lowest attribute. The rest are extras.
     public static func propose(
-        _ statuses: [MissionStatus], attributes: [Area: AttributeState], balance: GameBalance = .standard
+        _ statuses: [MissionStatus], attributes: [CategoryID: AttributeState], balance: GameBalance = .standard
     ) -> ProposedPlan {
         func atRisk(_ s: MissionStatus) -> Bool { s.isAtRisk && !s.isDoneToday }
         let ordered = statuses.sorted { a, b in
@@ -91,7 +91,7 @@ public enum DayPlanner {
             if a.isPinned != b.isPinned { return a.isPinned }
             if atRisk(a) != atRisk(b) { return atRisk(a) }
             if atRisk(a), a.risk != b.risk { return a.risk > b.risk }
-            let va = attributes[a.area]?.value ?? 0, vb = attributes[b.area]?.value ?? 0
+            let va = attributes[a.category]?.value ?? 0, vb = attributes[b.category]?.value ?? 0
             if va != vb { return va < vb }
             if a.importance != b.importance { return a.importance > b.importance }
             if a.title != b.title { return a.title < b.title }
@@ -120,7 +120,7 @@ public enum DayPlanner {
         var isMeasurement = false
         if case .checkIn = s.kind { isMeasurement = true }
         return MissionStatus(
-            id: s.id, area: s.area, title: s.title, difficulty: s.difficulty, done: done, target: target,
+            id: s.id, category: s.category, title: s.title, difficulty: s.difficulty, done: done, target: target,
             fullTarget: rule?.target.amount ?? target, unit: unit,
             isMet: isMet, isDoneToday: doneToday, risk: risk, isAtRisk: atRisk, isPinned: s.isPinned,
             importance: s.importance, isMultiDay: multiDay, rule: rule, isMeasurement: isMeasurement

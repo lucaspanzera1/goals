@@ -9,7 +9,7 @@ extension GameStore {
     /// Inserts or replaces a goal.
     func save(goal: Goal) throws {
         let record = GoalRecord(goal)
-        _ = try record.goal()
+        _ = try record.goal(category: goal.category)
         try commit {
             let id = goal.id
             try context.fetch(FetchDescriptor<GoalModel>(predicate: #Predicate { $0.id == id })).forEach(context.delete)
@@ -20,7 +20,7 @@ extension GameStore {
     /// Inserts or replaces a hand-made mission.
     func save(mission: Mission) throws {
         let record = MissionRecord(mission)
-        _ = try record.mission()
+        _ = try record.mission(category: mission.category)
         try commit {
             let id = mission.id
             try context.fetch(FetchDescriptor<MissionModel>(predicate: #Predicate { $0.id == id })).forEach(context.delete)
@@ -30,7 +30,7 @@ extension GameStore {
 
     func insert(log: LogEntry) throws {
         let record = LogRecord(log)
-        _ = try record.entry()
+        _ = try record.entry(category: log.category)
         try commit { context.insert(LogEntryModel(record: record)) }
     }
 
@@ -62,6 +62,31 @@ extension GameStore {
         guard try !hasLogs(referencing: id) else { throw StoreError.hasHistory }
         try commit {
             try context.fetch(FetchDescriptor<MissionModel>(predicate: #Predicate { $0.id == id })).forEach(context.delete)
+        }
+    }
+
+    /// Inserts or replaces categories in one save (several at once for reordering).
+    func save(categories: [GoalCategory]) throws {
+        let records = categories.map(CategoryRecord.init)
+        for record in records { _ = try record.category() }
+        try commit {
+            for record in records {
+                let id = record.id
+                try context.fetch(FetchDescriptor<CategoryModel>(predicate: #Predicate { $0.id == id })).forEach(context.delete)
+                context.insert(CategoryModel(record: record))
+            }
+        }
+    }
+
+    /// Deletes a category nothing points to. Others are archived instead.
+    func deleteCategory(id: UUID) throws {
+        let optionalID: UUID? = id
+        let used = try context.fetchCount(FetchDescriptor<GoalModel>(predicate: #Predicate { $0.categoryID == optionalID })) > 0
+            || context.fetchCount(FetchDescriptor<MissionModel>(predicate: #Predicate { $0.categoryID == optionalID })) > 0
+            || context.fetchCount(FetchDescriptor<LogEntryModel>(predicate: #Predicate { $0.categoryID == optionalID })) > 0
+        guard !used else { throw StoreError.hasHistory }
+        try commit {
+            try context.fetch(FetchDescriptor<CategoryModel>(predicate: #Predicate { $0.id == id })).forEach(context.delete)
         }
     }
 

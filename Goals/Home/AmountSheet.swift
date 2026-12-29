@@ -14,17 +14,20 @@ struct AmountSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: Metrics.l) {
                 HStack(spacing: Metrics.xs) {
-                    Image(systemName: item.area.symbolName)
-                    Text(item.area.displayName.uppercased()).tracking(Typography.labelTracking)
+                    Image(systemName: item.category.symbol)
+                    Text(item.category.name.uppercased()).tracking(Typography.labelTracking)
                 }
                 .font(Typography.label)
                 .foregroundStyle(Theme.secondary)
                 Text(item.title).font(Typography.title)
                 HStack(alignment: .lastTextBaseline, spacing: Metrics.s) {
-                    BrandTextField(label: "Valor", text: $text, placeholder: "0", keyboard: .decimalPad, mono: true)
+                    // Money: R$ before the number, as it is read.
+                    if Formatting.isCurrency(item.unit) { Text(Formatting.currencyUnit).font(Typography.body) }
+                    BrandTextField(label: "Valor", text: $text, placeholder: Formatting.isCurrency(item.unit) ? "0,00" : "0",
+                                   keyboard: .decimalPad, mono: true)
                         .focused($focused)
                         .accessibilityIdentifier("amount.field")
-                    if let unit = item.unit { Text(unit).font(Typography.body) }
+                    if let unit = item.unit, !Formatting.isCurrency(unit) { Text(unit).font(Typography.body) }
                 }
                 Button("Registrar") {
                     guard let amount else { return }

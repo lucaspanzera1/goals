@@ -9,11 +9,11 @@ struct StoreWritesTests {
     let day = DayKey(year: 2027, month: 3, day: 10)
 
     func makeStore() throws -> GameStore {
-        GameStore(container: try Persistence.makeContainer(inMemory: true))
+        try GameStore.withTestCategories()
     }
 
     func goal(title: String = "Ler") -> Goal {
-        Goal(area: .reading, title: title, start: DayKey(year: 2027, month: 1, day: 1), end: DayKey(year: 2027, month: 12, day: 31),
+        Goal(category: .reading, title: title, start: DayKey(year: 2027, month: 1, day: 1), end: DayKey(year: 2027, month: 12, day: 31),
              kind: .recurring(Recurrence(RecurrenceRule(period: .daily, target: .quantity(15, unit: "páginas")), from: day), difficulty: .medium))
     }
 
@@ -40,8 +40,8 @@ struct StoreWritesTests {
         let store = try makeStore()
         let g = goal()
         try store.save(goal: g)
-        let a = LogEntry(timestamp: Date(timeIntervalSince1970: 1), day: day, area: .reading, kind: .mission(g.id), amount: 10)
-        let b = LogEntry(timestamp: Date(timeIntervalSince1970: 2), day: day, area: .reading, kind: .mission(g.id), amount: 5)
+        let a = LogEntry(timestamp: Date(timeIntervalSince1970: 1), day: day, category: .reading, kind: .mission(g.id), amount: 10)
+        let b = LogEntry(timestamp: Date(timeIntervalSince1970: 2), day: day, category: .reading, kind: .mission(g.id), amount: 5)
         try store.insert(log: a)
         try store.insert(log: b)
         try store.deleteLog(id: b.id)
@@ -64,7 +64,7 @@ struct StoreWritesTests {
         let used = goal(title: "Usada")
         try store.save(goal: fresh)
         try store.save(goal: used)
-        try store.insert(log: LogEntry(timestamp: Date(), day: day, area: .reading, kind: .mission(used.id)))
+        try store.insert(log: LogEntry(timestamp: Date(), day: day, category: .reading, kind: .mission(used.id)))
         try store.deleteGoal(id: fresh.id)
         #expect(throws: StoreError.hasHistory) { try store.deleteGoal(id: used.id) }
         #expect(try store.loadState().goals.map(\.id) == [used.id])

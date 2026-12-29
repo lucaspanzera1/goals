@@ -18,7 +18,7 @@ public struct LogEntry: Identifiable, Hashable, Sendable {
     public var id: UUID
     public var timestamp: Date
     public var day: DayKey
-    public var area: Area
+    public var category: CategoryID
     public var kind: LogKind
     /// Times (1) or quantity for missions; the value for measurements;
     /// the amount added for increments.
@@ -29,14 +29,14 @@ public struct LogEntry: Identifiable, Hashable, Sendable {
     public var contribution: Double
 
     public init(
-        id: UUID = UUID(), timestamp: Date, day: DayKey, area: Area, kind: LogKind,
+        id: UUID = UUID(), timestamp: Date, day: DayKey, category: CategoryID, kind: LogKind,
         amount: Double = 1, difficulty: Difficulty = GameBalance.standard.defaultMissionDifficulty,
         linkedGoalID: UUID? = nil, contribution: Double = 0
     ) {
         self.id = id
         self.timestamp = timestamp
         self.day = day
-        self.area = area
+        self.category = category
         self.kind = kind
         self.amount = amount
         self.difficulty = difficulty
@@ -69,21 +69,34 @@ public struct GameState: Sendable, Equatable {
     public var missions: [Mission]
     public var logs: [LogEntry]
     public var dayPlans: [DayPlan]
-    public var areaPauses: [Area: [DayRange]]
+    public var categories: [GoalCategory]
 
     public init(
         goals: [Goal] = [], missions: [Mission] = [], logs: [LogEntry] = [],
-        dayPlans: [DayPlan] = [], areaPauses: [Area: [DayRange]] = [:]
+        dayPlans: [DayPlan] = [], categories: [GoalCategory] = []
     ) {
         self.goals = goals
         self.missions = missions
         self.logs = logs
         self.dayPlans = dayPlans
-        self.areaPauses = areaPauses
+        self.categories = categories
     }
 
-    public func isAreaPaused(_ area: Area, on day: DayKey) -> Bool {
-        areaPauses[area]?.covers(day) ?? false
+    public func category(_ id: CategoryID) -> GoalCategory? {
+        categories.first { $0.id == id }
+    }
+
+    public func isCategoryPaused(_ id: CategoryID, on day: DayKey) -> Bool {
+        category(id)?.isPaused(on: day) ?? false
+    }
+
+    /// Every category the rules must consider: the known ones and any referenced by goals, missions or logs.
+    public var allCategoryIDs: [CategoryID] {
+        var ids = Set(categories.map(\.id))
+        ids.formUnion(goals.map(\.category))
+        ids.formUnion(missions.map(\.category))
+        ids.formUnion(logs.map(\.category))
+        return ids.sorted()
     }
 
     /// The state as seen on `today`: entries dated in the future are ignored.

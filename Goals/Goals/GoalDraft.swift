@@ -88,31 +88,9 @@ enum DeadlineKind: String, CaseIterable, Identifiable {
     }
 }
 
-/// Ready-made values by area, used to prefill the form. Never saved by themselves.
-struct AreaSuggestion {
-    let frequency: Frequency
-    let title: String
-    let target: TargetKind
-    let count: Int
-    let quantity: Double?
-    let unit: String
-    let deadlineKind: DeadlineKind
-
-    static func of(_ area: Area) -> AreaSuggestion {
-        switch area {
-        case .college: AreaSuggestion(frequency: .weekdays, title: "Estudar", target: .quantity, count: 1, quantity: 60, unit: "minutos", deadlineKind: .milestones)
-        case .work: AreaSuggestion(frequency: .weekly, title: "Revisar a semana", target: .check, count: 1, quantity: nil, unit: "", deadlineKind: .milestones)
-        case .gym: AreaSuggestion(frequency: .weekly, title: "Treinar", target: .count, count: 4, quantity: nil, unit: "", deadlineKind: .cumulative)
-        case .reading: AreaSuggestion(frequency: .daily, title: "Ler", target: .quantity, count: 1, quantity: 15, unit: "páginas", deadlineKind: .cumulative)
-        case .food: AreaSuggestion(frequency: .daily, title: "Levar marmita", target: .check, count: 1, quantity: nil, unit: "", deadlineKind: .cumulative)
-        case .weight: AreaSuggestion(frequency: .deadline, title: "Chegar ao peso", target: .check, count: 1, quantity: nil, unit: "kg", deadlineKind: .targetValue)
-        }
-    }
-}
-
 /// Everything the goal form edits, as plain values. Turns into a `Goal` only when valid.
 struct GoalDraft: Equatable {
-    var area: Area
+    var category: CategoryID
     var frequency: Frequency
     var title = ""
     // Recurring
@@ -127,7 +105,7 @@ struct GoalDraft: Equatable {
     var totalText = ""
     var initialText = ""
     var targetValueText = ""
-    var checkInWeekly = true
+    var value = ValueOptions()
     var milestones: [String] = [""]
     // Common
     var importance = GameBalance.standard.defaultImportance
@@ -135,21 +113,21 @@ struct GoalDraft: Equatable {
     var end: DayKey
     var isPinned = false
 
-    /// A new draft for an area and frequency, prefilled with the area's suggestion.
-    init(area: Area, frequency: Frequency, today: DayKey) {
-        self.area = area
+    /// A new draft for a category and frequency, prefilled with the category's suggestion
+    /// (or the neutral one for a category made up by the user).
+    init(category: CategoryID, suggestion: GoalSuggestion = .neutral, frequency: Frequency, today: DayKey) {
+        self.category = category
         self.frequency = frequency
         let range = GoalDefaults.dateRange(today: today)
         start = range.lowerBound
         end = range.upperBound
-        let suggestion = AreaSuggestion.of(area)
         if frequency == suggestion.frequency {
             title = suggestion.title
         }
         if frequency == .deadline {
             deadlineKind = suggestion.deadlineKind
-            unit = suggestion.unit
-            if area == .reading { unit = "livros" }
+            unit = suggestion.deadlineUnit
+            value = suggestion.value
         } else if frequency == suggestion.frequency {
             target = suggestion.target
             count = suggestion.count
@@ -160,7 +138,7 @@ struct GoalDraft: Equatable {
 
     /// A draft that edits an existing goal.
     init(goal: Goal) {
-        area = goal.area
+        category = goal.category
         title = goal.title
         importance = goal.importance
         start = goal.start
@@ -188,7 +166,8 @@ struct GoalDraft: Equatable {
             initialText = Formatting.amount(spec.initial)
             targetValueText = Formatting.amount(spec.target)
             unit = spec.unit
-            checkInWeekly = spec.checkIn != nil
+            value = ValueOptions(smoothsRecentValues: spec.smoothsRecentValues, checkInWeekly: spec.checkIn != nil,
+                                 checkInTitle: spec.checkInTitle ?? ValueOptions.neutralCheckInTitle)
         case .milestones(let list):
             frequency = .deadline
             deadlineKind = .milestones
@@ -231,6 +210,9 @@ struct GoalDraft: Equatable {
                 let initial = Formatting.parseAmount(initialText), target = Formatting.parseAmount(targetValueText)
                 if initial == nil || target == nil { list.append("Informe o valor atual e o alvo.") }
                 else if initial == target { list.append("O alvo precisa ser diferente do valor atual.") }
+                if value.checkInWeekly && value.checkInTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    list.append("Dê um nome à missão de registro.")
+                }
             case .milestones:
                 if cleanMilestones.isEmpty { list.append("Escreva pelo menos uma etapa.") }
             }
@@ -268,7 +250,7 @@ struct GoalDraft: Equatable {
             case .targetValue:
                 guard let initial = Formatting.parseAmount(initialText), let target = Formatting.parseAmount(targetValueText) else { return nil }
                 var checkIn: Recurrence?
-                if checkInWeekly {
+                if value.checkInWeekly {
                     if let existing, case .targetValue(let old) = existing.kind, let oldCheckIn = old.checkIn {
                         checkIn = oldCheckIn
                     } else {
@@ -276,7 +258,8 @@ struct GoalDraft: Equatable {
                     }
                 }
                 kind = .targetValue(TargetValueSpec(initial: initial, target: target, unit: unit.trimmingCharacters(in: .whitespaces),
-                                                    checkIn: checkIn, smoothsRecentValues: area == .weight))
+                                                    checkIn: checkIn, smoothsRecentValues: value.smoothsRecentValues,
+                                                    checkInTitle: value.checkInWeekly ? value.checkInTitle.trimmingCharacters(in: .whitespacesAndNewlines) : nil))
             case .milestones:
                 var oldByTitle: [String: Milestone] = [:]
                 if let existing, case .milestones(let old) = existing.kind {
@@ -286,7 +269,7 @@ struct GoalDraft: Equatable {
             }
         }
         return Goal(
-            id: existing?.id ?? UUID(), area: area, title: title.trimmingCharacters(in: .whitespacesAndNewlines),
+            id: existing?.id ?? UUID(), category: category, title: title.trimmingCharacters(in: .whitespacesAndNewlines),
             start: start, end: end, importance: importance, kind: kind,
             pauses: existing?.pauses ?? [], closure: existing?.closure, isPinned: isPinned
         )

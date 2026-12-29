@@ -27,7 +27,7 @@ struct ClosureTests {
     }
 
     @Test func archivedProgressIsFrozen() throws {
-        var g = Goal(area: .reading, title: "Livros", start: jan1, end: dec31, kind: .cumulative(total: 10, unit: "livros"))
+        var g = Goal(category: .reading, title: "Livros", start: jan1, end: dec31, kind: .cumulative(total: 10, unit: "livros"))
         g.closure = .archived(on: F.day(2027, 3, 1))
         let logs = [F.increment(g.id, 4, on: F.day(2027, 2, 1)), F.increment(g.id, 6, on: F.day(2027, 4, 1))]
         #expect(try #require(percent(GameState(goals: [g], logs: logs), today: F.day(2027, 5, 1))) == 40)
@@ -43,8 +43,8 @@ struct ClosureTests {
 
     @Test func removedFromYearLeavesProgressAndWeightButKeepsRespectAndAttributes() throws {
         var removed = F.recurring(.gym, .daily, .check, from: jan1, to: dec31, importance: 3)
-        let kept = Goal(area: .reading, title: "Livros", start: jan1, end: dec31, importance: 1, kind: .cumulative(total: 2, unit: "livros"))
-        let logs = [F.did(removed.id, on: jan1, area: .gym), F.increment(kept.id, 2, on: jan1)]
+        let kept = Goal(category: .reading, title: "Livros", start: jan1, end: dec31, importance: 1, kind: .cumulative(total: 2, unit: "livros"))
+        let logs = [F.did(removed.id, on: jan1, category: .gym), F.increment(kept.id, 2, on: jan1)]
         let today = F.day(2027, 1, 2)
         let withBoth = GameState(goals: [removed, kept], logs: logs)
         removed.closure = .removedFromYear(on: today)
@@ -72,7 +72,7 @@ struct ClosureTests {
             #expect(RespectLedger.completionDay(of: recurring, in: GameState(goals: [recurring], logs: perfect), today: after) == nil)
         }
 
-        var books = Goal(area: .reading, title: "Livros", start: jan1, end: dec31, kind: .cumulative(total: 2, unit: "livros"))
+        var books = Goal(category: .reading, title: "Livros", start: jan1, end: dec31, kind: .cumulative(total: 2, unit: "livros"))
         books.closure = .removedFromYear(on: F.day(2027, 3, 1))
         let late = [F.increment(books.id, 2, on: F.day(2027, 4, 1))]
         #expect(RespectLedger.completionDay(of: books, in: GameState(goals: [books], logs: late), today: dec31) == nil)
@@ -104,11 +104,11 @@ struct DayCompleteTests {
     @Test func requiresARecordMadeThatDay() {
         let weekly = F.recurring(.gym, .weekly, .count(1), from: jan4, to: F.day(2027, 12, 31))
         let tuesday = jan4.adding(days: 1)
-        let metOnMonday = GameState(goals: [weekly], logs: [F.did(weekly.id, on: jan4, area: .gym)],
+        let metOnMonday = GameState(goals: [weekly], logs: [F.did(weekly.id, on: jan4, category: .gym)],
                                     dayPlans: [DayPlan(day: tuesday, missionIDs: [weekly.id])])
         #expect(dayBonuses(metOnMonday, today: tuesday).isEmpty)
         var loggedTuesday = metOnMonday
-        loggedTuesday.logs.append(F.did(weekly.id, on: tuesday, area: .gym))
+        loggedTuesday.logs.append(F.did(weekly.id, on: tuesday, category: .gym))
         #expect(dayBonuses(loggedTuesday, today: tuesday).count == 1)
     }
 

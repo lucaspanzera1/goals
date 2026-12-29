@@ -11,7 +11,7 @@ struct PersistenceTests {
     let exportedAt = Timestamps.date(milliseconds: 1_798_000_000_000)
 
     func makeStore() throws -> GameStore {
-        GameStore(container: try Persistence.makeContainer(inMemory: true))
+        try GameStore.withTestCategories()
     }
 
     func makeService(_ store: GameStore) -> BackupService {
@@ -56,7 +56,7 @@ struct PersistenceTests {
     }
 
     @Test func importWaitsForConfirmation() throws {
-        let store = try makeStore()
+        let store = GameStore(container: try Persistence.makeContainer(inMemory: true))
         let service = makeService(store)
         let data = BackupCodec.encode(BackupDocument(state: SampleState.rich(), exportedAt: exportedAt))
 
@@ -73,7 +73,7 @@ struct PersistenceTests {
         let store = try makeStore()
         let service = makeService(store)
         let jan1 = DayKey(year: 2027, month: 1, day: 1)
-        let other = Goal(area: .food, title: "Outra", start: jan1, end: jan1.endOfYear, kind: .cumulative(total: 1, unit: "x"))
+        let other = Goal(category: .food, title: "Outra", start: jan1, end: jan1.endOfYear, kind: .cumulative(total: 1, unit: "x"))
         try store.replaceAll(with: GameState(goals: [other]))
 
         let data = BackupCodec.encode(BackupDocument(state: SampleState.rich(), exportedAt: exportedAt))
@@ -94,8 +94,9 @@ struct PersistenceTests {
 
     @Test func schemaIsVersioned() {
         #expect(SchemaV1.versionIdentifier == Schema.Version(1, 0, 0))
-        #expect(GoalsMigrationPlan.schemas.count == 1)
-        #expect(BackupDocument.currentVersion == 1)
+        #expect(SchemaV2.versionIdentifier == Schema.Version(2, 0, 0))
+        #expect(GoalsMigrationPlan.schemas.count == 2 && GoalsMigrationPlan.stages.count == 1)
+        #expect(BackupDocument.currentVersion == 2)
     }
 
     @Test func backupFileNameUsesTheDay() {
@@ -110,7 +111,7 @@ func normalized(_ s: GameState) -> GameState {
         missions: s.missions.sorted { $0.id.uuidString < $1.id.uuidString },
         logs: s.logs.sorted { $0.id.uuidString < $1.id.uuidString },
         dayPlans: s.dayPlans.sorted { $0.day < $1.day },
-        areaPauses: s.areaPauses.mapValues { $0.sorted { $0.start < $1.start } }
+        categories: s.categories.sorted { $0.id < $1.id }
     )
 }
 

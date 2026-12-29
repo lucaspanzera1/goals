@@ -9,11 +9,12 @@ struct MainView: View {
     @State private var path: [Route] = []
     @State private var showsWelcome: Bool
     @State private var creatingGoal = false
+    @State private var creatingCategory = false
     @State private var amountItem: HomeModel.MissionItem?
     @State private var editingGoal: Goal?
     @State private var editingMission: Mission?
 
-    enum Route: Hashable { case goals, settings }
+    enum Route: Hashable { case goals, settings, categories, allCategories }
 
     init(session: GameSession, settings: AppSettings) {
         self.session = session
@@ -31,18 +32,34 @@ struct MainView: View {
                 onSwap: { session.swap(main: $0, with: $1) },
                 onEdit: edit,
                 onOpenGoals: { path.append(.goals) },
-                onOpenSettings: { path.append(.settings) }
+                onOpenSettings: { path.append(.settings) },
+                onOpenCategories: { path.append(.categories) },
+                onShowAllCategories: { path.append(.allCategories) },
+                onAddSuggestion: { session.add($0) },
+                onNewCategory: { creatingCategory = true }
             )
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .goals: GoalsListView(session: session)
                 case .settings: SettingsView(session: session)
+                case .categories: CategoriesView(session: session)
+                case .allCategories: AllCategoriesView(session: session)
                 }
             }
         }
         .tint(Theme.foreground)
         .sheet(isPresented: $creatingGoal) { NewGoalFlow(session: session) }
+        .sheet(isPresented: $creatingCategory) {
+            NavigationStack {
+                CategoryEditor(session: session, category: nil, saveTitle: "Criar categoria") { _ in creatingCategory = false }
+                    .navigationTitle("Nova categoria")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { CloseToolbarItem { creatingCategory = false } }
+            }
+            .tint(Theme.foreground)
+            .interactiveDismissDisabled()
+        }
         .sheet(item: $amountItem) { item in
             AmountSheet(item: item) { session.log(missionID: item.id, amount: $0) }
         }

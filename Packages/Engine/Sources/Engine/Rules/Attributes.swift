@@ -14,33 +14,33 @@ public struct AttributeState: Hashable, Sendable {
 }
 
 public enum AttributeCalculator {
-    /// Replays each area day by day from its first record up to `today`.
+    /// Replays each category day by day from its first record up to `today`.
     ///
     /// - Each completion adds `gain(difficulty) × (1 − value/max)`.
-    /// - After `tolerance` days in a row with no record in the area, it loses
+    /// - After `tolerance` days in a row with no record in the category, it loses
     ///   `decayPerDay` per day, never below `floorRatio × peak`.
     /// - Paused days neither decay nor count toward the streak.
     /// - Today is not over yet, so it never decays.
     public static func attributes(
         in state: GameState, completions: [CompletionEvent], today: DayKey,
         balance: GameBalance = .standard
-    ) -> [Area: AttributeState] {
+    ) -> [CategoryID: AttributeState] {
         let sources = MissionSource.all(in: state, balance: balance)
-        var result: [Area: AttributeState] = [:]
-        for area in Area.allCases {
-            let gains = completions.filter { $0.area == area && $0.day <= today }
-            let activity = Set(state.logs.filter { $0.area == area }.map(\.day))
-            let areaSources = sources.filter { $0.area == area }
-            result[area] = replay(
-                area: area, gains: gains, activity: activity, state: state, today: today, balance: balance,
-                tolerance: { tolerance(on: $0, sources: areaSources, state: state, balance: balance) }
+        var result: [CategoryID: AttributeState] = [:]
+        for category in state.allCategoryIDs {
+            let gains = completions.filter { $0.category == category && $0.day <= today }
+            let activity = Set(state.logs.filter { $0.category == category }.map(\.day))
+            let categorySources = sources.filter { $0.category == category }
+            result[category] = replay(
+                category: category, gains: gains, activity: activity, state: state, today: today, balance: balance,
+                tolerance: { tolerance(on: $0, sources: categorySources, state: state, balance: balance) }
             )
         }
         return result
     }
 
     static func replay(
-        area: Area, gains: [CompletionEvent], activity: Set<DayKey>, state: GameState, today: DayKey,
+        category: CategoryID, gains: [CompletionEvent], activity: Set<DayKey>, state: GameState, today: DayKey,
         balance: GameBalance, tolerance: (DayKey) -> Int
     ) -> AttributeState {
         let firstDay = [activity.min(), gains.first?.day].compactMap { $0 }.min()
@@ -58,7 +58,7 @@ public enum AttributeCalculator {
             if day < today {
                 if activity.contains(day) {
                     inactiveStreak = 0
-                } else if !state.isAreaPaused(area, on: day) {
+                } else if !state.isCategoryPaused(category, on: day) {
                     inactiveStreak += 1
                     if inactiveStreak > tolerance(day) {
                         value = max(peak * balance.floorRatio, value - balance.decayPerDay, 0)
@@ -71,7 +71,7 @@ public enum AttributeCalculator {
     }
 
     /// Days without records allowed before decay: the longest expected interval of
-    /// the most frequent recurring mission of the area active that day, at least
+    /// the most frequent recurring mission of the category active that day, at least
     /// the minimum. Check-ins (e.g. weekly weigh-in) count as recurring.
     public static func tolerance(
         on day: DayKey, sources: [MissionSource], state: GameState, balance: GameBalance = .standard

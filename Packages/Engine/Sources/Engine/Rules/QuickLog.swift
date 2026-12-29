@@ -47,7 +47,7 @@ public enum QuickLog {
               let source = MissionSource.all(in: state, balance: balance).first(where: { $0.id == missionID })
         else { return nil }
         if case .checkIn = source.kind {
-            return LogEntry(timestamp: now, day: today, area: source.area, kind: .measurement(goalID: source.id),
+            return LogEntry(timestamp: now, day: today, category: source.category, kind: .measurement(goalID: source.id),
                             amount: amount, difficulty: balance.measurementDifficulty)
         }
         // A hand-made mission linked to a cumulative goal adds its contribution on each entry.
@@ -59,20 +59,20 @@ public enum QuickLog {
             linkedGoalID = linkedGoal.id
             contribution = mission.contribution
         }
-        return LogEntry(timestamp: now, day: today, area: source.area, kind: .mission(source.id), amount: amount,
+        return LogEntry(timestamp: now, day: today, category: source.category, kind: .mission(source.id), amount: amount,
                         difficulty: source.difficulty, linkedGoalID: linkedGoalID, contribution: contribution)
     }
 
     public static func measurement(goal: Goal, value: Double, today: DayKey, now: Date, balance: GameBalance = .standard) -> LogEntry {
-        LogEntry(timestamp: now, day: today, area: goal.area, kind: .measurement(goalID: goal.id),
+        LogEntry(timestamp: now, day: today, category: goal.category, kind: .measurement(goalID: goal.id),
                  amount: value, difficulty: balance.measurementDifficulty)
     }
 
     public static func increment(goal: Goal, amount: Double, today: DayKey, now: Date) -> LogEntry {
-        LogEntry(timestamp: now, day: today, area: goal.area, kind: .increment(goalID: goal.id), amount: amount)
+        LogEntry(timestamp: now, day: today, category: goal.category, kind: .increment(goalID: goal.id), amount: amount)
     }
 
     public static func milestone(goal: Goal, milestoneID: UUID, today: DayKey, now: Date) -> LogEntry {
-        LogEntry(timestamp: now, day: today, area: goal.area, kind: .milestone(goalID: goal.id, milestoneID: milestoneID))
+        LogEntry(timestamp: now, day: today, category: goal.category, kind: .milestone(goalID: goal.id, milestoneID: milestoneID))
     }
 }

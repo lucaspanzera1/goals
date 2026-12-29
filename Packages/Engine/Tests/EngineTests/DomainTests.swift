@@ -44,7 +44,7 @@ struct RecurrenceTests {
 struct ValidationTests {
     @Test func targetEqualToInitialIsInvalid() {
         let goal = Goal(
-            area: .weight, title: "Peso", start: F.day(2027, 1, 1), end: F.day(2027, 12, 31),
+            category: .weight, title: "Peso", start: F.day(2027, 1, 1), end: F.day(2027, 12, 31),
             kind: .targetValue(TargetValueSpec(initial: 70, target: 70, unit: "kg"))
         )
         #expect(goal.validationErrors == [.targetEqualsInitial])
@@ -52,7 +52,7 @@ struct ValidationTests {
 
     @Test func reportsEachProblemOnce() {
         let goal = Goal(
-            area: .college, title: "  ", start: F.day(2027, 2, 1), end: F.day(2027, 1, 1), importance: 4,
+            category: .college, title: "  ", start: F.day(2027, 2, 1), end: F.day(2027, 1, 1), importance: 4,
             kind: .milestones([Milestone(title: "a", weight: 0), Milestone(title: "b", weight: -1)])
         )
         #expect(goal.validationErrors == [.emptyTitle, .endBeforeStart, .importanceOutOfRange, .nonPositiveMilestoneWeight])

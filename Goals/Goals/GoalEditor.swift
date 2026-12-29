@@ -25,7 +25,9 @@ struct GoalEditor: View {
 
     var body: some View {
         NavigationStack {
-            GoalFormView(draft: $draft, today: session.today, existing: current, saveTitle: "Salvar", onSave: { edited in
+            GoalFormView(draft: $draft, category: HomeBuilder.label(of: current.category, in: session.state),
+                         suggestion: CategoryTemplate.of(session.category(current.category)?.template)?.goal ?? .neutral,
+                         today: session.today, existing: current, saveTitle: "Salvar", onSave: { edited in
                 session.save(goal: edited)
                 if session.failure == nil { dismiss() }
             }, targetNote: periodNote) {
@@ -62,7 +64,7 @@ struct GoalEditor: View {
                 return log.linkedGoalID == current.id ? sum + log.contribution : sum
             }
             FormSection(title: "Progresso", note: "Some aqui ou crie uma missão ligada a esta meta.") {
-                Text("\(Formatting.amount(sum)) de \(Formatting.amount(total)) \(unit) · \(progressText)").font(Typography.number)
+                Text("\(Formatting.isCurrency(unit) ? Formatting.progress(sum, of: total, unit: unit) : "\(Formatting.amount(sum)) de \(Formatting.quantity(total, unit: unit))") · \(progressText)").font(Typography.number)
                 amountEntry(placeholder: "1", button: "Somar") { amount in
                     session.add(QuickLog.increment(goal: current, amount: amount, today: session.today, now: session.now))
                 }
@@ -72,7 +74,7 @@ struct GoalEditor: View {
         case .targetValue(let spec):
             let latest = GoalProgressCalculator.currentValue(of: current.id, spec: spec, logs: session.state.logs, asOf: session.today)
             FormSection(title: "Progresso", note: spec.smoothsRecentValues ? "Atual: média das medições dos últimos 7 dias." : nil) {
-                Text("Atual \(latest.map(Formatting.amount) ?? Formatting.amount(spec.initial)) \(spec.unit) · \(progressText)").font(Typography.number)
+                Text("Atual \(Formatting.quantity(latest ?? spec.initial, unit: spec.unit)) · \(progressText)").font(Typography.number)
                 amountEntry(placeholder: "Valor", button: "Registrar") { value in
                     session.add(QuickLog.measurement(goal: current, value: value, today: session.today, now: session.now))
                 }
@@ -125,7 +127,7 @@ struct GoalEditor: View {
                     .confirmationDialog("Tirar esta meta do 100% do ano?", isPresented: $confirmRemove, titleVisibility: .visible) {
                         Button("Tirar do ano") { close(.removedFromYear(on: session.today)) }
                     } message: {
-                        Text("Ela sai do progresso e do peso na média. Histórico, atributos e respeito ficam. Dá para desfazer.")
+                        Text("Ela sai do progresso e do peso na média. Histórico, atributos e nível ficam. Dá para desfazer.")
                     }
             } else {
                 Button("Desfazer encerramento") { close(nil) }

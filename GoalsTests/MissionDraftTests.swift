@@ -8,7 +8,7 @@ struct MissionDraftTests {
     let today = DayKey(year: 2027, month: 3, day: 10)
 
     @Test func oneOffWithDueDay() throws {
-        var draft = MissionDraft(area: .work, today: today)
+        var draft = MissionDraft(category: .work, today: today)
         #expect(draft.problems(linkedGoal: nil) == ["Dê um nome à missão."])
         draft.title = "Entregar relatório"
         draft.hasDue = true
@@ -19,9 +19,9 @@ struct MissionDraftTests {
     }
 
     @Test func linkedToACumulativeGoalAddsPerTime() throws {
-        let goal = Goal(area: .reading, title: "12 livros", start: today, end: today.endOfYear, kind: .cumulative(total: 12, unit: "livros"))
-        var draft = MissionDraft(area: .college, today: today, goal: goal)
-        #expect(draft.area == .reading)
+        let goal = Goal(category: .reading, title: "12 livros", start: today, end: today.endOfYear, kind: .cumulative(total: 12, unit: "livros"))
+        var draft = MissionDraft(category: .college, today: today, goal: goal)
+        #expect(draft.category == .reading)
         draft.title = "Terminar um livro"
         draft.contributionText = ""
         #expect(draft.problems(linkedGoal: goal) == ["Informe quanto cada vez soma à meta."])
@@ -31,7 +31,7 @@ struct MissionDraftTests {
     }
 
     @Test func editingKeepsIdCreationDayAndHistory() throws {
-        var draft = MissionDraft(area: .gym, today: today)
+        var draft = MissionDraft(category: .gym, today: today)
         draft.title = "Alongar"
         draft.when = .weekly
         draft.target = .count

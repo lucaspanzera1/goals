@@ -11,7 +11,7 @@ public struct MissionSource: Identifiable, Hashable, Sendable {
     }
 
     public var id: UUID
-    public var area: Area
+    public var category: CategoryID
     public var title: String
     public var difficulty: Difficulty
     public var kind: Kind
@@ -44,7 +44,7 @@ public struct MissionSource: Identifiable, Hashable, Sendable {
             return nil
         }
         self.id = goal.id
-        self.area = goal.area
+        self.category = goal.category
         self.title = goal.title
         self.difficulty = difficulty
         self.kind = kind
@@ -57,7 +57,7 @@ public struct MissionSource: Identifiable, Hashable, Sendable {
 
     public init(mission: Mission, linkedGoal: Goal?, balance: GameBalance = .standard) {
         self.id = mission.id
-        self.area = mission.area
+        self.category = mission.category
         self.title = mission.title
         self.difficulty = mission.difficulty
         switch mission.schedule {
@@ -87,7 +87,7 @@ public struct MissionSource: Identifiable, Hashable, Sendable {
     }
 
     func isPaused(on day: DayKey, in state: GameState) -> Bool {
-        pauses.covers(day) || state.isAreaPaused(area, on: day)
+        pauses.covers(day) || state.isCategoryPaused(category, on: day)
     }
 
     /// Amount done in `window` (inclusive) toward a period target.

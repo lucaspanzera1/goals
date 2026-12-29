@@ -26,7 +26,7 @@ enum HomeBuilder {
 
         func item(_ id: UUID) -> HomeModel.MissionItem? {
             byID[id].map {
-                HomeModel.MissionItem(id: $0.id, title: MissionDetail.title($0), area: $0.area,
+                HomeModel.MissionItem(id: $0.id, title: MissionDetail.title($0, in: state), category: label(of: $0.category, in: state),
                                       detail: MissionDetail.text($0, balance: balance), isDone: QuickLog.showsDone($0),
                                       acceptsAmount: $0.rule?.target.isQuantity == true || $0.isMeasurement,
                                       unit: $0.isMeasurement ? measurementUnit(of: $0.id, in: state) : $0.unit,
@@ -36,18 +36,29 @@ enum HomeBuilder {
 
         return HomeModel(
             day: today, yearPercent: yearPercent, level: snapshot.level, levelTitle: Levels.title(forLevel: snapshot.level),
-            respect: snapshot.respect,
-            attributes: Dictionary(uniqueKeysWithValues: Area.allCases.map { area in
-                let state = snapshot.attributes[area] ?? .zero
-                let step = balance.attributeMax / Double(balance.attributeDisplayMax)
-                return (area, AttributeLevel(exact: state.value / step, display: state.display(balance: balance)))
-            }),
+            levelProgress: Levels.progressToNextLevel(respect: snapshot.respect, balance: balance),
+            attributes: state.categories
+                .filter { $0.status(on: today) != .archived }
+                .sorted { ($0.order, $0.name) < ($1.order, $1.name) }
+                .map { category in
+                    let value = snapshot.attributes[category.id] ?? .zero
+                    let step = balance.attributeMax / Double(balance.attributeDisplayMax)
+                    return HomeModel.AttributeItem(id: category.id, category: CategoryLabel(name: category.name, icon: category.icon),
+                                                   level: AttributeLevel(exact: value.value / step, display: value.display(balance: balance)))
+                },
             missions: mainIDs.compactMap(item),
             extras: extraIDs.compactMap(item),
             yearMessage: yearMessage,
             warmUp: warmUp,
-            isEmpty: state.goals.isEmpty && state.missions.isEmpty
+            isEmpty: state.goals.isEmpty && state.missions.isEmpty,
+            suggestions: state.goals.isEmpty && state.missions.isEmpty ? CategoryTemplate.available(among: state.categories) : []
         )
+    }
+
+    /// Name and icon of a category; a missing one shows a neutral label instead of failing.
+    static func label(of id: CategoryID, in state: GameState) -> CategoryLabel {
+        guard let category = state.category(id) else { return CategoryLabel(name: "Sem categoria", icon: IconCatalog.fallback) }
+        return CategoryLabel(name: category.name, icon: category.icon)
     }
 
     private static func measurementUnit(of goalID: UUID, in state: GameState) -> String? {
@@ -58,29 +69,32 @@ enum HomeBuilder {
 
 /// The text on the right of a mission row.
 enum MissionDetail {
-    /// "Fiz / não fiz" and one-offs: the respect it gives (`+20`), or `Feita`.
-    /// Times: `3/4 na semana`. Quantities: `10/15 páginas`.
+    /// "Fiz / não fiz" and one-offs: nothing until done, then `Feita`.
+    /// Times: `3/4 na semana`. Quantities: `10/15 páginas` or `R$ 100,00 de R$ 300,00`.
     static func text(_ status: MissionStatus, balance: GameBalance = .standard) -> String {
         let done = QuickLog.showsDone(status)
-        guard let rule = status.rule else { return done ? MissionRow.doneDetail : "+\(balance.respect(for: status.difficulty))" }
+        guard let rule = status.rule else { return done ? MissionRow.doneDetail : "" }
         switch rule.target {
         case .check:
-            return done ? MissionRow.doneDetail : "+\(balance.respect(for: status.difficulty))"
+            return done ? MissionRow.doneDetail : ""
         case .count:
             return "\(Int(status.done.rounded()))/\(Int(status.target.rounded())) \(suffix(rule.period))"
         case .quantity(_, let unit):
-            return "\(Formatting.amount(status.done))/\(Formatting.amount(status.target)) \(unit)"
+            return Formatting.progress(status.done, of: status.target, unit: unit)
         }
+    }
+
+    /// A check-in is named for the action (an option of the value goal, such as
+    /// "Registrar peso"), so "Feita" never reads as the goal being met. The goal keeps its own name.
+    static func title(_ status: MissionStatus, in state: GameState) -> String {
+        guard status.isMeasurement else { return status.title }
+        guard let goal = state.goals.first(where: { $0.id == status.id }), case .targetValue(let spec) = goal.kind,
+              let title = spec.checkInTitle, !title.isEmpty else { return ValueOptions.neutralCheckInTitle }
+        return title
     }
 
     /// Why the target is lower this week or month: `Semana curta: 3 em vez de 4`.
     /// Nil when the period is whole.
-    /// A check-in is named for the action, so "Feita" never reads as the goal being met. The goal keeps its own name.
-    static func title(_ status: MissionStatus) -> String {
-        guard status.isMeasurement else { return status.title }
-        return status.area == .weight ? "Registrar peso" : "Registrar valor"
-    }
-
     static func shortPeriodNote(_ status: MissionStatus) -> String? {
         guard let rule = status.rule, status.target < status.fullTarget - 1e-9 else { return nil }
         let name: String
@@ -88,6 +102,9 @@ enum MissionDetail {
         case .weekly: name = "Semana curta"
         case .monthly: name = "Mês curto"
         case .daily, .weekdays: return nil
+        }
+        if Formatting.isCurrency(status.unit) {
+            return "\(name): \(Formatting.money(status.target)) em vez de \(Formatting.money(status.fullTarget))"
         }
         let unit = status.unit.map { " \($0)" } ?? ""
         return "\(name): \(Formatting.amount(status.target)) em vez de \(Formatting.amount(status.fullTarget))\(unit)"

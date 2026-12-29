@@ -18,15 +18,19 @@ public struct TargetValueSpec: Hashable, Sendable {
     public var unit: String
     /// Expected measuring frequency (e.g. weekly weigh-in). Generates a mission.
     public var checkIn: Recurrence?
-    /// If true, "current" is the average of the recent window (used for weight).
+    /// If true, "current" is the average of the recent window (e.g. for weight).
     public var smoothsRecentValues: Bool
+    /// Name of the check-in mission, such as "Registrar peso". Nil: the app's neutral name.
+    public var checkInTitle: String?
 
-    public init(initial: Double, target: Double, unit: String, checkIn: Recurrence? = nil, smoothsRecentValues: Bool = false) {
+    public init(initial: Double, target: Double, unit: String, checkIn: Recurrence? = nil, smoothsRecentValues: Bool = false,
+                checkInTitle: String? = nil) {
         self.initial = initial
         self.target = target
         self.unit = unit
         self.checkIn = checkIn
         self.smoothsRecentValues = smoothsRecentValues
+        self.checkInTitle = checkInTitle
     }
 
     public var isValid: Bool { target != initial }
@@ -68,7 +72,7 @@ public enum GoalClosure: Hashable, Sendable {
 
 public struct Goal: Identifiable, Hashable, Sendable {
     public var id: UUID
-    public var area: Area
+    public var category: CategoryID
     public var title: String
     public var start: DayKey
     public var end: DayKey
@@ -80,12 +84,12 @@ public struct Goal: Identifiable, Hashable, Sendable {
     public var isPinned: Bool
 
     public init(
-        id: UUID = UUID(), area: Area, title: String, start: DayKey, end: DayKey,
+        id: UUID = UUID(), category: CategoryID, title: String, start: DayKey, end: DayKey,
         importance: Int = GameBalance.standard.defaultImportance, kind: GoalKind,
         pauses: [DayRange] = [], closure: GoalClosure? = nil, isPinned: Bool = false
     ) {
         self.id = id
-        self.area = area
+        self.category = category
         self.title = title
         self.start = start
         self.end = end

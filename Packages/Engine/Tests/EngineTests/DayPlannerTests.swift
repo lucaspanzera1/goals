@@ -9,10 +9,10 @@ struct DayPlannerTests {
     let engine = GameEngine()
 
     @Test func atMostThreeMainAndTheRestAreExtras() {
-        let areas: [Area] = [.reading, .gym, .food, .work]
+        let areas: [CategoryID] = [.reading, .gym, .food, .work]
         let goals = areas.map { F.recurring($0, .daily, .check, from: jan4.adding(days: -3), to: dec31) }
         // Raise the work attribute so it is the one left out.
-        let state = GameState(goals: goals, logs: [F.did(goals[3].id, on: jan4.adding(days: -1), area: .work)])
+        let state = GameState(goals: goals, logs: [F.did(goals[3].id, on: jan4.adding(days: -1), category: .work)])
         let plan = engine.proposePlan(for: state, today: jan4)
         #expect(plan.main.count == 3)
         #expect(plan.extras == [goals[3].id])
@@ -38,7 +38,7 @@ struct DayPlannerTests {
     @Test func weeklyStartIsNotAtRiskAndLowestAttributeBreaksTies() {
         let gym = F.recurring(.gym, .weekly, .check, from: jan4.adding(days: -7), to: dec31)
         let food = F.recurring(.food, .weekly, .check, from: jan4.adding(days: -7), to: dec31)
-        let logs = [F.did(food.id, on: jan4.adding(days: -3), area: .food), F.did(food.id, on: jan4.adding(days: -2), area: .food)]
+        let logs = [F.did(food.id, on: jan4.adding(days: -3), category: .food), F.did(food.id, on: jan4.adding(days: -2), category: .food)]
         let state = GameState(goals: [food, gym], logs: logs)
         #expect(engine.missionStatuses(in: state, today: jan4).allSatisfy { !$0.isAtRisk })
         #expect(engine.proposePlan(for: state, today: jan4).main == [gym.id, food.id]) // gym attribute is lower
@@ -46,7 +46,7 @@ struct DayPlannerTests {
 
     @Test func metWeeklyLeavesTheListUntilNextWeek() {
         let g = F.recurring(.gym, .weekly, .count(1), from: jan4, to: dec31)
-        let state = GameState(goals: [g], logs: [F.did(g.id, on: jan4, area: .gym)])
+        let state = GameState(goals: [g], logs: [F.did(g.id, on: jan4, category: .gym)])
         let sameDay = engine.missionStatuses(in: state, today: jan4)
         #expect(sameDay.count == 1 && sameDay[0].isMet && sameDay[0].isDoneToday) // still visible to undo
         #expect(engine.missionStatuses(in: state, today: jan4.adding(days: 1)).isEmpty)
@@ -55,7 +55,7 @@ struct DayPlannerTests {
 
     @Test func quantityRiskUsesPace() {
         let g = F.recurring(.gym, .weekly, .quantity(140, unit: "min"), from: jan4, to: dec31)
-        let state = GameState(goals: [g], logs: [F.did(g.id, on: jan4, area: .gym, amount: 20)])
+        let state = GameState(goals: [g], logs: [F.did(g.id, on: jan4, category: .gym, amount: 20)])
         let wednesday = engine.missionStatuses(in: state, today: jan4.adding(days: 2))[0]
         #expect(!wednesday.isAtRisk) // needs 6/7 with 5/7 of the week left: 1.2
         let friday = engine.missionStatuses(in: state, today: jan4.adding(days: 4))[0]
@@ -77,11 +77,11 @@ struct DayPlannerTests {
     }
 
     @Test func oneOffIsAtRiskOnlyOnItsDueDay() {
-        let m = Mission(area: .work, title: "Relatório", schedule: .once(due: jan4.adding(days: 3)), createdOn: jan4)
+        let m = Mission(category: .work, title: "Relatório", schedule: .once(due: jan4.adding(days: 3)), createdOn: jan4)
         let state = GameState(missions: [m])
         #expect(!engine.missionStatuses(in: state, today: jan4)[0].isAtRisk)
         #expect(engine.missionStatuses(in: state, today: jan4.adding(days: 3))[0].isAtRisk)
-        let done = GameState(missions: [m], logs: [F.did(m.id, on: jan4, area: .work)])
+        let done = GameState(missions: [m], logs: [F.did(m.id, on: jan4, category: .work)])
         #expect(engine.missionStatuses(in: done, today: jan4.adding(days: 1)).isEmpty)
     }
 
@@ -117,7 +117,7 @@ struct GameEngineTests {
     @Test func emptyStateIsCalm() {
         let snapshot = engine.snapshot(of: GameState(), today: jan4)
         #expect(snapshot.respect == 0 && snapshot.level == 1)
-        #expect(snapshot.attributes.count == Area.allCases.count)
+        #expect(snapshot.attributes.isEmpty)
         #expect(engine.yearSummary(of: GameState(), year: 2027, today: jan4) == .noGoals)
         #expect(engine.proposePlan(for: GameState(), today: jan4) == ProposedPlan(main: [], extras: []))
     }

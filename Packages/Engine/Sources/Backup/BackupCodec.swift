@@ -19,6 +19,10 @@ public enum BackupCodec {
             throw BackupError.unsupportedVersion(header.version ?? 0)
         }
         guard let document = try? JSONDecoder().decode(BackupDocument.self, from: data) else { throw BackupError.notReadable }
-        return (document, try document.gameState())
+        let state = try document.gameState()
+        // An older format comes back in the current one.
+        let current = document.version == BackupDocument.currentVersion
+            ? document : BackupDocument(state: state, exportedAt: Timestamps.date(milliseconds: document.exportedAt))
+        return (current, state)
     }
 }

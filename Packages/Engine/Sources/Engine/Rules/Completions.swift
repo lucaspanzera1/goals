@@ -4,7 +4,7 @@ import Foundation
 public struct CompletionEvent: Hashable, Sendable {
     public var logID: UUID
     public var sourceID: UUID
-    public var area: Area
+    public var category: CategoryID
     public var day: DayKey
     public var timestamp: Date
     public var difficulty: Difficulty
@@ -72,6 +72,6 @@ public enum Completions {
     }
 
     private static func event(_ log: LogEntry, _ sourceID: UUID, _ difficulty: Difficulty) -> CompletionEvent {
-        CompletionEvent(logID: log.id, sourceID: sourceID, area: log.area, day: log.day, timestamp: log.timestamp, difficulty: difficulty)
+        CompletionEvent(logID: log.id, sourceID: sourceID, category: log.category, day: log.day, timestamp: log.timestamp, difficulty: difficulty)
     }
 }

@@ -6,7 +6,7 @@ struct HomeModel {
     struct MissionItem: Identifiable {
         let id: UUID
         let title: String
-        let area: Area
+        let category: CategoryLabel
         let detail: String
         let isDone: Bool
         /// Quantities and measurements: a long press asks for a value.
@@ -16,13 +16,21 @@ struct HomeModel {
         var periodNote: String?
     }
 
+    struct AttributeItem: Identifiable {
+        let id: CategoryID
+        let category: CategoryLabel
+        let level: AttributeLevel
+    }
+
     let day: DayKey
     /// nil when there is no goal yet.
     let yearPercent: Double?
     let level: Int
     let levelTitle: String
-    let respect: Int
-    let attributes: [Area: AttributeLevel]
+    /// 0...1 to the next level.
+    let levelProgress: Double
+    /// Categories not archived, in the user's order.
+    let attributes: [AttributeItem]
     /// Up to 3 main missions.
     let missions: [MissionItem]
     /// The rest, collapsed under "Extras".
@@ -33,11 +41,14 @@ struct HomeModel {
     var warmUp: (year: Int, daysLeft: Int)?
     /// No goal and no mission yet.
     var isEmpty = false
+    /// While there is no goal: suggestions not added yet, one tap each.
+    var suggestions: [CategoryTemplate] = []
 }
 
-/// Order: brand, date and "+"; year percentage with level and respect; six
-/// attribute bars; missions of the day; extras, collapsed. The big "Nova meta"
-/// button appears only while there is nothing yet.
+/// Order: brand, date and "+"; year percentage with the level; the attribute
+/// bars of the categories (all up to six, otherwise five and "Ver todas");
+/// missions of the day; extras, collapsed. With no category yet, suggestions
+/// take the place of the bars. The big "Nova meta" button appears only while there is no goal.
 struct HomeView: View {
     let model: HomeModel
     var onToggleMission: (UUID) -> Void = { _ in }
@@ -49,6 +60,12 @@ struct HomeView: View {
     var onEdit: ((UUID) -> Void)?
     var onOpenGoals: (() -> Void)?
     var onOpenSettings: (() -> Void)?
+    var onOpenCategories: (() -> Void)?
+    /// More than six categories: the Home shows five and "Ver todas".
+    var onShowAllCategories: (() -> Void)?
+    /// Empty state: suggestions added with one tap, or a new category.
+    var onAddSuggestion: ((CategoryTemplate) -> Void)?
+    var onNewCategory: (() -> Void)?
     /// Scrolls to a section when shown (used by the DEBUG gallery for screenshots).
     var initialAnchor: Anchor?
     var extrasInitiallyExpanded = false
@@ -65,16 +82,22 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: Metrics.m) {
                     BrandHeader(day: model.day, onAdd: onNewGoal)
                     if let percent = model.yearPercent {
-                        YearProgressBlock(headline: .percent(percent), level: model.level, levelTitle: model.levelTitle, respect: model.respect)
+                        YearProgressBlock(headline: .percent(percent), level: model.level, levelTitle: model.levelTitle,
+                                          levelProgress: model.levelProgress)
                     } else if let warmUp = model.warmUp {
                         YearProgressBlock(headline: .warmUp(year: warmUp.year, daysLeft: warmUp.daysLeft),
-                                          level: model.level, levelTitle: model.levelTitle, respect: model.respect)
+                                          level: model.level, levelTitle: model.levelTitle, levelProgress: model.levelProgress)
                     } else {
                         NoGoalsBlock(message: model.yearMessage)
                     }
-                    attributes
-                    missions
+                    if !model.attributes.isEmpty {
+                        attributes
+                    }
                     if model.isEmpty {
+                        suggestions
+                    }
+                    missions
+                    if model.isEmpty && !model.attributes.isEmpty {
                         Button("Nova meta", action: onNewGoal)
                             .buttonStyle(PrimaryButtonStyle())
                     }
@@ -91,11 +114,42 @@ struct HomeView: View {
         .screenStyle()
     }
 
+    /// Up to `homeLimit` categories all show; with more, the first ones and "Ver todas".
+    static let homeLimit = 6
+
+    /// What fits on the Home: all of them up to the limit, otherwise one less, to leave room for "Ver todas".
+    static func shown<Item>(_ items: [Item]) -> (items: [Item], seeAll: Bool) {
+        items.count <= homeLimit ? (items, false) : (Array(items.prefix(homeLimit - 1)), true)
+    }
+
+    private var shownAttributes: [HomeModel.AttributeItem] { Self.shown(model.attributes).items }
+
     private var attributes: some View {
         VStack(alignment: .leading, spacing: typeSize.prefersStackedRows ? Metrics.m : 0) {
             SectionLabel("Atributos").id(Anchor.attributes)
-            ForEach(Area.allCases, id: \.self) { area in
-                AttributeRow(area: area, level: model.attributes[area] ?? 0)
+            ForEach(shownAttributes) { item in
+                AttributeRow(category: item.category, level: item.level)
+            }
+            if Self.shown(model.attributes).seeAll {
+                SeeAllRow(count: model.attributes.count) { onShowAllCategories?() }
+            }
+        }
+    }
+
+    /// First use: the app starts with no category, only suggestions.
+    private var suggestions: some View {
+        VStack(alignment: .leading, spacing: Metrics.xs) {
+            SectionLabel(model.attributes.isEmpty ? "Categorias" : "Mais categorias")
+            Text(model.attributes.isEmpty ? "Escolha as categorias da sua vida. Dá para mudar depois." : "Toque para adicionar.")
+                .font(Typography.body)
+                .foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if !model.suggestions.isEmpty {
+                SuggestionGrid(templates: model.suggestions) { onAddSuggestion?($0) }
+            }
+            if let onNewCategory {
+                OptionRow(title: "Nova categoria", symbol: "plus", action: onNewCategory)
+                    .accessibilityIdentifier("home.newCategory")
             }
         }
     }
@@ -123,10 +177,13 @@ struct HomeView: View {
     }
 
     @ViewBuilder private var footer: some View {
-        if onOpenGoals != nil || onOpenSettings != nil {
+        if onOpenGoals != nil || onOpenSettings != nil || onOpenCategories != nil {
             VStack(spacing: Metrics.xs) {
                 if let onOpenGoals {
                     OptionRow(title: "Metas e missões", symbol: "list.bullet", action: onOpenGoals)
+                }
+                if let onOpenCategories, !model.attributes.isEmpty {
+                    OptionRow(title: "Categorias", symbol: "square.grid.2x2", action: onOpenCategories)
                 }
                 if let onOpenSettings {
                     OptionRow(title: "Ajustes", symbol: "gearshape", action: onOpenSettings)
@@ -137,7 +194,7 @@ struct HomeView: View {
     }
 
     private func row(_ mission: HomeModel.MissionItem, isMain: Bool) -> some View {
-        MissionRow(title: mission.title, area: mission.area, detail: mission.detail, isDone: mission.isDone) {
+        MissionRow(title: mission.title, category: mission.category, detail: mission.detail, isDone: mission.isDone) {
             onToggleMission(mission.id)
         }
         .contextMenu {

@@ -139,15 +139,15 @@ private struct ComponentsPage: View {
                 SectionLabel("Barra de 10 segmentos")
                 ForEach([0.1, 0.2, 3.5, 7.0, 9.6], id: \.self) { SegmentBar(fill: AttributeLevel(exact: $0).fill) }
                 SectionLabel("Atributo")
-                AttributeRow(area: .reading, level: 4.3)
+                AttributeRow(category: HomeDemo.label("reading"), level: 4.3)
                 SectionLabel("Ano")
-                YearProgressBlock(headline: .percent(46.2), level: 6, levelTitle: Levels.title(forLevel: 6), respect: 1_620)
+                YearProgressBlock(headline: .percent(46.2), level: 6, levelTitle: Levels.title(forLevel: 6), levelProgress: 0.7)
                 NoGoalsBlock()
                 SectionLabel("Missão (toque para alternar)")
-                MissionRow(title: "Ler 15 páginas", area: .reading, detail: done ? "15/15 páginas" : "10/15 páginas", isDone: done) {
+                MissionRow(title: "Ler 15 páginas", category: HomeDemo.label("reading"), detail: done ? "15/15 páginas" : "10/15 páginas", isDone: done) {
                     done.toggle()
                 }
-                MissionRow(title: "Treinar", area: .gym, detail: "4/4 na semana", isDone: true)
+                MissionRow(title: "Treinar", category: HomeDemo.label("gym"), detail: "4/4 na semana", isDone: true)
                 SectionLabel("Botões")
                 Button("Nova meta") {}.buttonStyle(PrimaryButtonStyle())
                 Button("Exportar backup") {}.buttonStyle(SecondaryButtonStyle())

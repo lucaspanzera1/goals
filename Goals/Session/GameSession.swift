@@ -130,6 +130,114 @@ final class GameSession {
         ensurePlan()
     }
 
+    // MARK: Categories
+
+    /// Not archived, in the user's order.
+    var openCategories: [GoalCategory] {
+        state.categories.filter { $0.status(on: today) != .archived }.sorted { ($0.order, $0.name) < ($1.order, $1.name) }
+    }
+
+    var archivedCategories: [GoalCategory] {
+        state.categories.filter { $0.status(on: today) == .archived }.sorted { ($0.order, $0.name) < ($1.order, $1.name) }
+    }
+
+    func category(_ id: CategoryID) -> GoalCategory? { state.category(id) }
+
+    /// Plain-Portuguese problems with saving `category`; empty when it can be saved.
+    func problems(saving category: GoalCategory) -> [String] {
+        CategoryRules.problems(saving: category, among: state.categories, today: today, balance: balance).map {
+            switch $0 {
+            case .emptyName: "Dê um nome à categoria."
+            case .nameTooLong: "Use até \(balance.categoryNameMaxLength) caracteres."
+            case .duplicateName: "Já existe uma categoria com esse nome."
+            case .tooManyActive: "São no máximo \(balance.maxActiveCategories) categorias ativas. Arquive uma antes."
+            }
+        }
+    }
+
+    /// A new category at the end of the order. Nil if it cannot be saved.
+    @discardableResult
+    func addCategory(name: String, icon: String, template: String? = nil) -> GoalCategory? {
+        let order = (state.categories.map(\.order).max() ?? -1) + 1
+        let category = GoalCategory(name: CategoryRules.normalizedName(name), icon: icon, order: order, template: template)
+        guard problems(saving: category).isEmpty else { return nil }
+        save(categories: [category])
+        return state.category(category.id)
+    }
+
+    @discardableResult
+    func add(_ template: CategoryTemplate) -> GoalCategory? {
+        addCategory(name: template.name, icon: template.icon, template: template.key)
+    }
+
+    func save(category: GoalCategory) {
+        var clean = category
+        clean.name = CategoryRules.normalizedName(category.name)
+        guard problems(saving: clean).isEmpty else { return }
+        save(categories: [clean])
+    }
+
+    /// New order for the open categories, as shown in the list.
+    func reorder(_ ids: [CategoryID]) {
+        let updated = ids.enumerated().compactMap { index, id -> GoalCategory? in
+            guard var category = state.category(id) else { return nil }
+            category.order = index
+            return category
+        }
+        save(categories: updated)
+    }
+
+    func pause(_ id: CategoryID) {
+        guard var category = state.category(id), !category.isPaused(on: today) else { return }
+        category.pauses.append(DayRange(start: today))
+        save(categories: [category])
+    }
+
+    func resume(_ id: CategoryID) {
+        guard var category = state.category(id), let index = category.pauses.lastIndex(where: { $0.contains(today) }) else { return }
+        if category.pauses[index].start >= today {
+            category.pauses.remove(at: index)
+        } else {
+            category.pauses[index].end = today.adding(days: -1)
+        }
+        save(categories: [category])
+    }
+
+    func canArchive(_ id: CategoryID) -> Bool { CategoryRules.canArchive(id, in: state, today: today) }
+    func canDelete(_ id: CategoryID) -> Bool { CategoryRules.canDelete(id, in: state) }
+
+    func archive(_ id: CategoryID) {
+        guard canArchive(id), var category = state.category(id) else { return }
+        category.archivedOn = today
+        save(categories: [category])
+    }
+
+    /// Back among the open ones, at the end, if there is room.
+    func unarchive(_ id: CategoryID) {
+        guard var category = state.category(id) else { return }
+        category.archivedOn = nil
+        category.order = (openCategories.map(\.order).max() ?? -1) + 1
+        guard problems(saving: category).isEmpty else {
+            failure = "São no máximo \(balance.maxActiveCategories) categorias ativas. Arquive uma antes."
+            return
+        }
+        save(categories: [category])
+    }
+
+    func deleteCategory(_ id: CategoryID) {
+        guard canDelete(id) else { return }
+        perform { try store.deleteCategory(id: id.rawValue) } then: { state.categories.removeAll { $0.id == id } }
+    }
+
+    private func save(categories: [GoalCategory]) {
+        perform { try store.save(categories: categories) } then: {
+            for category in categories {
+                state.categories.removeAll { $0.id == category.id }
+                state.categories.append(category)
+            }
+        }
+    }
+
     func add(_ entry: LogEntry) {
         perform { try store.insert(log: entry) } then: { state.logs.append(entry) }
     }

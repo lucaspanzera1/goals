@@ -7,8 +7,8 @@ struct WarmUpTests {
     let engine = GameEngine()
     let dec29 = F.day(2026, 12, 29)
 
-    func daily(from start: DayKey, to end: DayKey = F.day(2027, 12, 31), area: Area = .reading) -> Goal {
-        F.recurring(area, .daily, .check, from: start, to: end)
+    func daily(from start: DayKey, to end: DayKey = F.day(2027, 12, 31), category: CategoryID = .reading) -> Goal {
+        F.recurring(category, .daily, .check, from: start, to: end)
     }
 
     @Test func warmUpOnlyForRecurringGoalsStartedInTheWindowAndEndingLater() {
@@ -16,7 +16,7 @@ struct WarmUpTests {
         #expect(daily(from: F.day(2026, 12, 2)).isWarmingUp())          // 29 days before Dec 31
         #expect(!daily(from: F.day(2026, 12, 1)).isWarmingUp())         // 30 days: outside the window
         #expect(!daily(from: dec29, to: F.day(2026, 12, 31)).isWarmingUp()) // ends the same year
-        let books = Goal(area: .reading, title: "Livros", start: dec29, end: F.day(2027, 12, 31), kind: .cumulative(total: 12, unit: "livros"))
+        let books = Goal(category: .reading, title: "Livros", start: dec29, end: F.day(2027, 12, 31), kind: .cumulative(total: 12, unit: "livros"))
         #expect(!books.isWarmingUp())
     }
 
@@ -61,7 +61,7 @@ struct WarmUpTests {
 
     @Test func anyGoalCountingThisYearShowsThePercentageInstead() {
         let warming = daily(from: dec29)
-        let counting = daily(from: F.day(2026, 6, 1), area: .gym)
+        let counting = daily(from: F.day(2026, 6, 1), category: .gym)
         let state = GameState(goals: [warming, counting])
         guard case .progress(let y) = engine.yearSummary(of: state, year: 2026, today: dec29) else {
             Issue.record("expected progress"); return
@@ -73,7 +73,7 @@ struct WarmUpTests {
         var removed = daily(from: dec29)
         removed.closure = .removedFromYear(on: dec29)
         #expect(engine.yearSummary(of: GameState(goals: [removed]), year: 2026, today: dec29) == .noGoals)
-        let paused = daily(from: dec29, area: .college)
+        let paused = daily(from: dec29, category: .college)
         let state = GameState(goals: [paused], areaPauses: [.college: [DayRange(start: dec29)]])
         #expect(engine.yearSummary(of: state, year: 2026, today: dec29) == .noGoals)
     }

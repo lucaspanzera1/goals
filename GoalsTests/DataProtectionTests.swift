@@ -11,16 +11,18 @@ struct DataProtectionTests {
     let t0 = Timestamps.date(milliseconds: 1_798_000_000_000)
 
     func makeStore() throws -> GameStore {
-        GameStore(container: try Persistence.makeContainer(inMemory: true))
+        try GameStore.withTestCategories()
     }
 
     func goalCount(_ store: GameStore) throws -> Int {
         try store.container.mainContext.fetchCount(FetchDescriptor<GoalModel>())
     }
 
-    /// A goal whose area no version of the app knows: valid storage, invalid data.
+    static let missingCategory = UUID(uuidString: "DEADBEEF-0000-4000-8000-000000000001")!
+
+    /// A goal in a category that does not exist: valid storage, invalid data.
     func insertInvalidGoal(_ store: GameStore, title: String = "Meta estranha") throws {
-        let record = GoalRecord(id: UUID(), area: "music", title: title, start: "2027-01-01", end: "2027-12-31",
+        let record = GoalRecord(id: UUID(), category: Self.missingCategory, title: title, start: "2027-01-01", end: "2027-12-31",
                                 importance: 2, kind: "cumulative", total: 3, unit: "x")
         store.container.mainContext.insert(GoalModel(record: record))
         try store.container.mainContext.save()
@@ -37,7 +39,7 @@ struct DataProtectionTests {
         guard case .recovery(_, let reason) = Startup.evaluate(store) else {
             Issue.record("expected recovery"); return
         }
-        #expect(reason.contains("valor inválido"))
+        #expect(reason.contains("categoria que não existe"))
         #expect(try goalCount(store) == 8)
         #expect(store.rawData(at: t0) == before) // evaluating changed nothing
     }
@@ -46,7 +48,7 @@ struct DataProtectionTests {
         let store = try makeStore()
         try insertInvalidGoal(store, title: "Guardar isto")
         let raw = try #require(String(data: store.rawData(at: t0), encoding: .utf8))
-        #expect(raw.contains("Guardar isto") && raw.contains("\"music\""))
+        #expect(raw.contains("Guardar isto") && raw.contains(Self.missingCategory.uuidString))
     }
 
     @Test func rawExportSurvivesUnreadableFields() throws {
@@ -95,7 +97,8 @@ struct DataProtectionTests {
         let service = BackupService(store: store, safetyCopies: copies)
         let jan1 = DayKey(year: 2027, month: 1, day: 1)
         func state(_ n: Int) -> GameState {
-            GameState(goals: [Goal(area: .reading, title: "Versão \(n)", start: jan1, end: jan1.endOfYear, kind: .cumulative(total: 1, unit: "x"))])
+            GameState(goals: [Goal(category: .reading, title: "Versão \(n)", start: jan1, end: jan1.endOfYear, kind: .cumulative(total: 1, unit: "x"))],
+                      categories: LegacyAreas.categories(pauses: [:]))
         }
         try store.replaceAll(with: state(0))
         for n in 1...4 {

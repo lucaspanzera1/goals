@@ -12,6 +12,7 @@ extension BackupError {
         case .invalidValue(let field): "um valor inválido em \(field)"
         case .duplicateID: "itens repetidos"
         case .duplicateDayPlan(let day): "dois planos para o dia \(day)"
+        case .unknownCategory: "uma categoria que não existe"
         }
     }
 
@@ -25,6 +26,7 @@ extension BackupError {
         case .invalidValue(let field): "O backup tem um valor inválido em \(field)."
         case .duplicateID: "O backup tem itens repetidos."
         case .duplicateDayPlan(let day): "O backup tem dois planos para o dia \(day)."
+        case .unknownCategory: "O backup cita uma categoria que não está nele."
         }
     }
 }

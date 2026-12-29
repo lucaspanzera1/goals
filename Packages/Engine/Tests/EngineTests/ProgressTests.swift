@@ -7,19 +7,19 @@ struct GoalProgressTests {
     let jan1 = F.day(2027, 1, 1)
     let dec31 = F.day(2027, 12, 31)
 
-    func progress(_ goal: Goal, _ logs: [LogEntry], today: DayKey, scope: ProgressScope = .whole, pauses: [Area: [DayRange]] = [:]) -> GoalProgress? {
+    func progress(_ goal: Goal, _ logs: [LogEntry], today: DayKey, scope: ProgressScope = .whole, pauses: [CategoryID: [DayRange]] = [:]) -> GoalProgress? {
         GoalProgressCalculator.progress(of: goal, in: GameState(goals: [goal], logs: logs, areaPauses: pauses), today: today, scope: scope)
     }
 
     @Test func cumulativeAddsIncrementsAndLinkedMissions() throws {
-        let g = Goal(area: .reading, title: "12 livros", start: jan1, end: dec31, kind: .cumulative(total: 12, unit: "livros"))
+        let g = Goal(category: .reading, title: "12 livros", start: jan1, end: dec31, kind: .cumulative(total: 12, unit: "livros"))
         let logs = [F.increment(g.id, 3, on: jan1), F.did(UUID(), on: jan1, linkedGoal: g.id, contribution: 1)]
         #expect(try #require(progress(g, logs, today: jan1)).value == 4.0 / 12.0)
     }
 
     @Test func targetValueUpAndDown() throws {
         func goal(_ initial: Double, _ target: Double) -> Goal {
-            Goal(area: .weight, title: "Peso", start: jan1, end: dec31, kind: .targetValue(TargetValueSpec(initial: initial, target: target, unit: "kg")))
+            Goal(category: .weight, title: "Peso", start: jan1, end: dec31, kind: .targetValue(TargetValueSpec(initial: initial, target: target, unit: "kg")))
         }
         let up = goal(60, 70)
         #expect(try #require(progress(up, [F.measured(up.id, 65, on: jan1)], today: jan1)).value == 0.5)
@@ -31,7 +31,7 @@ struct GoalProgressTests {
     }
 
     @Test func targetEqualToInitialIsLeftOut() {
-        let g = Goal(area: .weight, title: "Peso", start: jan1, end: dec31, kind: .targetValue(TargetValueSpec(initial: 70, target: 70, unit: "kg")))
+        let g = Goal(category: .weight, title: "Peso", start: jan1, end: dec31, kind: .targetValue(TargetValueSpec(initial: 70, target: 70, unit: "kg")))
         #expect(progress(g, [F.measured(g.id, 71, on: jan1)], today: jan1) == nil)
     }
 
@@ -46,7 +46,7 @@ struct GoalProgressTests {
 
     @Test func milestonesUseWeights() throws {
         let a = Milestone(title: "Inscrição", weight: 1), b = Milestone(title: "Defesa", weight: 3)
-        let g = Goal(area: .college, title: "TCC", start: jan1, end: dec31, kind: .milestones([a, b]))
+        let g = Goal(category: .college, title: "TCC", start: jan1, end: dec31, kind: .milestones([a, b]))
         #expect(try #require(progress(g, [F.milestone(g.id, b.id, on: jan1)], today: jan1)).value == 0.75)
     }
 
@@ -83,7 +83,7 @@ struct GoalProgressTests {
 
     @Test func pausedDaysLeaveTheAverage() throws {
         let g = F.recurring(.daily, .check, from: jan1, to: F.day(2027, 1, 10))
-        let pause = [Area.reading: [DayRange(start: F.day(2027, 1, 3), end: F.day(2027, 1, 4))]]
+        let pause = [CategoryID.reading: [DayRange(start: F.day(2027, 1, 3), end: F.day(2027, 1, 4))]]
         let logs = [1, 2, 5, 6, 7, 8, 9, 10].map { F.did(g.id, on: F.day(2027, 1, $0)) }
         #expect(try #require(progress(g, logs, today: F.day(2027, 1, 11), pauses: pause)).fulfillment == 1)
     }
@@ -98,14 +98,14 @@ struct YearProgressTests {
         var paused = F.recurring(.daily, .check, from: jan1, to: F.day(2027, 12, 31))
         paused.pauses = [DayRange(start: jan1)]
         #expect(YearProgressCalculator.summary(of: GameState(goals: [paused]), year: 2027, today: jan1) == .noGoals)
-        let pausedArea = F.recurring(.college, .daily, .check, from: jan1, to: F.day(2027, 12, 31))
-        let state = GameState(goals: [pausedArea], areaPauses: [.college: [DayRange(start: jan1)]])
+        let pausedCategory = F.recurring(.college, .daily, .check, from: jan1, to: F.day(2027, 12, 31))
+        let state = GameState(goals: [pausedCategory], areaPauses: [.college: [DayRange(start: jan1)]])
         #expect(YearProgressCalculator.summary(of: state, year: 2027, today: jan1) == .noGoals)
     }
 
     @Test func weightedByImportanceWithOneDecimal() {
-        let a = Goal(area: .reading, title: "A", start: jan1, end: F.day(2027, 12, 31), importance: 2, kind: .cumulative(total: 3, unit: "x"))
-        let b = Goal(area: .work, title: "B", start: jan1, end: F.day(2027, 12, 31), importance: 1, kind: .cumulative(total: 3, unit: "x"))
+        let a = Goal(category: .reading, title: "A", start: jan1, end: F.day(2027, 12, 31), importance: 2, kind: .cumulative(total: 3, unit: "x"))
+        let b = Goal(category: .work, title: "B", start: jan1, end: F.day(2027, 12, 31), importance: 1, kind: .cumulative(total: 3, unit: "x"))
         let state = GameState(goals: [a, b], logs: [F.increment(a.id, 1, on: jan1)])
         guard case .progress(let year) = YearProgressCalculator.summary(of: state, year: 2027, today: jan1) else {
             Issue.record("expected progress"); return
@@ -128,7 +128,7 @@ struct YearProgressTests {
     }
 
     @Test func otherKindsCountOnlyInTheYearOfTheirDeadline() {
-        let g = Goal(area: .reading, title: "Livros", start: F.day(2026, 6, 1), end: F.day(2027, 6, 30), kind: .cumulative(total: 10, unit: "livros"))
+        let g = Goal(category: .reading, title: "Livros", start: F.day(2026, 6, 1), end: F.day(2027, 6, 30), kind: .cumulative(total: 10, unit: "livros"))
         let state = GameState(goals: [g], logs: [F.increment(g.id, 5, on: F.day(2026, 8, 1))])
         #expect(YearProgressCalculator.summary(of: state, year: 2026, today: F.day(2026, 12, 29)) == .noGoals)
         guard case .progress(let y) = YearProgressCalculator.summary(of: state, year: 2027, today: F.day(2027, 1, 1)) else {

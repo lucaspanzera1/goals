@@ -121,9 +121,3 @@ enum SchemaV1: VersionedSchema {
         }
     }
 }
-
-typealias GoalModel = SchemaV1.GoalModel
-typealias MissionModel = SchemaV1.MissionModel
-typealias LogEntryModel = SchemaV1.LogEntryModel
-typealias DayPlanModel = SchemaV1.DayPlanModel
-typealias AreaPauseModel = SchemaV1.AreaPauseModel

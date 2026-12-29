@@ -20,9 +20,9 @@ final class GameStore {
             exportedAt: Timestamps.milliseconds(exportedAt),
             goals: try context.fetch(FetchDescriptor<GoalModel>()).map { try $0.record() },
             missions: try context.fetch(FetchDescriptor<MissionModel>()).map { try $0.record() },
-            logs: try context.fetch(FetchDescriptor<LogEntryModel>()).map(\.record),
+            logs: try context.fetch(FetchDescriptor<LogEntryModel>()).map { try $0.record() },
             dayPlans: try context.fetch(FetchDescriptor<DayPlanModel>()).map { try $0.record() },
-            areaPauses: try context.fetch(FetchDescriptor<AreaPauseModel>()).map(\.record)
+            categories: try context.fetch(FetchDescriptor<CategoryModel>()).map { try $0.record() }
         )
     }
 
@@ -35,6 +35,7 @@ final class GameStore {
         ((try? context.fetchCount(FetchDescriptor<GoalModel>())) ?? 0) == 0
             && ((try? context.fetchCount(FetchDescriptor<MissionModel>())) ?? 0) == 0
             && ((try? context.fetchCount(FetchDescriptor<LogEntryModel>())) ?? 0) == 0
+            && ((try? context.fetchCount(FetchDescriptor<CategoryModel>())) ?? 0) == 0
     }
 
     /// Replaces everything in one save. If saving fails, nothing changes.
@@ -46,7 +47,7 @@ final class GameStore {
             document.missions.forEach { context.insert(MissionModel(record: $0)) }
             document.logs.forEach { context.insert(LogEntryModel(record: $0)) }
             document.dayPlans.forEach { context.insert(DayPlanModel(record: $0)) }
-            document.areaPauses.forEach { context.insert(AreaPauseModel(record: $0)) }
+            (document.categories ?? []).forEach { context.insert(CategoryModel(record: $0)) }
             try context.save()
         } catch {
             context.rollback()
@@ -70,6 +71,6 @@ final class GameStore {
         try context.fetch(FetchDescriptor<MissionModel>()).forEach(context.delete)
         try context.fetch(FetchDescriptor<LogEntryModel>()).forEach(context.delete)
         try context.fetch(FetchDescriptor<DayPlanModel>()).forEach(context.delete)
-        try context.fetch(FetchDescriptor<AreaPauseModel>()).forEach(context.delete)
+        try context.fetch(FetchDescriptor<CategoryModel>()).forEach(context.delete)
     }
 }

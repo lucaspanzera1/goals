@@ -7,8 +7,8 @@ struct AttributeTests {
     let jan4 = F.day(2027, 1, 4)
     let dec31 = F.day(2027, 12, 31)
 
-    func attribute(_ area: Area, _ state: GameState, today: DayKey) -> AttributeState {
-        AttributeCalculator.attributes(in: state, completions: Completions.events(in: state), today: today)[area]!
+    func attribute(_ category: CategoryID, _ state: GameState, today: DayKey) -> AttributeState {
+        AttributeCalculator.attributes(in: state, completions: Completions.events(in: state), today: today)[category] ?? .zero
     }
 
     @Test func gainDependsOnDifficultyAndShrinksNearTheTop() {
@@ -41,10 +41,10 @@ struct AttributeTests {
         #expect(later.value == peak.value * 0.5 && later.peak == peak.value)
     }
 
-    @Test func pausedAreaDoesNotDecay() {
+    @Test func pausedCategoryDoesNotDecay() {
         let g = F.recurring(.college, .daily, .check, from: jan4, to: dec31)
         let pause = DayRange(start: F.day(2027, 1, 5), end: F.day(2027, 1, 20))
-        let state = GameState(goals: [g], logs: [F.did(g.id, on: jan4, area: .college)], areaPauses: [.college: [pause]])
+        let state = GameState(goals: [g], logs: [F.did(g.id, on: jan4, category: .college)], areaPauses: [.college: [pause]])
         #expect(attribute(.college, state, today: F.day(2027, 1, 24)).value == 2)   // 21, 22, 23 tolerated
         #expect(attribute(.college, state, today: F.day(2027, 1, 25)).value == 1.5)
     }
@@ -58,7 +58,7 @@ struct AttributeTests {
 
     @Test func weeklyGoalToleratesSevenDays() {
         let g = F.recurring(.gym, .weekly, .check, from: jan4, to: dec31)
-        let state = GameState(goals: [g], logs: [F.did(g.id, on: jan4, area: .gym)])
+        let state = GameState(goals: [g], logs: [F.did(g.id, on: jan4, category: .gym)])
         #expect(attribute(.gym, state, today: F.day(2027, 1, 12)).value == 2)
         #expect(attribute(.gym, state, today: F.day(2027, 1, 13)).value == 1.5)
     }
@@ -88,7 +88,7 @@ struct AttributeTests {
         #expect(tolerance([daily]) == 3)
         #expect(tolerance([monthly]) == 31)
         #expect(tolerance([weekly, monthly]) == 7)
-        let weighIn = Goal(area: .weight, title: "Peso", start: jan4, end: dec31, kind: .targetValue(TargetValueSpec(
+        let weighIn = Goal(category: .weight, title: "Peso", start: jan4, end: dec31, kind: .targetValue(TargetValueSpec(
             initial: 68, target: 74, unit: "kg", checkIn: Recurrence(GoalDefaults.weighInRule(), from: jan4), smoothsRecentValues: true
         )))
         #expect(tolerance([weighIn]) == 7)

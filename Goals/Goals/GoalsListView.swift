@@ -1,7 +1,7 @@
 import Engine
 import SwiftUI
 
-/// Every goal and mission by area, to edit them. Closed ones at the end.
+/// Every goal and mission by category, to edit them. Closed ones at the end.
 struct GoalsListView: View {
     let session: GameSession
     @State private var editingGoal: Goal?
@@ -21,14 +21,14 @@ struct GoalsListView: View {
                         Button("Nova meta") { creatingGoal = true }.buttonStyle(PrimaryButtonStyle())
                     }
                 }
-                ForEach(Area.allCases, id: \.self) { area in
-                    let goals = session.state.goals.filter { $0.area == area && isOpen($0) }.sorted { $0.title < $1.title }
-                    let missions = session.state.missions.filter { $0.area == area && isOpen($0) }.sorted { $0.title < $1.title }
+                ForEach(session.openCategories + session.archivedCategories) { category in
+                    let goals = session.state.goals.filter { $0.category == category.id && isOpen($0) }.sorted { $0.title < $1.title }
+                    let missions = session.state.missions.filter { $0.category == category.id && isOpen($0) }.sorted { $0.title < $1.title }
                     if !goals.isEmpty || !missions.isEmpty {
                         VStack(alignment: .leading, spacing: Metrics.xs) {
                             HStack(spacing: Metrics.xs) {
-                                Image(systemName: area.symbolName)
-                                SectionLabel(area.displayName)
+                                Image(systemName: IconCatalog.symbol(category.icon))
+                                SectionLabel(category.name)
                             }
                             .foregroundStyle(Theme.secondary)
                             ForEach(goals) { goal in goalRow(goal) }

@@ -14,7 +14,8 @@ struct MissionEditor: View {
         self.session = session
         self.existing = existing
         _draft = State(initialValue: existing.map { MissionDraft(mission: $0, today: session.today) }
-                       ?? MissionDraft(area: goal?.area ?? .college, today: session.today, goal: goal))
+                       ?? MissionDraft(category: goal?.category ?? session.openCategories.first?.id ?? CategoryID(),
+                                       today: session.today, goal: goal))
     }
 
     /// Goals a mission can add to: those that do not generate their own missions.
@@ -23,10 +24,15 @@ struct MissionEditor: View {
             guard goal.closure == nil else { return goal.id == draft.goalID }
             if case .recurring = goal.kind { return false }
             return true
-        }.sorted { ($0.area, $0.title) < ($1.area, $1.title) }
+        }.sorted { ($0.category, $0.title) < ($1.category, $1.title) }
     }
 
     private var linkedGoal: Goal? { draft.goalID.flatMap(session.goal) }
+    /// Open categories, plus the mission's own if it is archived.
+    private var categoryChoices: [CategoryID] {
+        let open = session.openCategories.map(\.id)
+        return open.contains(draft.category) ? open : open + [draft.category]
+    }
     private var periodNote: String? {
         existing.flatMap { m in session.statuses.first { $0.id == m.id } }.flatMap(MissionDetail.shortPeriodNote)
     }
@@ -40,8 +46,9 @@ struct MissionEditor: View {
                         BrandTextField(label: "Nome da missão", text: $draft.title, placeholder: "Ex.: entregar o relatório")
                             .accessibilityIdentifier("mission.title")
                     }
-                    FormSection(title: "Área") {
-                        MenuField(label: "Área", options: Area.allCases, selection: $draft.area, title: \.displayName)
+                    FormSection(title: "Categoria") {
+                        MenuField(label: "Categoria", options: categoryChoices, selection: $draft.category,
+                                  title: { session.category($0)?.name ?? "Sem categoria" })
                     }
                     FormSection(title: "Quando") {
                         MenuField(label: "Quando", options: MissionWhen.allCases, selection: $draft.when, title: \.title)

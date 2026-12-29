@@ -1,4 +1,5 @@
 import Backup
+import Engine
 import SwiftData
 import SwiftUI
 
@@ -50,7 +51,15 @@ enum Startup {
         #endif
         let options = LaunchOptions.current()
         do {
-            return evaluate(GameStore(container: try Persistence.makeContainer(url: options.storeURL)), options: options)
+            let store = GameStore(container: try Persistence.makeContainer(url: options.storeURL))
+            #if DEBUG
+            if let count = UITestSeed.count(), store.isEmpty {
+                let now = options.clock.now
+                let today = DayCalendar(timeZone: .current, dayStartHour: AppSettings(defaults: options.defaults).dayStartHour).dayKey(for: now)
+                try store.replaceAll(with: UITestSeed.state(categories: count, today: today, now: now))
+            }
+            #endif
+            return evaluate(store, options: options)
         } catch {
             return .failed(String(describing: error))
         }
@@ -77,7 +86,7 @@ extension Startup {
     @MainActor
     static func previewRecovery() -> Startup {
         guard let container = try? Persistence.makeContainer(inMemory: true) else { return .failed("preview") }
-        let record = GoalRecord(id: UUID(), area: "music", title: "Meta estranha", start: "2027-01-01",
+        let record = GoalRecord(id: UUID(), category: UUID(), title: "Meta estranha", start: "2027-01-01",
                                 end: "2027-12-31", importance: 2, kind: "cumulative", total: 3, unit: "x")
         container.mainContext.insert(GoalModel(record: record))
         try? container.mainContext.save()

@@ -40,30 +40,32 @@ extension GameStore {
         let missions = (try? context.fetch(FetchDescriptor<MissionModel>())) ?? []
         let logs = (try? context.fetch(FetchDescriptor<LogEntryModel>())) ?? []
         let plans = (try? context.fetch(FetchDescriptor<DayPlanModel>())) ?? []
-        let pauses = (try? context.fetch(FetchDescriptor<AreaPauseModel>())) ?? []
+        let categories = (try? context.fetch(FetchDescriptor<CategoryModel>())) ?? []
         let dump: [String: Any] = [
             "format": "raw-dump",
             "exportedAt": Timestamps.milliseconds(date),
             "goals": rows(goals) { g in [
-                "id": g.id, "area": g.area, "title": g.title, "start": g.start, "end": g.end,
+                "id": g.id, "category": g.categoryID, "title": g.title, "start": g.start, "end": g.end,
                 "importance": g.importance, "kind": g.kind, "difficulty": g.difficulty, "total": g.total,
                 "unit": g.unit, "initial": g.initialValue, "target": g.targetValue,
-                "smoothsRecentValues": g.smoothsRecentValues, "recurrence": g.recurrenceData,
+                "smoothsRecentValues": g.smoothsRecentValues, "checkInTitle": g.checkInTitle, "recurrence": g.recurrenceData,
                 "milestones": g.milestonesData, "pauses": g.pausesData, "closureKind": g.closureKind,
                 "closureDay": g.closureDay, "isPinned": g.isPinned,
             ] },
             "missions": rows(missions) { m in [
-                "id": m.id, "area": m.area, "title": m.title, "difficulty": m.difficulty, "schedule": m.schedule,
+                "id": m.id, "category": m.categoryID, "title": m.title, "difficulty": m.difficulty, "schedule": m.schedule,
                 "recurrence": m.recurrenceData, "due": m.due, "createdOn": m.createdOn, "goalID": m.goalID,
                 "contribution": m.contribution, "archivedOn": m.archivedOn, "isPinned": m.isPinned,
             ] },
             "logs": rows(logs) { l in [
-                "id": l.id, "timestamp": l.timestamp, "day": l.day, "area": l.area, "kind": l.kind,
+                "id": l.id, "timestamp": l.timestamp, "day": l.day, "category": l.categoryID, "kind": l.kind,
                 "refID": l.refID, "milestoneID": l.milestoneID, "amount": l.amount, "difficulty": l.difficulty,
                 "linkedGoalID": l.linkedGoalID, "contribution": l.contribution,
             ] },
             "dayPlans": rows(plans) { p in ["day": p.day, "missionIDs": p.missionIDsData] },
-            "areaPauses": rows(pauses) { p in ["area": p.area, "start": p.start, "end": p.end] },
+            "categories": rows(categories) { c in [
+                "id": c.id, "name": c.name, "icon": c.icon, "order": c.order, "pauses": c.pausesData, "archivedOn": c.archivedOn, "template": c.template,
+            ] },
         ]
         return (try? JSONSerialization.data(withJSONObject: dump, options: [.prettyPrinted, .sortedKeys])) ?? Data()
     }

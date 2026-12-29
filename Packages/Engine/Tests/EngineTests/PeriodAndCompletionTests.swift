@@ -68,12 +68,12 @@ struct CompletionTests {
 
     @Test func weeklyCountStopsAtTargetAndOverflowStaysInHistory() {
         let g = F.recurring(.gym, .weekly, .count(4), from: jan4, to: F.day(2027, 12, 31))
-        let logs = (0..<6).map { F.did(g.id, on: jan4.adding(days: $0), area: .gym) }
+        let logs = (0..<6).map { F.did(g.id, on: jan4.adding(days: $0), category: .gym) }
         let events = completions([g], logs)
         #expect(events.count == 4)
         #expect(events.map(\.day) == (0..<4).map { jan4.adding(days: $0) })
         // Next week starts from zero, without debt.
-        let nextWeek = logs + [F.did(g.id, on: jan4.adding(days: 7), area: .gym)]
+        let nextWeek = logs + [F.did(g.id, on: jan4.adding(days: 7), category: .gym)]
         #expect(completions([g], nextWeek).count == 5)
     }
 
@@ -119,8 +119,8 @@ struct CompletionTests {
     }
 
     @Test func oneOffMissionCountsOnce() {
-        let m = Mission(area: .work, title: "Entregar relatório", difficulty: .hard, schedule: .once(due: F.day(2027, 2, 1)), createdOn: jan4)
-        let logs = [F.did(m.id, on: jan4, area: .work, difficulty: .hard), F.did(m.id, on: jan4.adding(days: 1), area: .work)]
+        let m = Mission(category: .work, title: "Entregar relatório", difficulty: .hard, schedule: .once(due: F.day(2027, 2, 1)), createdOn: jan4)
+        let logs = [F.did(m.id, on: jan4, category: .work, difficulty: .hard), F.did(m.id, on: jan4.adding(days: 1), category: .work)]
         let events = completions([], logs, missions: [m])
         #expect(events.count == 1 && events[0].difficulty == .hard)
     }

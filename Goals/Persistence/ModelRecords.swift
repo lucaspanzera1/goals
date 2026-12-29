@@ -25,9 +25,9 @@ enum StoreError: Error, Equatable {
 extension GoalModel {
     convenience init(record r: GoalRecord) {
         self.init(
-            id: r.id, area: r.area, title: r.title, start: r.start, end: r.end, importance: r.importance, kind: r.kind,
+            id: r.id, categoryID: r.category ?? UUID(), title: r.title, start: r.start, end: r.end, importance: r.importance, kind: r.kind,
             difficulty: r.difficulty, total: r.total, unit: r.unit, initialValue: r.initial, targetValue: r.target,
-            smoothsRecentValues: r.smoothsRecentValues, recurrenceData: r.recurrence.map(StoredJSON.encode),
+            smoothsRecentValues: r.smoothsRecentValues, checkInTitle: r.checkInTitle, recurrenceData: r.recurrence.map(StoredJSON.encode),
             milestonesData: r.milestones.map(StoredJSON.encode), pausesData: StoredJSON.encode(r.pauses),
             closureKind: r.closure?.kind, closureDay: r.closure?.day, isPinned: r.isPinned
         )
@@ -36,8 +36,9 @@ extension GoalModel {
     func record() throws -> GoalRecord {
         var closure: ClosureRecord?
         if let closureKind, let closureDay { closure = ClosureRecord(kind: closureKind, day: closureDay) }
-        return GoalRecord(
-            id: id, area: area, title: title, start: start, end: end, importance: importance, kind: kind,
+        guard let categoryID else { throw StoreError.corrupted }
+        var record = GoalRecord(
+            id: id, category: categoryID, title: title, start: start, end: end, importance: importance, kind: kind,
             difficulty: difficulty, total: total, unit: unit, initial: initialValue, target: targetValue,
             smoothsRecentValues: smoothsRecentValues,
             recurrence: try recurrenceData.map { try StoredJSON.decode([RecurrenceVersionRecord].self, from: $0) },
@@ -45,21 +46,24 @@ extension GoalModel {
             pauses: try StoredJSON.decode([PauseRecord].self, from: pausesData),
             closure: closure, isPinned: isPinned
         )
+        record.checkInTitle = checkInTitle
+        return record
     }
 }
 
 extension MissionModel {
     convenience init(record r: MissionRecord) {
         self.init(
-            id: r.id, area: r.area, title: r.title, difficulty: r.difficulty, schedule: r.schedule,
+            id: r.id, categoryID: r.category ?? UUID(), title: r.title, difficulty: r.difficulty, schedule: r.schedule,
             recurrenceData: r.recurrence.map(StoredJSON.encode), due: r.due, createdOn: r.createdOn,
             goalID: r.goalID, contribution: r.contribution, archivedOn: r.archivedOn, isPinned: r.isPinned
         )
     }
 
     func record() throws -> MissionRecord {
-        MissionRecord(
-            id: id, area: area, title: title, difficulty: difficulty, schedule: schedule,
+        guard let categoryID else { throw StoreError.corrupted }
+        return MissionRecord(
+            id: id, category: categoryID, title: title, difficulty: difficulty, schedule: schedule,
             recurrence: try recurrenceData.map { try StoredJSON.decode([RecurrenceVersionRecord].self, from: $0) },
             due: due, createdOn: createdOn, goalID: goalID, contribution: contribution,
             archivedOn: archivedOn, isPinned: isPinned
@@ -70,15 +74,16 @@ extension MissionModel {
 extension LogEntryModel {
     convenience init(record r: LogRecord) {
         self.init(
-            id: r.id, timestamp: Timestamps.date(milliseconds: r.timestamp), day: r.day, area: r.area, kind: r.kind,
+            id: r.id, timestamp: Timestamps.date(milliseconds: r.timestamp), day: r.day, categoryID: r.category ?? UUID(), kind: r.kind,
             refID: r.refID, milestoneID: r.milestoneID, amount: r.amount, difficulty: r.difficulty,
             linkedGoalID: r.linkedGoalID, contribution: r.contribution
         )
     }
 
-    var record: LogRecord {
-        LogRecord(
-            id: id, timestamp: Timestamps.milliseconds(timestamp), day: day, area: area, kind: kind, refID: refID,
+    func record() throws -> LogRecord {
+        guard let categoryID else { throw StoreError.corrupted }
+        return LogRecord(
+            id: id, timestamp: Timestamps.milliseconds(timestamp), day: day, category: categoryID, kind: kind, refID: refID,
             milestoneID: milestoneID, amount: amount, difficulty: difficulty, linkedGoalID: linkedGoalID,
             contribution: contribution
         )
@@ -95,10 +100,15 @@ extension DayPlanModel {
     }
 }
 
-extension AreaPauseModel {
-    convenience init(record r: AreaPauseRecord) {
-        self.init(area: r.area, start: r.start, end: r.end)
+extension CategoryModel {
+    convenience init(record r: CategoryRecord) {
+        self.init(id: r.id, name: r.name, icon: r.icon, order: r.order, pausesData: StoredJSON.encode(r.pauses),
+                  archivedOn: r.archivedOn, template: r.template)
     }
 
-    var record: AreaPauseRecord { AreaPauseRecord(area: area, start: start, end: end) }
+    func record() throws -> CategoryRecord {
+        CategoryRecord(id: id, name: name, icon: icon, order: order,
+                       pauses: try StoredJSON.decode([PauseRecord].self, from: pausesData), archivedOn: archivedOn,
+                       template: template)
+    }
 }

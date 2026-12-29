@@ -21,7 +21,7 @@ struct WelcomeView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 VStack(alignment: .leading, spacing: Metrics.m) {
-                    point("01", "Crie metas nas seis áreas: todo dia, toda semana, todo mês ou com prazo.")
+                    point("01", "Escolha suas categorias e crie metas: todo dia, toda semana, todo mês ou com prazo.")
                     point("02", "As missões aparecem sozinhas. Um toque conclui, outro desfaz.")
                     point("03", "Atributos sobem com constância. Um dia ruim não apaga semanas.")
                     point("04", "O 100% do ano só anda com meta real. Tudo fica neste iPhone.")

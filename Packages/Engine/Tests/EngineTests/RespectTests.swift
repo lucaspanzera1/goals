@@ -23,7 +23,7 @@ struct RespectTests {
         let one = GameState(goals: [a, b], logs: [F.did(a.id, on: jan4)], dayPlans: [plan])
         #expect(!respect(one, today: jan4).contains { $0.kind == .dayComplete })
         var both = one
-        both.logs.append(F.did(b.id, on: jan4, area: .gym)) // weekly: one time today counts for the day
+        both.logs.append(F.did(b.id, on: jan4, category: .gym)) // weekly: one time today counts for the day
         let events = respect(both, today: jan4)
         #expect(events.filter { $0.kind == .dayComplete }.map(\.points) == [15])
         #expect(RespectLedger.total(events) == 20 + 20 + 15)
@@ -36,7 +36,7 @@ struct RespectTests {
 
     @Test func milestoneGivesHundredAndAllMilestonesCompleteTheGoal() {
         let a = Milestone(title: "Matrícula"), b = Milestone(title: "Entrega")
-        let g = Goal(area: .college, title: "TCC", start: jan4, end: F.day(2027, 12, 31), kind: .milestones([a, b]))
+        let g = Goal(category: .college, title: "TCC", start: jan4, end: F.day(2027, 12, 31), kind: .milestones([a, b]))
         let first = GameState(goals: [g], logs: [F.milestone(g.id, a.id, on: jan4), F.milestone(g.id, a.id, on: jan4.adding(days: 1))])
         #expect(RespectLedger.total(respect(first, today: jan4.adding(days: 1))) == 100)
         var all = first
@@ -45,12 +45,12 @@ struct RespectTests {
     }
 
     @Test func cumulativeAndTargetValueCompletion() {
-        let books = Goal(area: .reading, title: "Livros", start: jan4, end: F.day(2027, 12, 31), kind: .cumulative(total: 2, unit: "livros"))
+        let books = Goal(category: .reading, title: "Livros", start: jan4, end: F.day(2027, 12, 31), kind: .cumulative(total: 2, unit: "livros"))
         let state = GameState(goals: [books], logs: [F.increment(books.id, 1, on: jan4), F.increment(books.id, 1, on: F.day(2027, 3, 1))])
         #expect(RespectLedger.completionDay(of: books, in: state, today: F.day(2027, 3, 1)) == F.day(2027, 3, 1))
 
         let spec = TargetValueSpec(initial: 68, target: 72, unit: "kg", smoothsRecentValues: true)
-        let weight = Goal(area: .weight, title: "Peso", start: jan4, end: F.day(2027, 12, 31), kind: .targetValue(spec))
+        let weight = Goal(category: .weight, title: "Peso", start: jan4, end: F.day(2027, 12, 31), kind: .targetValue(spec))
         // One reading at 72 is averaged with 71 → 71.5, not yet; a week later the average is 72.
         let logs = [F.measured(weight.id, 71, on: F.day(2027, 5, 1)), F.measured(weight.id, 72, on: F.day(2027, 5, 3)), F.measured(weight.id, 72, on: F.day(2027, 5, 10))]
         #expect(RespectLedger.completionDay(of: weight, in: GameState(goals: [weight], logs: logs), today: F.day(2027, 5, 10)) == F.day(2027, 5, 10))

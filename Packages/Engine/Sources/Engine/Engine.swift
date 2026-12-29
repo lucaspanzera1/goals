@@ -7,7 +7,7 @@ public enum Engine {
 
 /// Everything derived from the history at a given day.
 public struct GameSnapshot: Hashable, Sendable {
-    public var attributes: [Area: AttributeState]
+    public var attributes: [CategoryID: AttributeState]
     public var respect: Int
     public var level: Int
     public var respectEvents: [RespectEvent]
