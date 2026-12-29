@@ -17,11 +17,13 @@ struct RecoveryView: View {
                 Text("Nada foi apagado. Você pode exportar os dados como estão, para guardar ou revisar, ou importar um backup. Antes de importar, o app guarda uma cópia automática do que existe agora.")
                 Text(reason)
                     .font(.system(.footnote, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondary)
                 BackupActionsView(store: store, safetyCopies: .standard(), mode: .recovery, onReplaced: onRecovered)
                     .padding(.top, 16)
             }
-            .padding(24)
+            .padding(Metrics.l)
         }
+        .foregroundStyle(Theme.foreground)
+        .screenStyle()
     }
 }

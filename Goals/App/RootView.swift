@@ -11,13 +11,15 @@ struct RootView: View {
                     Text("GOALS")
                         .font(.system(.largeTitle, design: .monospaced).weight(.bold))
                     Text("Em construção")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondary)
                 }
                 .accessibilityElement(children: .combine)
                 .frame(maxWidth: .infinity, minHeight: 320)
                 BackupActionsView(store: store, safetyCopies: .standard())
             }
-            .padding(24)
+            .padding(Metrics.l)
         }
+        .foregroundStyle(Theme.foreground)
+        .screenStyle()
     }
 }

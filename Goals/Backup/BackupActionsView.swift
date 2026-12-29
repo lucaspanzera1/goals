@@ -32,23 +32,21 @@ struct BackupActionsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("BACKUP")
-                .font(.system(.footnote, design: .monospaced).weight(.semibold))
-                .foregroundStyle(.secondary)
+            SectionLabel("Backup")
             Button(mode == .recovery ? "Exportar dados brutos" : "Exportar backup", action: startExport)
-                .buttonStyle(OutlineButtonStyle())
+                .buttonStyle(SecondaryButtonStyle())
             Button("Importar backup") { isPickingImport = true }
-                .buttonStyle(OutlineButtonStyle())
+                .buttonStyle(SecondaryButtonStyle())
             if !copies.isEmpty {
-                Text("CÓPIAS AUTOMÁTICAS")
+                Text("CÓPIAS AUTOMÁTICAS").tracking(Typography.labelTracking)
                     .font(.system(.footnote, design: .monospaced).weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondary)
                     .padding(.top, 8)
                 ForEach(copies) { copy in
                     Button("Restaurar cópia de \(copy.createdAt.formatted(date: .abbreviated, time: .shortened))") {
                         prepareRestore(copy)
                     }
-                    .buttonStyle(OutlineButtonStyle())
+                    .buttonStyle(SecondaryButtonStyle())
                 }
             }
         }
@@ -146,18 +144,5 @@ private struct Notice {
     init(_ title: String, _ message: String) {
         self.title = title
         self.message = message
-    }
-}
-
-/// Square, 1 pt outline. Temporary; replaced by design tokens in stage 3.
-struct OutlineButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(.body, design: .monospaced))
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .padding(.horizontal, 16)
-            .overlay(Rectangle().stroke(.primary, lineWidth: 1))
-            .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.5 : 1)
     }
 }

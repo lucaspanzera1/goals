@@ -82,9 +82,11 @@ struct StartupErrorView: View {
             Text("Nada foi apagado. Feche o app e abra de novo; se continuar, reinstale pelo Xcode e importe seu último backup.")
             Text(message)
                 .font(.system(.caption, design: .monospaced))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondary)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .foregroundStyle(Theme.foreground)
+        .screenStyle()
     }
 }
