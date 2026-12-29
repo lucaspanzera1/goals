@@ -118,3 +118,4 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E4] Campos lado a lado (atual, alvo, unidade) têm rótulo fixo acima, não só o texto de exemplo, que some ao digitar.
 - 2026-12-29: [E4] O texto da importância diz "Quanto esta meta conta no 100% do ano", sem a palavra "peso", para não confundir com a área.
 - 2026-12-29: [E4] Itens de explicação no menu da missão usam uma linha de texto: uma `Section` vazia com título some do menu.
+- 2026-12-29: [E4] O preenchimento da barra é desenhado por dentro do contorno de 1 pt e tem no mínimo 2 pt quando o valor é maior que zero; 1 ponto de 100 aparece.
