@@ -64,7 +64,7 @@ public struct DayPlan: Hashable, Sendable {
 }
 
 /// Everything the engine reads.
-public struct GameState: Sendable {
+public struct GameState: Sendable, Equatable {
     public var goals: [Goal]
     public var missions: [Mission]
     public var logs: [LogEntry]
