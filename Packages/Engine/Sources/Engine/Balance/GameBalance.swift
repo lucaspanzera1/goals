@@ -42,9 +42,11 @@ public struct GameBalance: Hashable, Sendable {
     /// Hour (local) at which a new game day begins.
     public var dayStartHour: Int = 3
     public var maxMainMissions: Int = 3
-    /// A mission is at risk when the share still needed exceeds the share of
-    /// time left in its period by this ratio.
+    /// Times targets are at risk when times left ÷ days left reaches this ratio.
     public var riskThreshold: Double = 1.0
+    /// Quantity targets are at risk when (share still needed ÷ share of time left)
+    /// reaches this ratio.
+    public var quantityRiskThreshold: Double = 1.5
     /// Band (in progress units, 0...1) within which pace counts as on track.
     public var paceTolerance: Double = 0.05
 
