@@ -19,11 +19,19 @@
 			remoteGlobalIDString = C0DE00000000000000000201;
 			remoteInfo = Goals;
 		};
+		C0DE00000000000000000602 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C0DE00000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0DE00000000000000000201;
+			remoteInfo = Goals;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		C0DE00000000000000000301 /* Goals.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Goals.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0DE00000000000000000302 /* GoalsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GoalsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0DE00000000000000000305 /* GoalsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GoalsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0DE00000000000000000303 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		C0DE00000000000000000304 /* Engine */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Engine; path = Packages/Engine; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -31,9 +39,17 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		C0DE00000000000000000401 /* Goals */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Goals; sourceTree = "<group>"; };
 		C0DE00000000000000000402 /* GoalsTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = GoalsTests; sourceTree = "<group>"; };
+		C0DE00000000000000000403 /* GoalsUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = GoalsUITests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		C0DE00000000000000000703 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C0DE00000000000000000701 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -58,6 +74,7 @@
 			children = (
 				C0DE00000000000000000401 /* Goals */,
 				C0DE00000000000000000402 /* GoalsTests */,
+				C0DE00000000000000000403 /* GoalsUITests */,
 				C0DE00000000000000000304 /* Engine */,
 				C0DE00000000000000000803 /* Config */,
 				C0DE00000000000000000802 /* Products */,
@@ -69,6 +86,7 @@
 			children = (
 				C0DE00000000000000000301 /* Goals.app */,
 				C0DE00000000000000000302 /* GoalsTests.xctest */,
+				C0DE00000000000000000305 /* GoalsUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -84,6 +102,27 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		C0DE00000000000000000203 /* GoalsUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0DE00000000000000000B04 /* Build configuration list for PBXNativeTarget "GoalsUITests" */;
+			buildPhases = (
+				C0DE00000000000000000903 /* Sources */,
+				C0DE00000000000000000703 /* Frameworks */,
+				C0DE00000000000000000A03 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C0DE00000000000000000D02 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C0DE00000000000000000403 /* GoalsUITests */,
+			);
+			name = GoalsUITests;
+			productName = GoalsUITests;
+			productReference = C0DE00000000000000000305 /* GoalsUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		C0DE00000000000000000201 /* Goals */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = C0DE00000000000000000B02 /* Build configuration list for PBXNativeTarget "Goals" */;
@@ -146,6 +185,10 @@
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = C0DE00000000000000000201;
 					};
+					C0DE00000000000000000203 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = C0DE00000000000000000201;
+					};
 				};
 			};
 			buildConfigurationList = C0DE00000000000000000B01 /* Build configuration list for PBXProject "Goals" */;
@@ -167,11 +210,19 @@
 			targets = (
 				C0DE00000000000000000201 /* Goals */,
 				C0DE00000000000000000202 /* GoalsTests */,
+				C0DE00000000000000000203 /* GoalsUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		C0DE00000000000000000A03 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C0DE00000000000000000A01 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -189,6 +240,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		C0DE00000000000000000903 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C0DE00000000000000000901 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -206,6 +264,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		C0DE00000000000000000D02 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0DE00000000000000000201 /* Goals */;
+			targetProxy = C0DE00000000000000000602 /* PBXContainerItemProxy */;
+		};
 		C0DE00000000000000000D01 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = C0DE00000000000000000201 /* Goals */;
@@ -214,6 +277,36 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		C0DE00000000000000000C07 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).goals.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Goals;
+			};
+			name = Debug;
+		};
+		C0DE00000000000000000C08 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).goals.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Goals;
+			};
+			name = Release;
+		};
 		C0DE00000000000000000C01 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = C0DE00000000000000000303 /* Base.xcconfig */;
@@ -360,6 +453,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		C0DE00000000000000000B04 /* Build configuration list for PBXNativeTarget "GoalsUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0DE00000000000000000C07 /* Debug */,
+				C0DE00000000000000000C08 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		C0DE00000000000000000B01 /* Build configuration list for PBXProject "Goals" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
