@@ -1,0 +1,348 @@
+import Engine
+import SwiftUI
+
+// MARK: - Brand
+
+/// The Goals symbol as a template: ink in light, paper in dark.
+/// Up to 32 pt it uses the small drawing, made for small sizes.
+struct GoalsMarkView: View {
+    var size: CGFloat
+
+    var body: some View {
+        Image(size <= Metrics.smallMarkMaxSize ? "GoalsMarkSmall" : "GoalsMark")
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .foregroundStyle(Theme.foreground)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Small mark, "Goals" and the date.
+struct BrandHeader: View {
+    let day: DayKey
+    @ScaledMetric(relativeTo: .body) private var markSize: CGFloat = 20
+
+    var body: some View {
+        HStack(spacing: Metrics.xs) {
+            GoalsMarkView(size: min(markSize, Metrics.smallMarkMaxSize))
+            Text("Goals")
+                .font(Typography.bodyStrong)
+            Spacer(minLength: Metrics.xs)
+            Text(Formatting.shortDate(day))
+                .font(Typography.label)
+                .tracking(Typography.labelTracking)
+                .foregroundStyle(Theme.secondary)
+                .accessibilityLabel(Formatting.spokenDate(day))
+        }
+        .foregroundStyle(Theme.foreground)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+// MARK: - Labels
+
+/// Short uppercase mono label: `ATRIBUTOS`.
+struct SectionLabel: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(Typography.label)
+            .tracking(Typography.labelTracking)
+            .foregroundStyle(Theme.secondary)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A 1 pt line across.
+struct Hairline: View {
+    var body: some View {
+        Rectangle().fill(Theme.line).frame(height: Metrics.hairline)
+    }
+}
+
+// MARK: - Segment bar
+
+/// Ten square segments: filled in the foreground color, empty with a 1 pt line.
+struct SegmentBar: View {
+    let value: Int
+    var total: Int = Metrics.segmentCount
+    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 12
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<total, id: \.self) { index in
+                Rectangle()
+                    .fill(index < value ? Theme.foreground : Color.clear)
+                    .overlay(Rectangle().strokeBorder(index < value ? Theme.foreground : Theme.line, lineWidth: Metrics.hairline))
+            }
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Icon, area name, segment bar and `4/10`.
+struct AttributeRow: View {
+    let area: Area
+    let value: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 22
+    @ScaledMetric(relativeTo: .body) private var nameWidth: CGFloat = 92
+
+    var body: some View {
+        Group {
+            if typeSize.prefersStackedRows {
+                VStack(alignment: .leading, spacing: Metrics.xs) {
+                    HStack(spacing: Metrics.xs) { icon; name; Spacer(); score }
+                    SegmentBar(value: value)
+                }
+            } else {
+                HStack(spacing: Metrics.s) {
+                    icon
+                    name.frame(width: nameWidth, alignment: .leading)
+                    SegmentBar(value: value)
+                    score
+                }
+            }
+        }
+        .frame(minHeight: Metrics.minTouch)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(area.displayName)
+        .accessibilityValue("\(value) de \(Metrics.segmentCount)")
+    }
+
+    private var icon: some View {
+        Image(systemName: area.symbolName)
+            .font(Typography.body)
+            .frame(width: iconWidth)
+            .foregroundStyle(Theme.foreground)
+    }
+
+    private var name: some View {
+        Text(area.displayName)
+            .font(Typography.body)
+            .foregroundStyle(Theme.foreground)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var score: some View {
+        Text("\(value)/\(Metrics.segmentCount)")
+            .font(Typography.number)
+            .monospacedDigit()
+            .foregroundStyle(Theme.foreground)
+            .fixedSize()
+    }
+}
+
+// MARK: - Year progress
+
+/// The year percentage, big, with level and respect beside it.
+struct YearProgressBlock: View {
+    let percent: Double
+    let level: Int
+    let levelTitle: String
+    let respect: Int
+    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = Typography.heroSize
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: Metrics.m) { hero; Spacer(minLength: 0); details }
+            VStack(alignment: .leading, spacing: Metrics.s) { hero; details }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Ano \(Formatting.percent(percent)) completo")
+        .accessibilityValue("Nível \(level), \(levelTitle). \(Formatting.integer(respect)) de respeito")
+    }
+
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: Metrics.xxs) {
+            SectionLabel("Ano")
+            Text(Formatting.percent(percent))
+                .font(.system(size: heroSize, weight: .bold, design: .monospaced))
+                .monospacedDigit()
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+                .foregroundStyle(Theme.foreground)
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: Metrics.xs) {
+            Text("NÍVEL \(level)")
+                .font(Typography.numberStrong)
+                .foregroundStyle(Theme.foreground)
+            Text(levelTitle)
+                .font(Typography.caption)
+                .foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("\(Formatting.integer(respect)) RESPEITO")
+                .font(Typography.number)
+                .foregroundStyle(Theme.foreground)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Invitation shown instead of a percentage when there is no goal.
+struct NoGoalsBlock: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.xs) {
+            SectionLabel("Ano")
+            Text("Crie sua primeira meta para começar a contar o ano.")
+                .font(Typography.title)
+                .foregroundStyle(Theme.foreground)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+// MARK: - Missions
+
+/// A mission of the day. Done: colors inverted. One tap toggles.
+struct MissionRow: View {
+    let title: String
+    let area: Area
+    let detail: String
+    let isDone: Bool
+    var action: () -> Void = {}
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Button(action: action) {
+            Group {
+                if typeSize.prefersStackedRows {
+                    // Large text: stack so no word is split.
+                    VStack(alignment: .leading, spacing: Metrics.xs) {
+                        HStack(alignment: .firstTextBaseline, spacing: Metrics.s) {
+                            CheckSquare(isOn: isDone, color: rowForeground)
+                            titleText
+                        }
+                        areaLabel
+                        detailText
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: Metrics.s) {
+                        CheckSquare(isOn: isDone, color: rowForeground)
+                        VStack(alignment: .leading, spacing: 2) {
+                            titleText
+                            areaLabel
+                        }
+                        Spacer(minLength: Metrics.xs)
+                        detailText.multilineTextAlignment(.trailing)
+                    }
+                }
+            }
+            .foregroundStyle(rowForeground)
+            .padding(.horizontal, Metrics.m)
+            .padding(.vertical, Metrics.s)
+            .frame(maxWidth: .infinity, minHeight: Metrics.minTouch, alignment: .leading)
+            .background(isDone ? Theme.foreground : Theme.background)
+            .overlay(Rectangle().strokeBorder(Theme.foreground, lineWidth: Metrics.hairline))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(area.displayName)")
+        .accessibilityValue(isDone ? "concluída, \(detail)" : detail)
+        .accessibilityAddTraits(isDone ? [.isButton, .isSelected] : .isButton)
+        .accessibilityHint(isDone ? "Toque para desfazer" : "Toque para concluir")
+    }
+
+    private var rowForeground: Color { isDone ? Theme.background : Theme.foreground }
+
+    private var titleText: some View {
+        Text(title)
+            .font(Typography.body)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var areaLabel: some View {
+        HStack(spacing: Metrics.xs) {
+            Image(systemName: area.symbolName)
+            Text(area.displayName.uppercased()).tracking(Typography.labelTracking)
+        }
+        .font(Typography.label)
+        .opacity(0.8)
+    }
+
+    private var detailText: some View {
+        Text(detail)
+            .font(Typography.number)
+            .monospacedDigit()
+    }
+}
+
+/// Square checkbox drawn with 1 pt lines.
+struct CheckSquare: View {
+    let isOn: Bool
+    let color: Color
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 22
+
+    var body: some View {
+        Rectangle()
+            .strokeBorder(color, lineWidth: Metrics.hairline)
+            .frame(width: size, height: size)
+            .overlay {
+                if isOn {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: size * 0.6, weight: .bold))
+                        .foregroundStyle(color)
+                }
+            }
+    }
+}
+
+// MARK: - Buttons
+
+/// Filled, inverted: the main action of a screen.
+struct PrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typography.bodyStrong)
+            .foregroundStyle(Theme.background)
+            .frame(maxWidth: .infinity, minHeight: Metrics.minTouch + 8)
+            .padding(.horizontal, Metrics.m)
+            .background(Theme.foreground)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// 1 pt outline: secondary actions.
+struct SecondaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typography.body)
+            .foregroundStyle(Theme.foreground)
+            .frame(maxWidth: .infinity, minHeight: Metrics.minTouch, alignment: .leading)
+            .padding(.horizontal, Metrics.m)
+            .overlay(Rectangle().strokeBorder(Theme.foreground, lineWidth: Metrics.hairline))
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.5 : 1)
+    }
+}
+
+/// Dims slightly while pressed; no scale or shadow.
+struct PressableStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+// MARK: - Screen
+
+extension View {
+    /// Brand background and tint for a whole screen.
+    func screenStyle() -> some View {
+        background(Theme.background.ignoresSafeArea())
+            .tint(Theme.foreground)
+    }
+}
