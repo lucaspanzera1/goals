@@ -35,4 +35,29 @@ enum Formatting {
     static func spokenDate(_ day: DayKey) -> String {
         "\(weekdayNames[day.weekday.rawValue - 1]), \(day.day) de \(monthNames[day.month - 1])"
     }
+
+    /// `SEG`
+    static func weekday(_ weekday: Weekday) -> String { weekdays[weekday.rawValue - 1] }
+
+    static func weekdayName(_ weekday: Weekday) -> String { weekdayNames[weekday.rawValue - 1] }
+
+    /// `31 DEZ 2027`
+    static func fullDate(_ day: DayKey) -> String {
+        "\(day.day) \(months[day.month - 1]) \(day.year)"
+    }
+
+    /// `31 de dezembro de 2027`, for VoiceOver.
+    static func spokenFullDate(_ day: DayKey) -> String {
+        "\(day.day) de \(monthNames[day.month - 1]) de \(day.year)"
+    }
+
+    /// Reads `2,5`, `2.5` or `1.620,5`. Nil if it is not a number.
+    static func parseAmount(_ text: String) -> Double? {
+        var t = text.trimmingCharacters(in: .whitespaces)
+        guard !t.isEmpty else { return nil }
+        if t.contains(",") {
+            t = t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
+        }
+        return Double(t)
+    }
 }

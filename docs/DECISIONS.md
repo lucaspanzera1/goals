@@ -95,3 +95,7 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [Etapa 4] O plano do dia é proposto uma vez e salvo; se houver menos de 3 missões principais disponíveis, as vagas são preenchidas com as próximas propostas (uma meta criada durante o dia aparece), sem mexer nas que já estão lá.
 - 2026-12-29: [Etapa 4] Virada do dia e "já viu a abertura" ficam em UserDefaults, fora do backup: são preferências do aparelho, não dados do jogo.
 - 2026-12-29: [Etapa 4] Com metas que não contam no ano corrente (ex.: todas de 2027 criadas em dezembro), a Home explica isso em vez de mostrar 0% ou o convite para criar a primeira meta.
+- 2026-12-29: [Etapa 4] Padrões por área (só preenchem o formulário, nada é salvo sozinho): Faculdade, dias específicos (seg–sex), 60 minutos; Trabalho, semanal, fiz/não fiz; Academia, 4 vezes por semana; Leitura, 15 páginas por dia ou 12 livros com prazo; Comida, diária, fiz/não fiz; Peso, com prazo, de um valor a outro em kg, com pesagem semanal.
+- 2026-12-29: [Etapa 4] O nome sugerido só vem preenchido quando a frequência escolhida é a sugerida para a área; nas outras, o campo começa vazio.
+- 2026-12-29: [Etapa 4] Editar uma meta recorrente já iniciada muda o alvo a partir do próximo período; antes do início, a regra é simplesmente trocada. Etapas que mantêm o nome mantêm o id (e os registros).
+- 2026-12-29: [Etapa 4] Números aceitam vírgula ou ponto ("2,5" e "2.5").
