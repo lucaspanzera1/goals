@@ -22,11 +22,11 @@ struct BackupService {
     }
 
     static func fileName(for day: DayKey) -> String {
-        "cem-backup-\(day).json"
+        "goals-backup-\(day).json"
     }
 
     static func rawFileName(for day: DayKey) -> String {
-        "cem-dados-brutos-\(day).json"
+        "goals-dados-brutos-\(day).json"
     }
 
     /// Step 1: read and validate. Invalid files throw and change nothing.

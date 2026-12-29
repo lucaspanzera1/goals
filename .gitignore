@@ -24,4 +24,6 @@ Config/Local.xcconfig
 *.cembackup
 *.cembackup.json
 cem-backup-*.json
+goals-backup-*.json
+goals-dados-brutos-*.json
 backups/

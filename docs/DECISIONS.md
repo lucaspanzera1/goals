@@ -63,3 +63,9 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E2] Toda importação (inclusive restaurar uma cópia) grava antes uma cópia automática do estado atual em Application Support/SafetyCopies; ficam as 3 mais novas. Se a cópia falhar, nada é importado.
 - 2026-12-29: [E2] A cópia automática é o backup validado quando possível; se os dados atuais estão inválidos, são os dados brutos.
 - 2026-12-29: [E2] Restaurar uma cópia passa pela mesma confirmação do importar.
+- 2026-12-29: [E2] App renomeado para Goals (nome exibido). Bundle ID (`$(BUNDLE_ID_PREFIX).goals`) e local do banco não mudaram.
+- 2026-12-29: [E2] Backup agora usa o formato `goals-backup`; arquivos `cem-backup` antigos continuam aceitos. Arquivos exportados: `goals-backup-AAAA-MM-DD.json`.
+- 2026-12-29: [E2] `goals-marca/` (arquivos da marca extraídos do zip) é versionado; o zip não.
+- 2026-12-29: [E2] `GoalsMarkSmall` é cópia de `simbolo-pequeno-preto.svg` com tamanho intrínseco de 32 pt e renderização template; o original em `goals-marca/` fica intacto.
+- 2026-12-29: [E2] A abertura usa `LaunchMark` (símbolo preto no claro e branco no escuro, 96 pt) sobre `LaunchBackground` (#FFFFFF / #0A0A0A): telas de abertura não aplicam tint de template.
+- 2026-12-29: [E2] As chaves da abertura ficam em `Config/Goals-Info.plist`, mesclado ao Info.plist gerado; fora da pasta sincronizada para não virar recurso.

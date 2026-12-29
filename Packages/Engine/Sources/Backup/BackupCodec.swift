@@ -14,7 +14,7 @@ public enum BackupCodec {
     public static func decode(_ data: Data) throws -> (document: BackupDocument, state: GameState) {
         struct Header: Decodable { var format: String?; var version: Int? }
         guard let header = try? JSONDecoder().decode(Header.self, from: data) else { throw BackupError.notReadable }
-        guard header.format == BackupDocument.formatName else { throw BackupError.wrongFormat }
+        guard BackupDocument.isKnownFormat(header.format) else { throw BackupError.wrongFormat }
         guard let version = header.version, (1...BackupDocument.currentVersion).contains(version) else {
             throw BackupError.unsupportedVersion(header.version ?? 0)
         }

@@ -1,6 +1,6 @@
-# Projeto: app iOS de metas pessoais gamificado (nome provisório: "Cem")
+# Projeto: app iOS de metas pessoais gamificado "Goals"
 
-Especificação viva do projeto. Regras alteradas nas revisões estão marcadas com **[E0]** (Etapa 0) e **[E1]** (Etapa 1); o histórico fica nas seções 11 e 12 e em `docs/DECISIONS.md`.
+Especificação viva do projeto. Regras alteradas nas revisões estão marcadas com **[E0]** (Etapa 0), **[E1]** (Etapa 1) e **[E2]** (Etapa 2); o histórico fica nas seções 11 a 13 e em `docs/DECISIONS.md`.
 
 Você vai construir, por etapas, um app iOS nativo para iPhone. É de uso pessoal, para um único usuário: eu. Não vai para a App Store, não tem login, não tem backend.
 
@@ -123,6 +123,13 @@ Mesma linguagem do AI Canvas. **Este é o ponto de partida**: vou discutir e aju
 - **Atributos:** barras de 10 segmentos, com o valor ao lado (`4/10`).
 - **Áreas:** diferenciadas por nome e ícone, nunca por cor.
 
+**[E2] Marca**
+- O app se chama **Goals**. Os arquivos da marca ficam em `goals-marca/` (símbolo de arco e flecha, versões horizontal e vertical, ícone).
+- `GoalsMark` é usado como template: preto no tema claro, branco no escuro. Até 32 pt, usar `goals-marca/svg/simbolo-pequeno-preto.svg`.
+- Abertura: símbolo centralizado, sem animação.
+- Tokens de cor: `#0A0A0A`, `#5C5C5C`, `#D9D9D9`, `#FFFFFF`. SF Pro no texto, SF Mono nos números e rótulos. Cantos retos.
+- Única exceção à paleta: o vermelho padrão do iOS em ações destrutivas (ex.: "Substituir" ao importar).
+
 **Elemento principal: a minha cidade.** No topo da Home há um skyline em preto e branco, desenhado com linhas de 1 pt, em que cada área é um prédio de silhueta própria. A altura acompanha o atributo, e janelas são preenchidas com as missões cumpridas na semana. Tocar em um prédio abre a área.
 
 **Momento "missão cumprida"**
@@ -220,3 +227,8 @@ Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes d
    - Nenhuma dá os +500; as duas podem ser desfeitas.
 2. Dia completo exige também pelo menos um registro feito naquele dia; o bônus vale uma vez por dia.
 3. As demais decisões da Etapa 1 foram aceitas.
+
+## 13. Ajustes da revisão da Etapa 2 (2026-12-29)
+
+1. Proteção dos dados: se a validação falhar ao abrir, o banco nunca é apagado nem substituído; uma tela de recuperação explica o problema e permite exportar os dados brutos ou importar um backup. Antes de cada importação que substitui dados, o app guarda sozinho uma cópia do estado atual em formato de backup (as 3 últimas, restauráveis); se a cópia falhar, a importação não acontece.
+2. Marca: o app passa a se chamar Goals (ver "Marca" na seção 6). Bundle ID e local do banco não mudam sem consulta. Backups feitos antes da troca de nome continuam importando.

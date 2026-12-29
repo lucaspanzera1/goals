@@ -19,7 +19,7 @@ extension BackupError {
     var message: String {
         switch self {
         case .notReadable: "O arquivo não pôde ser lido como backup."
-        case .wrongFormat: "Este arquivo não é um backup do Cem."
+        case .wrongFormat: "Este arquivo não é um backup do Goals."
         case .unsupportedVersion(let v): "Este backup usa um formato mais novo (\(v)) do que esta versão do app entende."
         case .invalidDay(let day): "O backup tem uma data inválida: \(day)."
         case .invalidValue(let field): "O backup tem um valor inválido em \(field)."

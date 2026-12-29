@@ -4,7 +4,14 @@ import Foundation
 /// It is also the shape the app stores, so loading the app and importing a
 /// backup go through the same validation.
 public struct BackupDocument: Codable, Hashable, Sendable {
-    public static let formatName = "cem-backup"
+    public static let formatName = "goals-backup"
+    /// Names written by earlier builds of the app (it was called "Cem"). Still accepted.
+    public static let legacyFormatNames: Set<String> = ["cem-backup"]
+
+    public static func isKnownFormat(_ name: String?) -> Bool {
+        guard let name else { return false }
+        return name == formatName || legacyFormatNames.contains(name)
+    }
     public static let currentVersion = 1
 
     public var format: String

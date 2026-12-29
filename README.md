@@ -1,4 +1,4 @@
-# Cem
+# Goals
 
 App iOS pessoal de metas gamificado (nome provisório). iPhone, retrato, iOS 17+, tudo local e offline.
 
@@ -11,7 +11,7 @@ App iOS pessoal de metas gamificado (nome provisório). iPhone, retrato, iOS 17+
 
 ```
 Goals.xcodeproj        projeto (pastas sincronizadas: arquivos novos entram sozinhos)
-Goals/                 app SwiftUI (alvo "Goals", nome exibido "Cem")
+Goals/                 app SwiftUI (alvo e nome exibido "Goals")
 GoalsTests/            testes do app (Swift Testing)
 Packages/Engine/       pacote local com dois módulos em Swift puro, com testes:
                          Engine: regras do jogo
@@ -36,9 +36,9 @@ Abra `Goals.xcodeproj`, escolha o esquema **Goals** e um iPhone no simulador e r
 
 ## Dados e backup
 
-Tudo fica no aparelho, em SwiftData. Por enquanto, a tela inicial provisória tem **Exportar backup** (salva `cem-backup-AAAA-MM-DD.json` em Arquivos) e **Importar backup** (valida o arquivo, mostra um resumo e só substitui os dados depois da confirmação). Arquivo inválido não altera nada.
+Tudo fica no aparelho, em SwiftData. Por enquanto, a tela inicial provisória tem **Exportar backup** (salva `goals-backup-AAAA-MM-DD.json` em Arquivos) e **Importar backup** (valida o arquivo, mostra um resumo e só substitui os dados depois da confirmação). Arquivo inválido não altera nada.
 
-Antes de apagar o app, exporte um backup. Backups nunca devem ser comitados (`cem-backup-*.json` está no `.gitignore`).
+Antes de apagar o app, exporte um backup. Backups nunca devem ser comitados (`goals-backup-*.json`, `goals-dados-brutos-*.json` e os antigos `cem-backup-*.json` estão no `.gitignore`).
 
 Em DEBUG, o argumento de inicialização `-previewPendingImport` abre a confirmação com dados fictícios, para capturas de tela.
 

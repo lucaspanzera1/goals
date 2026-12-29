@@ -99,7 +99,7 @@ struct PersistenceTests {
     }
 
     @Test func backupFileNameUsesTheDay() {
-        #expect(BackupService.fileName(for: DayKey(year: 2027, month: 1, day: 4)) == "cem-backup-2027-01-04.json")
+        #expect(BackupService.fileName(for: DayKey(year: 2027, month: 1, day: 4)) == "goals-backup-2027-01-04.json")
     }
 }
 

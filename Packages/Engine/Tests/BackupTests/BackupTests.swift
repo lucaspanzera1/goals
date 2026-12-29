@@ -126,3 +126,20 @@ struct InvalidBackupTests {
         #expect(decode(editing("areaPauses") { $0["end"] = "2026-01-01" }) == .invalidValue(field: "pause.end"))
     }
 }
+
+@Suite("Backup format name")
+struct BackupFormatNameTests {
+    @Test func newBackupsUseTheGoalsName() throws {
+        let data = BackupCodec.encode(BackupDocument(state: GameState(), exportedAt: Date(timeIntervalSince1970: 0)))
+        let object = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        #expect(object["format"] as? String == "goals-backup")
+    }
+
+    @Test func backupsFromBeforeTheRenameStillImport() throws {
+        let data = BackupCodec.encode(BackupDocument(state: SampleState.rich(), exportedAt: Date(timeIntervalSince1970: 0)))
+        var object = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        object["format"] = "cem-backup"
+        let legacy = try JSONSerialization.data(withJSONObject: object)
+        #expect(normalized(try BackupCodec.decode(legacy).state) == normalized(SampleState.rich()))
+    }
+}

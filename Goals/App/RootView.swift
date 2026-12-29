@@ -8,7 +8,7 @@ struct RootView: View {
         ScrollView {
             VStack(spacing: 32) {
                 VStack(spacing: 12) {
-                    Text("CEM")
+                    Text("GOALS")
                         .font(.system(.largeTitle, design: .monospaced).weight(.bold))
                     Text("Em construção")
                         .foregroundStyle(.secondary)

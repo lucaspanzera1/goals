@@ -129,7 +129,7 @@ extension LogRecord {
 extension BackupDocument {
     /// Checks format and version, then rebuilds the state. Throws on the first problem.
     public func gameState() throws -> GameState {
-        guard format == Self.formatName else { throw BackupError.wrongFormat }
+        guard Self.isKnownFormat(format) else { throw BackupError.wrongFormat }
         guard (1...Self.currentVersion).contains(version) else { throw BackupError.unsupportedVersion(version) }
         try unique(goals.map(\.id) + missions.map(\.id))
         try unique(logs.map(\.id))
