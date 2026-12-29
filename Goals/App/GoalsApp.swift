@@ -8,18 +8,31 @@ struct GoalsApp: App {
 
     var body: some Scene {
         WindowGroup {
-            switch startup {
-            case .ready(let store):
-                RootView(store: store)
-                    .modelContainer(store.container)
-            case .recovery(let store, let reason):
-                RecoveryView(store: store, reason: reason) {
-                    startup = Startup.evaluate(store)
-                }
-                .modelContainer(store.container)
-            case .failed(let message):
-                StartupErrorView(message: message)
+            #if DEBUG
+            if let gallery = GalleryView.fromLaunchArguments() {
+                gallery
+            } else {
+                content
             }
+            #else
+            content
+            #endif
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch startup {
+        case .ready(let store):
+            RootView(store: store)
+                .modelContainer(store.container)
+        case .recovery(let store, let reason):
+            RecoveryView(store: store, reason: reason) {
+                startup = Startup.evaluate(store)
+            }
+            .modelContainer(store.container)
+        case .failed(let message):
+            StartupErrorView(message: message)
         }
     }
 }
