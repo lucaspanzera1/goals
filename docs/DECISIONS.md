@@ -81,3 +81,4 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [Etapa 3] As telas temporárias (início, recuperação, erro) já usam os tokens; o vermelho de "Substituir" segue como única exceção.
 - 2026-12-29: [E3] Títulos de nível trocados pelo tema do arco e flecha ("Arco emprestado" … "Nem precisou mirar"), escolhidos pelo usuário.
 - 2026-12-29: [E3] Contorno dos segmentos vazios usa a cor secundária (#5C5C5C no claro, #D9D9D9 no escuro), não a de linha.
+- 2026-12-29: [E3] O valor da barra ocupa sempre a largura de "10/10", alinhado à direita, para todas as barras terem o mesmo tamanho.

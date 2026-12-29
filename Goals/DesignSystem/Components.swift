@@ -132,11 +132,16 @@ struct AttributeRow: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Always as wide as "10/10", so every bar has the same length.
     private var score: some View {
-        Text("\(value)/\(Metrics.segmentCount)")
+        Text("\(Metrics.segmentCount)/\(Metrics.segmentCount)")
             .font(Typography.number)
-            .monospacedDigit()
-            .foregroundStyle(Theme.foreground)
+            .hidden()
+            .overlay(alignment: .trailing) {
+                Text("\(value)/\(Metrics.segmentCount)")
+                    .font(Typography.number)
+                    .foregroundStyle(Theme.foreground)
+            }
             .fixedSize()
     }
 }
