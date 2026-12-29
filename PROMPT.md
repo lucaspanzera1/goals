@@ -1,0 +1,208 @@
+# Projeto: app iOS de metas pessoais gamificado (nome provisório: "Cem")
+
+Especificação viva do projeto. Regras alteradas depois da Etapa 0 estão marcadas com **[E0]**; o histórico fica na seção 11 e em `docs/DECISIONS.md`.
+
+Você vai construir, por etapas, um app iOS nativo para iPhone. É de uso pessoal, para um único usuário: eu. Não vai para a App Store, não tem login, não tem backend.
+
+Leia este documento inteiro antes de escrever código.
+
+## 1. O que o app faz
+
+Centraliza minhas metas, das diárias às do ano inteiro, em seis áreas: **Faculdade, Trabalho, Academia, Leitura, Comida e Peso** (ganho de peso). Transforma cada meta em missões pequenas e devolve um feedback que dá vontade de voltar no dia seguinte.
+
+A sensação de referência é a progressão de um jogo de mundo aberto como GTA: atributos que sobem, missão cumprida com impacto, respeito acumulado e um "100% completo" no fim. É referência de **sensação**. Não use nome, logo, fonte, som, personagem, texto ou layout de nenhum jogo existente.
+
+Critérios que decidem qualquer dúvida de produto:
+
+1. Registrar o dia inteiro leva no máximo 10 segundos.
+2. Um dia ruim nunca destrói semanas de progresso.
+3. O número de 100% do ano é honesto: só anda com meta real.
+
+## 2. Minhas metas
+
+Para cada uma, indicar a frequência: diária, dias específicos, semanal, mensal ou única com prazo. Pode haver várias por área.
+
+Preenchidas por mim. **Se algo estiver em branco, não invente**: o app deve permitir cadastrar pela interface. Use dados fictícios só em previews, testes e modo demo de DEBUG.
+
+- Faculdade:
+- Trabalho:
+- Academia:
+- Leitura:
+- Comida:
+- Peso (atual, alvo, prazo):
+
+## 3. Stack e restrições
+
+- Swift, SwiftUI, SwiftData, Swift Charts, WidgetKit, App Intents. Alvo mínimo: iOS 17. Somente iPhone, retrato.
+- Sem dependências de terceiros. Se achar que uma é indispensável, pare e pergunte.
+- Tudo local e funcionando offline.
+- Assumo Apple ID gratuito: a assinatura expira em 7 dias. Não use iCloud nem push remoto. Notificações são locais. Antes de usar App Groups ou HealthKit, confirme que a assinatura disponível aceita a capability; se não aceitar, me avise e siga sem ela.
+- Interface em português do Brasil. Código, nomes de tipos e commits em inglês.
+- Lógica de jogo em Swift puro, sem importar SwiftUI nem SwiftData, para ser testável isoladamente.
+- Meu outro app, `github.com/lucaspanzera1/ai-canvas`, serve de referência para estrutura, hábitos de código e linguagem visual, se você tiver acesso.
+
+## 4. Modelo de domínio
+
+- **Area**: as seis áreas fixas. Pode ser pausada (ex.: Faculdade nas férias).
+- **Goal** (meta): área, título, início, fim, importância de 1 a 3, estado (ativa, pausada, concluída, arquivada) e um tipo:
+  - **[E0]** Datas padrão: início hoje e fim em 31 de dezembro do ano corrente. Nos últimos 30 dias do ano, o padrão passa a ser de 1º de janeiro a 31 de dezembro do ano seguinte, mas posso escolher começar hoje.
+  - `recurring`: atingir um alvo a cada período. Ex.: ler 15 páginas por dia, treinar 4 vezes por semana, terminar 1 livro por mês. Detalhes logo abaixo.
+  - `cumulative`: somar até um total. Ex.: 12 livros.
+  - `targetValue`: ir de um valor inicial a um alvo. Ex.: peso.
+  - `milestones`: etapas com pesos. Ex.: um processo da faculdade.
+- **Frequência da meta `recurring`**, escolhida por mim ao criar:
+  - Período: **diária**, **dias específicos da semana**, **semanal** ou **mensal**. A semana começa na segunda-feira.
+  - Alvo por período: um simples "fiz / não fiz", um número de vezes ou uma quantidade com unidade (páginas, minutos, litros).
+  - Registro parcial é aceito: 10 de 15 páginas aparece como 10/15 e pode ser completado depois, no mesmo período.
+  - Cada período começa do zero, sem apagar o histórico e sem acumular dívida do anterior.
+  - Mudar o alvo ou a frequência vale a partir do próximo período; os anteriores mantêm a regra da época.
+  - Ela **gera a própria missão automaticamente**. Nunca preciso cadastrar a mesma coisa duas vezes. **[E0]** A missão gerada tem dificuldade média por padrão, editável na meta.
+- **Mission**: ação repetível ou única, ligada a uma área e opcionalmente a uma meta. Tem dificuldade (fácil, média, difícil), quantidade com que contribui para a meta. Vem de uma meta `recurring` ou é criada à mão, avulsa ou ligada a uma meta de outro tipo, com a mesma escolha de frequência ou como única.
+- **LogEntry**: registro do que aconteceu (missão concluída, valor medido, etapa concluída), com data, `dayKey` e um retrato da dificuldade e da quantidade naquele momento, para que editar uma missão não altere o passado.
+- **DayPlan**: as até 3 missões principais escolhidas para um dia. É persistido, para a lista não mudar sozinha durante o dia.
+
+**O histórico de registros é a fonte da verdade.** Atributos, respeito, nível e porcentagem são calculados a partir dele, por funções puras. Assim, desfazer é só remover o registro, e nada fica dessincronizado. Cache é permitido, desde que reconstruível.
+
+O dia vira às 03:00 no horário local (configurável). O relógio é injetado, nunca `Date()` direto na lógica.
+
+## 5. Regras do jogo
+
+Reúna todas as constantes em um único `GameBalance`, inclusive os 80% e as tolerâncias abaixo.
+
+**Atributos** (um por área, 0 a 100 por dentro, 0 a 10 na tela)
+- Ganho por missão: fácil 1, média 2, difícil 3, multiplicado por `(1 - atual/100)`. No topo fica mais difícil subir.
+- **[E0]** Na tela, o valor é arredondado para o inteiro mais próximo: 10/10 aparece a partir de 95.
+- **[E0]** Queda: depois de uma tolerância de dias seguidos sem registro na área, perde 0,5 por dia. Os dias dentro da tolerância não custam nada; a perda começa no dia seguinte a ela.
+- **[E0]** A tolerância é o maior intervalo previsto entre registros da meta `recurring` mais frequente da área, com mínimo de 3 dias. Ex.: 1x por semana = 7 dias; 1x por mês = 31. Sem meta `recurring` na área, 3 dias.
+- Piso: nunca cai abaixo de 50% do maior valor já atingido.
+- Área pausada não cai.
+
+**Quando uma missão conta como cumprida**
+- "Fiz / não fiz" e número de vezes: cada vez registrada é uma missão cumprida, até o alvo do período.
+- Quantidade: conta uma única vez, quando o alvo do período é atingido. Registro parcial não dá ganho nem respeito, mas evita a queda do atributo.
+- O que passar do alvo fica no histórico, sem ganho extra.
+- **[E0]** Registrar o peso conta como missão fácil da área Peso, com ganho no máximo uma vez por dia e sem depender do valor registrado. O padrão sugerido é pesagem semanal.
+
+**Respeito** (não tem queda nem penalidade; é bônus e não entra no 100%)
+- Missão fácil 10, média 20, difícil 35.
+- **[E0]** Completar todas as missões principais do dia, sejam quantas forem: +15. Não vale com zero missões principais.
+- Concluir etapa: +100. Concluir meta: +500.
+- **[E0]** Desfazer uma ação devolve o respeito dela e pode baixar o nível. Refazer não repete a celebração.
+- Respeito total para chegar ao nível `n`: `50 * n * (n - 1)`. Crie títulos originais e bem-humorados em português para os níveis.
+
+**[E0] Conclusão de meta `recurring`**
+- É concluída quando o prazo termina com pelo menos 80% de cumprimento, e aí entram os +500.
+- Encerrar antes é permitido, mas arquiva a meta sem bônus.
+
+**100% do ano**
+- Média do progresso das metas não pausadas, ponderada pela importância. Sempre entre 0 e 100, com uma casa decimal. Sem metas, mostrar um convite para criar a primeira, não "0%" nem erro.
+- **[E0]** Quais metas entram em cada ano: metas `recurring` contam em cada ano só com os períodos daquele ano. Os outros tipos contam apenas no ano do prazo, com o progresso total. As demais aparecem em Metas, fora do 100%.
+- `cumulative`: soma / total.
+- `targetValue`: `(atual - inicial) / (alvo - inicial)`. Deve funcionar para alvo maior ou menor que o inicial e tratar alvo igual ao inicial como dado inválido. Para peso, "atual" é a média das medições dos últimos 7 dias ou, sem nenhuma nesse período, a última medição.
+- `recurring`: o **cumprimento** é a média do cumprimento de todos os períodos planejados entre o início e o fim da meta. Cada período vale de 0 a 1 (feito / alvo, no máximo 1); período futuro vale 0. Dias e semanas em pausa saem da conta. Meta criada no meio do ano só conta dali em diante. Período inicial ou final incompleto tem o alvo proporcional aos dias, com mínimo de 1 para número de vezes.
+- **[E0]** `recurring`: o progresso no 100% é `min(1, cumprimento / 0,8)`. Assim, 80% de cumprimento já completa a meta.
+- `milestones`: peso das etapas feitas / peso total.
+- Mostre também o ritmo esperado para a data: adiantado, no ritmo ou atrasado, em tom neutro. **[E0]** Para `recurring`, o ritmo compara o cumprimento real com 80% dos períodos já passados.
+
+**Missões principais do dia:** no máximo 3. Ordem de escolha: fixadas por mim; as que correm risco de não bater o alvo do período; as da área com atributo mais baixo. As outras ficam em "Extras", inclusive metas diárias além da terceira, sempre com a contagem visível para nada sumir. Meta semanal ou mensal já batida sai da lista até o próximo período. Posso trocar qualquer uma.
+
+**Tom:** sem culpa, sem "você falhou", sem sequência que zera. Na área Peso, valorize a constância do registro e a tendência; não comemore nem critique a variação de um dia e não crie contagem de calorias.
+
+## 6. Direção visual: monocromática
+
+Mesma linguagem do AI Canvas. **Este é o ponto de partida**: vou discutir e ajustar o visual com você na Etapa 3, então mantenha cores, cantos, espaçamentos e fontes centralizados em tokens, fáceis de trocar.
+
+- **Paleta:** só preto, branco e cinzas. Sem cor por área e sem degradê. Tema claro e escuro, seguindo o sistema.
+- **Forma:** cantos retos e linhas de 1 pt. Sem sombra, brilho ou desfoque. A hierarquia vem de contraste, tamanho e espaço.
+- **Tipografia:** fonte do sistema no texto comum; monoespaçada nos números e nos rótulos curtos, estes em caixa alta (`SEMANA 02`, `ATRIBUTOS`).
+- **Atributos:** barras de 10 segmentos, com o valor ao lado (`4/10`).
+- **Áreas:** diferenciadas por nome e ícone, nunca por cor.
+
+**Elemento principal: a minha cidade.** No topo da Home há um skyline em preto e branco, desenhado com linhas de 1 pt, em que cada área é um prédio de silhueta própria. A altura acompanha o atributo, e janelas são preenchidas com as missões cumpridas na semana. Tocar em um prédio abre a área.
+
+**Momento "missão cumprida"**
+- Missão comum: a caixa é preenchida, o texto é riscado, vibração, o prédio cresce, a janela é preenchida e aparece "+20 respeito". Até 0,8 s e sem bloquear o toque.
+- Dia completo, etapa ou meta concluída, subida de nível: tela cheia com as cores invertidas em relação ao tema, tipografia grande e som curto original. Fecha com um toque ou sozinha após 2,5 s.
+- Se vários eventos ocorrerem juntos, mostre uma única celebração, a mais importante, listando as demais.
+- Som desligável e respeitando o modo silencioso.
+
+**Acessibilidade:** VoiceOver em tudo, inclusive no skyline; Dynamic Type sem corte; Reduzir Movimento troca animação por fade; cor nunca é a única informação; alvo de toque mínimo de 44 pt.
+
+## 7. Telas
+
+1. **Home:** 100% do ano, nível e respeito, skyline, barras de atributos, missões principais, extras recolhidos. Concluir com um toque e desfazer com outro. Meta com quantidade mostra o progresso do período (`10/15 páginas`): um toque completa o que falta, e segurar permite informar outro valor.
+2. **Metas:** lista por área, com progresso e ritmo, e filtro por diárias, semanais, mensais e com prazo.
+3. **Detalhe da área/meta:** histórico, gráfico, etapas, registro de valor, edição, pausa.
+4. **Criar/editar meta e missão:** poucos campos por vez, com padrões prontos por área. A frequência é uma das primeiras escolhas ao criar a meta: Todo dia, Dias específicos, Toda semana, Todo mês ou Com prazo.
+5. **Semana:** o que subiu, o que caiu, o melhor momento e até 1 foco para a próxima.
+6. **Ajustes:** virada do dia, sons, vibração, notificações, exportar e importar backup.
+
+Toda tela tem estado vazio e estado de erro úteis.
+
+## 8. Forma de trabalho
+
+- Antes de começar, inspecione o ambiente: Xcode, simuladores, repositório existente. Se já houver código, respeite-o. **Sem Xcode, não diga que compilou ou testou**: diga claramente o que não pôde verificar.
+- Faça **uma etapa por vez**, em ordem. No fim de cada uma: compile, rode os testes, confira as telas alteradas no simulador com captura, faça os commits e **pare para a minha aprovação**, com um resumo curto: o que mudou, o que foi verificado, o que ficou pendente e como eu testo.
+- Commits pequenos e coesos, no padrão Conventional Commits (ex.: `feat(missions): add undo for completed missions`). Todo commit compila. Não junte refatoração com funcionalidade.
+- Pode criar o repositório local e comitar. **Não faça push, não reescreva histórico e não apague dados sem me perguntar.**
+- Nunca comite segredos, meu Team ID, dados pessoais ou backups exportados.
+- Mantenha um `README.md` (como rodar) e um `docs/DECISIONS.md` (decisões não óbvias, uma linha cada).
+- Dúvida reversível: escolha, anote em `DECISIONS.md` e siga. Dúvida que afeta dados salvos, regras do jogo ou escopo: pergunte.
+- Não adiante funcionalidades de etapas futuras.
+
+## 9. Etapas
+
+### Etapa 0: Fundação
+Projeto, `.gitignore`, alvos de app e testes, estrutura de pastas, README. Apresente um plano curto e aponte qualquer contradição neste documento.
+**Pronto quando:** o app vazio abre no simulador e os testes rodam.
+
+### Etapa 1: Motor do jogo
+Domínio e regras da seção 5 em Swift puro, com testes.
+**Pronto quando:** há testes para ganho, queda, piso, pausa, desfazer, os quatro tipos de meta, alvo menor que o inicial, metas diárias, de dias específicos, semanais e mensais, registro parcial, período acima do alvo, mudança de alvo no meio do período, meta criada no meio do ano, nenhuma meta, virada às 03:00 e virada de ano. **[E0]** Também para as regras da seção 11.
+
+### Etapa 2: Persistência e backup
+SwiftData com esquema versionado e exportação/importação em JSON versionado. O backup vem cedo porque posso precisar reinstalar o app.
+**Pronto quando:** exportar, apagar tudo e importar devolve o mesmo estado, comprovado por teste. Arquivo inválido não altera nada. Importar pede confirmação antes de substituir dados.
+
+### Etapa 3: Identidade visual
+Tokens, componentes básicos e skyline com dados de demonstração, em uma tela de galeria só em DEBUG.
+**Pronto quando:** eu aprovar as capturas do skyline nos temas claro e escuro, com atributos baixos, médios e altos. **Não siga sem essa aprovação.**
+
+### Etapa 4: Uso diário (fim do MVP)
+Home, criar/editar metas e missões, concluir, desfazer, primeira abertura e Ajustes com backup.
+**Pronto quando:** consigo criar uma meta diária, uma semanal e uma com prazo, ver as missões geradas sozinhas, concluir uma, fechar o app e reabrir com tudo salvo. Com o app aberto, marcar 3 missões exige 3 toques.
+
+### Etapa 5: Celebração
+Momentos da seção 6, vibração, som, níveis.
+**Pronto quando:** cada tipo de celebração funciona, inclusive com Reduzir Movimento, e eventos simultâneos geram só uma.
+
+### Etapa 6: Progresso
+Detalhes, gráficos, ritmo e resumo semanal.
+**Pronto quando:** os números das telas batem com os do motor e as telas funcionam com zero, um e muitos registros.
+
+### Etapa 7: Fora do app
+Widget pequeno e médio com missões marcáveis e notificações locais: no máximo uma por dia mais o resumo de domingo, em horários que eu escolho.
+**Pronto quando:** marcar no widget atualiza o app e vice-versa, sem registro duplicado. **[E0]** Antes de começar, confirmar no Xcode se a conta gratuita aceita App Groups.
+
+### Etapa 8: Saúde (opcional, pergunte antes)
+Leitura de treinos e peso pelo HealthKit, somente leitura e sem duplicar registros manuais.
+**Pronto quando:** o app continua funcionando por completo com a permissão negada.
+
+**Fora de escopo:** login, servidor, ranking, amigos, loja, anúncios, iPad, Apple Watch e IA.
+
+## 10. Estado
+
+Etapa 0 aprovada em 2026-12-29.
+
+## 11. Regras acordadas na revisão da Etapa 0 (2026-12-29)
+
+1. Datas padrão: nos últimos 30 dias do ano, início em 1º de janeiro e fim em 31 de dezembro do ano seguinte; posso escolher começar hoje.
+2. Escopo do 100%: `recurring` conta em cada ano só com os períodos daquele ano; os outros tipos contam só no ano do prazo, com o progresso total.
+3. Conclusão de `recurring`: prazo encerrado com cumprimento ≥ 80% dá +500. Encerrar antes arquiva sem bônus.
+4. Missão gerada por meta: dificuldade média por padrão.
+5. Respeito não tem queda nem penalidade; desfazer devolve o respeito e pode baixar o nível; refazer não repete a celebração.
+6. Atributo na tela arredondado para o inteiro mais próximo (10/10 a partir de 95).
+7. Tolerância da queda: maior intervalo previsto entre registros da meta `recurring` mais frequente da área, mínimo de 3 dias; sem meta `recurring`, 3 dias. A perda começa no dia seguinte à tolerância.
+8. Pesagem é missão fácil da área Peso, com ganho no máximo uma vez por dia e independente do valor; padrão sugerido: semanal.
+9. Bônus de dia completo: todas as missões principais, quantas forem; não vale com zero.
+10. Progresso de `recurring` no 100%: `min(1, cumprimento / 0,8)`; o ritmo compara o cumprimento real com 80% dos períodos já passados.
