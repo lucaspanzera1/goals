@@ -23,3 +23,23 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E0] Pesagem é missão fácil, com ganho no máximo 1x por dia e independente do valor; padrão sugerido semanal.
 - 2026-12-29: [E0] Bônus de dia completo exige todas as principais, quantas forem; não vale com zero.
 - 2026-12-29: [E0] Os 80% e as tolerâncias ficam no `GameBalance`.
+- 2026-12-29: `DayKey` guarda dias desde 1970-01-01; a conversão de `Date` passa por `DayCalendar` (fuso + hora da virada), imune a horário de verão.
+- 2026-12-29: Tipos do motor ainda não são `Codable`; o formato salvo e o do backup são decididos na Etapa 2.
+- 2026-12-29: Estado salvo da meta é ativa/pausada/arquivada; "concluída" é derivada do histórico, para que desfazer funcione.
+- 2026-12-29: `archivedOn` é o primeiro dia inativo; o plano da meta termina na véspera.
+- 2026-12-29: Meta `recurring` arquivada conta no 100% só com os períodos até a véspera do arquivamento.
+- 2026-12-29: Meta de outro tipo arquivada continua no 100% do ano do prazo, com o progresso congelado (a confirmar).
+- 2026-12-29: Na média de cumprimento, cada período pesa a fração de dias planejados e não pausados (semana parcial de 3 dias pesa 3/7).
+- 2026-12-29: Alvo proporcional em número de vezes arredonda para o mais próximo (meio para cima), com mínimo de 1.
+- 2026-12-29: Pausa reduz o alvo do período na proporção dos dias pausados; período todo pausado sai da conta; registro feito num dia pausado ainda conta.
+- 2026-12-29: Período que cruza a virada do ano é dividido; no 100% de cada ano só contam os registros da parte daquele ano.
+- 2026-12-29: Registro em dia não agendado (dias específicos) evita a queda, mas não dá ganho nem respeito.
+- 2026-12-29: Missão semanal/mensal conta como "feita hoje" se houve registro hoje ou se o alvo do período já foi batido (vale para o bônus de dia completo).
+- 2026-12-29: A pesagem semanal é um `checkIn` da meta `targetValue` e gera a própria missão; ela conta para a tolerância de queda da área.
+- 2026-12-29: Toda medição dá ganho de missão fácil, no máximo 1x por dia por meta, com ou sem `checkIn`.
+- 2026-12-29: O dia de hoje nunca causa queda; só dias já encerrados entram na contagem.
+- 2026-12-29: Em risco: período de um dia não feito; vezes que faltam ≥ dias que restam; quantidade com ritmo necessário ≥ 1,5×; missão única no dia do prazo ou atrasada.
+- 2026-12-29: Ritmo: "no ritmo" dentro de ±5 pontos do esperado; para metas não `recurring`, o esperado é a fração de dias já passados até o prazo.
+- 2026-12-29: Percentual arredonda meio para cima com uma margem mínima contra erro de ponto flutuante.
+- 2026-12-29: Títulos de nível: 12 títulos; depois do último, ele se repete com contador ("Dono do skyline 2").
+- 2026-12-29: Registro de missão apagada não dá mais ganho; missões devem ser arquivadas, não apagadas (tratar na Etapa 4).
