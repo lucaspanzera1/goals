@@ -38,6 +38,13 @@ struct HomeView: View {
     let model: HomeModel
     var onToggleMission: (UUID) -> Void = { _ in }
     var onNewGoal: () -> Void = {}
+    /// Long press on a quantity or measurement: type a value.
+    var onEnterAmount: ((HomeModel.MissionItem) -> Void)?
+    /// Puts an extra in the place of a main mission.
+    var onSwap: ((_ main: UUID, _ extra: UUID) -> Void)?
+    var onEdit: ((UUID) -> Void)?
+    var onOpenGoals: (() -> Void)?
+    var onOpenSettings: (() -> Void)?
     /// Scrolls to a section when shown (used by the DEBUG gallery for screenshots).
     var initialAnchor: Anchor?
     var extrasInitiallyExpanded = false
@@ -64,6 +71,7 @@ struct HomeView: View {
                         Button("Nova meta", action: onNewGoal)
                             .buttonStyle(PrimaryButtonStyle())
                     }
+                    footer
                     Color.clear.frame(height: 0).id(Anchor.bottom)
                 }
                 .padding(.horizontal, Metrics.l)
@@ -94,21 +102,58 @@ struct HomeView: View {
                     .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            ForEach(model.missions) { row($0) }
+            ForEach(model.missions) { row($0, isMain: true) }
             if !model.extras.isEmpty {
                 ExtrasHeader(count: model.extras.count, isExpanded: showsExtras) {
                     extrasExpanded = !showsExtras
                 }
+                .accessibilityIdentifier("home.extras")
                 if showsExtras {
-                    ForEach(model.extras) { row($0) }
+                    ForEach(model.extras) { row($0, isMain: false) }
                 }
             }
         }
     }
 
-    private func row(_ mission: HomeModel.MissionItem) -> some View {
+    @ViewBuilder private var footer: some View {
+        if onOpenGoals != nil || onOpenSettings != nil {
+            VStack(spacing: Metrics.xs) {
+                if let onOpenGoals {
+                    OptionRow(title: "Metas e missões", symbol: "list.bullet", action: onOpenGoals)
+                }
+                if let onOpenSettings {
+                    OptionRow(title: "Ajustes", symbol: "gearshape", action: onOpenSettings)
+                }
+            }
+            .padding(.top, Metrics.m)
+        }
+    }
+
+    private func row(_ mission: HomeModel.MissionItem, isMain: Bool) -> some View {
         MissionRow(title: mission.title, area: mission.area, detail: mission.detail, isDone: mission.isDone) {
             onToggleMission(mission.id)
         }
+        .contextMenu {
+            if mission.acceptsAmount, let onEnterAmount {
+                Button("Informar valor", systemImage: "number") { onEnterAmount(mission) }
+            }
+            if let onSwap {
+                let others = isMain ? model.extras : model.missions
+                if !others.isEmpty {
+                    Menu(isMain ? "Trocar por" : "Pôr no lugar de", systemImage: "arrow.left.arrow.right") {
+                        ForEach(others) { other in
+                            Button(other.title) { isMain ? onSwap(mission.id, other.id) : onSwap(other.id, mission.id) }
+                        }
+                    }
+                }
+            }
+            if let onEdit {
+                Button("Editar", systemImage: "pencil") { onEdit(mission.id) }
+            }
+        }
+        .accessibilityAction(named: "Informar valor") {
+            if mission.acceptsAmount { onEnterAmount?(mission) }
+        }
+        .accessibilityAction(named: "Editar") { onEdit?(mission.id) }
     }
 }
