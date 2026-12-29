@@ -45,3 +45,16 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: Percentual arredonda meio para cima com uma margem mínima contra erro de ponto flutuante.
 - 2026-12-29: Títulos de nível: 12 títulos; depois do último, ele se repete com contador ("Dono do skyline 2").
 - 2026-12-29: Registro de missão apagada não dá mais ganho; missões devem ser arquivadas, não apagadas (tratar na Etapa 4).
+- 2026-12-29: O formato do backup é um módulo próprio (`Backup`, só Foundation) no pacote local; ele também define a forma dos dados salvos.
+- 2026-12-29: Ao abrir, o app lê o banco pela mesma validação do importar; dado salvo e dado importado obedecem às mesmas regras.
+- 2026-12-29: Modelos SwiftData têm campos simples; listas ordenadas (histórico de regras, etapas, pausas, ordem do plano) ficam em blobs JSON, porque relacionamentos do SwiftData não têm ordem.
+- 2026-12-29: Sem `@Attribute(.unique)`: a unicidade vem dos UUIDs e da validação do backup, e assim substituir tudo apaga e insere os mesmos ids num único save.
+- 2026-12-29: Substituir tudo é um único save; se falhar, `rollback()` e nada muda.
+- 2026-12-29: Instantes ficam em milissegundos inteiros (no backup, inteiro desde 1970), para sobreviver ao JSON sem perda; dias são texto `AAAA-MM-DD`.
+- 2026-12-29: Exportação determinística (chaves e coleções ordenadas): o mesmo estado gera os mesmos bytes, o que permite comparar backups em teste.
+- 2026-12-29: Backup formato 1: versões antigas são aceitas, versões mais novas são recusadas com mensagem.
+- 2026-12-29: Importar tem dois passos (`prepareImport` valida e resume; `confirm` grava). A interface fica na tela inicial provisória até Ajustes, na Etapa 4.
+- 2026-12-29: Configurações e celebrações já vistas ainda não entram no backup; virão como campos opcionais, sem quebrar arquivos do formato 1.
+- 2026-12-29: Registros que apontam para missão inexistente são aceitos no importar (histórico é preservado).
+- 2026-12-29: O botão destrutivo do alerta do sistema sai vermelho; rever na Etapa 3 (paleta monocromática).
+- 2026-12-29: Dados fictícios (`SampleState`) existem só em DEBUG, para testes e capturas.

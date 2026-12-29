@@ -13,7 +13,10 @@ App iOS pessoal de metas gamificado (nome provisório). iPhone, retrato, iOS 17+
 Goals.xcodeproj        projeto (pastas sincronizadas: arquivos novos entram sozinhos)
 Goals/                 app SwiftUI (alvo "Goals", nome exibido "Cem")
 GoalsTests/            testes do app (Swift Testing)
-Packages/Engine/       motor do jogo em Swift puro (sem SwiftUI/SwiftData), com testes
+Packages/Engine/       pacote local com dois módulos em Swift puro, com testes:
+                         Engine: regras do jogo
+                         Backup: formato JSON versionado do backup (e forma dos dados salvos)
+Goals/Persistence/     SwiftData: esquema versionado (SchemaV1), plano de migração, GameStore
 Config/                xcconfig compartilhado; Local.xcconfig é pessoal e ignorado pelo git
 scripts/               test.sh e checagem de pureza do motor
 docs/DECISIONS.md      decisões não óbvias, uma linha cada
@@ -31,6 +34,14 @@ Abra `Goals.xcodeproj`, escolha o esquema **Goals** e um iPhone no simulador e r
 
 `Config/Local.xcconfig` nunca é comitado.
 
+## Dados e backup
+
+Tudo fica no aparelho, em SwiftData. Por enquanto, a tela inicial provisória tem **Exportar backup** (salva `cem-backup-AAAA-MM-DD.json` em Arquivos) e **Importar backup** (valida o arquivo, mostra um resumo e só substitui os dados depois da confirmação). Arquivo inválido não altera nada.
+
+Antes de apagar o app, exporte um backup. Backups nunca devem ser comitados (`cem-backup-*.json` está no `.gitignore`).
+
+Em DEBUG, o argumento de inicialização `-previewPendingImport` abre a confirmação com dados fictícios, para capturas de tela.
+
 ## Testes
 
 ```sh
@@ -39,4 +50,4 @@ Abra `Goals.xcodeproj`, escolha o esquema **Goals** e um iPhone no simulador e r
 
 O script roda, nesta ordem: a checagem de que o motor não importa frameworks de interface ou persistência, os testes do motor no macOS (`swift test`, rápido) e todos os testes no simulador (`xcodebuild test`). Para outro simulador: `DESTINATION='platform=iOS Simulator,name=iPhone Air,OS=latest' ./scripts/test.sh`.
 
-Só os testes do motor: `swift test --package-path Packages/Engine`.
+Só o pacote (motor e backup): `swift test --package-path Packages/Engine`.
