@@ -1,0 +1,4 @@
+// Copy to Config/Local.xcconfig (gitignored) and fill in.
+// The bundle prefix must be unique for a free Apple ID.
+BUNDLE_ID_PREFIX = com.yourname
+DEVELOPMENT_TEAM = YOURTEAMID

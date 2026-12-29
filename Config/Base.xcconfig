@@ -1,0 +1,6 @@
+// Shared build settings. Personal values (Team ID, bundle prefix)
+// live in Config/Local.xcconfig, which is gitignored.
+BUNDLE_ID_PREFIX = dev.example
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

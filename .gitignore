@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcresult
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/*/.build/
+Packages/*/.swiftpm/
+
+# Local signing (Team ID, bundle prefix) — never commit
+Config/Local.xcconfig
+
+# Exported backups and personal data — never commit
+*.cembackup
+*.cembackup.json
+backups/
