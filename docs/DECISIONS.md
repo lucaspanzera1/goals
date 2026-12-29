@@ -100,3 +100,5 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [Etapa 4] Editar uma meta recorrente já iniciada muda o alvo a partir do próximo período; antes do início, a regra é simplesmente trocada. Etapas que mantêm o nome mantêm o id (e os registros).
 - 2026-12-29: [Etapa 4] Números aceitam vírgula ou ponto ("2,5" e "2.5").
 - 2026-12-29: [Etapa 4] Missão avulsa só pode ser ligada a metas que não geram missão própria (total, valor ou etapas); ligada a uma meta de total, soma a quantidade escolhida a cada vez.
+- 2026-12-29: [Etapa 4] Metas sem missão própria avançam pela edição da meta: "Somar" (total), "Registrar" (valor) e marcar etapas; o detalhe completo da meta fica para a Etapa 6.
+- 2026-12-29: [Etapa 4] "Metas e missões" é uma lista simples por área, para editar; filtros, ritmo e gráficos ficam para a Etapa 6.
