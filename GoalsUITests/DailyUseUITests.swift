@@ -11,10 +11,10 @@ final class DailyUseUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(reset: Bool, store: String = "daily-use", seed: Int? = nil) {
+    private func launch(reset: Bool, store: String = "daily-use", seed: Int? = nil, extra: [String] = []) {
         app = XCUIApplication()
         app.launchArguments = ["-uiTestStore", store, "-now", "2026-12-29T10:00"] + (reset ? ["-uiTestReset"] : [])
-            + (seed.map { ["-uiTestSeed", String($0)] } ?? [])
+            + (seed.map { ["-uiTestSeed", String($0)] } ?? []) + extra
         app.launch()
     }
 
@@ -54,6 +54,12 @@ final class DailyUseUITests: XCTestCase {
     }
 
     private func mission(_ label: String) -> XCUIElement { app.buttons[label] }
+
+    private var celebration: XCUIElement { app.descendants(matching: .any)["celebration"] }
+
+    private var mainMissions: [String] {
+        app.buttons.matching(NSPredicate(format: "value == 'a fazer' OR value CONTAINS '/'")).allElementsBoundByIndex.prefix(3).map(\.label)
+    }
 
     /// First step of "Nova meta": a category already created, or a suggestion (marked "Nova") that is added with the tap.
     private func pickCategory(_ name: String) {
@@ -145,7 +151,10 @@ final class DailyUseUITests: XCTestCase {
         let main = app.buttons.matching(NSPredicate(format: "value == 'a fazer' OR value CONTAINS '/'")).allElementsBoundByIndex.prefix(3).map { $0.label }
         XCTAssertEqual(main.count, 3)
         for label in main { mission(label).tap() }
-        sleep(1)
+        // The third one completes the day: one full-screen celebration, closed with a tap.
+        XCTAssertTrue(celebration.waitForExistence(timeout: 3))
+        shot("09a-celebracao-dia-completo")
+        XCTAssertTrue(celebration.waitForNonExistence(timeout: 5), "closes by itself after 2.5 s")
         for label in main {
             XCTAssertTrue((mission(label).value as? String ?? "").hasPrefix("concluída"), "\(label) not done")
         }
@@ -376,5 +385,64 @@ final class DailyUseUITests: XCTestCase {
             }
             app.terminate()
         }
+    }
+
+    // MARK: Celebration
+
+    /// The last main mission completes the day: one celebration, closed with a tap. Undo and redo do not repeat it.
+    func testCompleteDayCelebratesOnce() {
+        launch(reset: true, store: "celebration", seed: 3, extra: ["-celebrationStays"])
+        XCTAssertTrue(app.staticTexts["MISSÕES DE HOJE"].waitForExistence(timeout: 5))
+        let main = mainMissions
+        XCTAssertEqual(main.count, 3)
+        mission(main[0]).tap()
+        mission(main[1]).tap()
+        XCTAssertFalse(celebration.waitForExistence(timeout: 1.5), "a plain mission is not a full celebration")
+        shot("k1-duas-missoes-feitas")
+        mission(main[2]).tap()
+        XCTAssertTrue(celebration.waitForExistence(timeout: 3))
+        XCTAssertTrue(celebration.label.hasPrefix("Dia completo"), celebration.label)
+        XCTAssertFalse(celebration.label.lowercased().contains("respeito"))
+        shot("k2-celebracao")
+        celebration.tap()
+        XCTAssertTrue(celebration.waitForNonExistence(timeout: 3))
+
+        // Undo and redo the last one: no second celebration.
+        let last = mission(main[2])
+        last.tap()
+        last.tap()
+        XCTAssertFalse(celebration.waitForExistence(timeout: 2))
+        XCTAssertTrue((last.value as? String ?? "").hasPrefix("concluída"))
+    }
+
+    /// With Reduce Motion the celebration fades in and still closes by itself after 2.5 s.
+    func testCelebrationWithReduceMotionClosesByItself() {
+        launch(reset: true, store: "celebration-rm", seed: 3, extra: ["-reduceMotion"])
+        XCTAssertTrue(app.staticTexts["MISSÕES DE HOJE"].waitForExistence(timeout: 5))
+        for label in mainMissions { mission(label).tap() }
+        XCTAssertTrue(celebration.waitForExistence(timeout: 3))
+        shot("k3-celebracao-reduzir-movimento")
+        XCTAssertTrue(celebration.waitForNonExistence(timeout: 5), "should close by itself")
+    }
+
+    /// Sound and vibration can be turned off in Ajustes.
+    func testSoundAndVibrationSettings() {
+        launch(reset: true, store: "feedback-settings", seed: 3)
+        let settings = app.buttons["Ajustes"]
+        reveal(settings)
+        settings.tap()
+        let sound = app.buttons["settings.sound"]
+        XCTAssertTrue(sound.waitForExistence(timeout: 5))
+        XCTAssertEqual(sound.value as? String, "ativado")
+        sound.tap()
+        XCTAssertEqual(sound.value as? String, "desativado")
+        shot("k4-ajustes-som-vibracao")
+        app.terminate()
+        launch(reset: false, store: "feedback-settings")
+        reveal(app.buttons["Ajustes"])
+        app.buttons["Ajustes"].tap()
+        XCTAssertTrue(app.buttons["settings.sound"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["settings.sound"].value as? String, "desativado")
+        XCTAssertEqual(app.buttons["settings.vibration"].value as? String, "ativado")
     }
 }
