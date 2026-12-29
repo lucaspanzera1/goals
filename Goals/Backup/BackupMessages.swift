@@ -1,0 +1,25 @@
+import Backup
+import Foundation
+
+extension BackupError {
+    /// Shown when an import is refused. Nothing was changed.
+    var message: String {
+        switch self {
+        case .notReadable: "O arquivo não pôde ser lido como backup."
+        case .wrongFormat: "Este arquivo não é um backup do Cem."
+        case .unsupportedVersion(let v): "Este backup usa um formato mais novo (\(v)) do que esta versão do app entende."
+        case .invalidDay(let day): "O backup tem uma data inválida: \(day)."
+        case .invalidValue(let field): "O backup tem um valor inválido em \(field)."
+        case .duplicateID: "O backup tem itens repetidos."
+        case .duplicateDayPlan(let day): "O backup tem dois planos para o dia \(day)."
+        }
+    }
+}
+
+extension PendingImport {
+    var confirmationMessage: String {
+        let date = exportedAt.formatted(date: .abbreviated, time: .shortened)
+        return "Backup de \(date): \(goalCount) metas, \(missionCount) missões e \(logCount) registros. "
+            + "Todos os dados atuais serão substituídos."
+    }
+}

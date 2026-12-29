@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		C0DE00000000000000000101 /* Engine in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000501 /* Engine */; };
+		C0DE00000000000000000102 /* Backup in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000502 /* Backup */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -38,6 +39,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C0DE00000000000000000101 /* Engine in Frameworks */,
+				C0DE00000000000000000102 /* Backup in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -100,6 +102,7 @@
 			name = Goals;
 			packageProductDependencies = (
 				C0DE00000000000000000501 /* Engine */,
+				C0DE00000000000000000502 /* Backup */,
 			);
 			productName = Goals;
 			productReference = C0DE00000000000000000301 /* Goals.app */;
@@ -398,6 +401,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C0DE00000000000000000E01 /* XCLocalSwiftPackageReference "Packages/Engine" */;
 			productName = Engine;
+		};
+		C0DE00000000000000000502 /* Backup */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0DE00000000000000000E01 /* XCLocalSwiftPackageReference "Packages/Engine" */;
+			productName = Backup;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

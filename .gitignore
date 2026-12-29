@@ -23,4 +23,5 @@ Config/Local.xcconfig
 # Exported backups and personal data — never commit
 *.cembackup
 *.cembackup.json
+cem-backup-*.json
 backups/
