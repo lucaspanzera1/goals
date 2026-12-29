@@ -81,28 +81,20 @@ struct MissionEditor: View {
                         }
                     }
                     CheckRow(title: "Fixar nas missões principais", isOn: $draft.isPinned)
-                    VStack(alignment: .leading, spacing: Metrics.s) {
-                        ProblemList(problems: problems)
-                        Button(existing == nil ? "Criar missão" : "Salvar") { save() }
-                            .buttonStyle(PrimaryButtonStyle())
-                            .disabled(!problems.isEmpty)
-                            .opacity(problems.isEmpty ? 1 : 0.4)
-                            .accessibilityIdentifier("mission.save")
-                    }
                     if let existing { closeActions(existing) }
                 }
                 .padding(Metrics.l)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .keyboardDoneButton()
+            .scrollDismissesKeyboard(.immediately)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFooter(title: existing == nil ? "Criar missão" : "Salvar", problems: problems, identifier: "mission.save") { save() }
+            }
             .foregroundStyle(Theme.foreground)
             .screenStyle()
             .interactiveDismissDisabled()
             .navigationTitle(existing == nil ? "Nova missão" : "Editar missão")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } }
-            }
+            .toolbar { CloseToolbarItem { dismiss() } }
         }
         .tint(Theme.foreground)
     }

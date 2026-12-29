@@ -59,7 +59,7 @@ struct WelcomeView: View {
                 .screenStyle()
                 .navigationTitle("Importar backup")
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { importing = false } } }
+                .toolbar { CloseToolbarItem { importing = false } }
             }
             .tint(Theme.foreground)
         }

@@ -33,22 +33,16 @@ struct GoalFormView<Extra: View>: View {
                 if draft.isRecurring || (draft.deadlineKind == .targetValue && draft.checkInWeekly) {
                     CheckRow(title: "Fixar nas missões principais", subtitle: "A missão desta meta entra sempre entre as 3 do dia.", isOn: $draft.isPinned)
                 }
-                VStack(alignment: .leading, spacing: Metrics.s) {
-                    ProblemList(problems: problems)
-                    Button(saveTitle) {
-                        if let goal = draft.makeGoal(existing: existing, today: today) { onSave(goal) }
-                    }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(!problems.isEmpty)
-                    .opacity(problems.isEmpty ? 1 : 0.4)
-                    .accessibilityIdentifier("goal.save")
-                }
                 extra
             }
             .padding(Metrics.l)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .keyboardDoneButton()
+        .scrollDismissesKeyboard(.immediately)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            FormFooter(title: saveTitle, problems: problems, identifier: "goal.save") {
+                if let goal = draft.makeGoal(existing: existing, today: today) { onSave(goal) }
+            }
+        }
         .foregroundStyle(Theme.foreground)
         .screenStyle()
     }

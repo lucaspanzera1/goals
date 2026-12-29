@@ -49,9 +49,7 @@ struct NewGoalFlow: View {
     }
 
     private var cancel: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button("Cancelar") { dismiss() }
-        }
+        CloseToolbarItem { dismiss() }
     }
 }
 
@@ -71,7 +69,7 @@ private struct NewGoalDetails: View {
             session.save(goal: goal)
             if session.failure == nil { onDone() }
         }
-        .interactiveDismissDisabled() // a half-filled form is not lost by a swipe; "Cancelar" closes it
+        .interactiveDismissDisabled() // a half-filled form is not lost by a swipe; X closes it
     }
 }
 

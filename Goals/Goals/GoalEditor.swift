@@ -37,9 +37,7 @@ struct GoalEditor: View {
             .interactiveDismissDisabled(draft != GoalDraft(goal: current))
             .navigationTitle("Editar meta")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Fechar") { dismiss() } }
-            }
+            .toolbar { CloseToolbarItem { dismiss() } }
             .sheet(isPresented: $newMission) { MissionEditor(session: session, goal: current) }
         }
         .tint(Theme.foreground)

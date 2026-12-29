@@ -346,17 +346,64 @@ struct MenuField<Value: Hashable>: View {
     }
 }
 
-extension View {
-    /// "OK" above the keyboard: number pads have no return key.
-    func keyboardDoneButton() -> some View {
-        toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("OK") {
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+/// The main button of a form, fixed at the bottom inside the safe area. While
+/// the keyboard is up, an "OK" above it closes the keyboard (number pads have no return key).
+struct FormFooter: View {
+    let title: String
+    let problems: [String]
+    var identifier = "form.save"
+    let action: () -> Void
+    @State private var keyboardShown = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.s) {
+            if keyboardShown {
+                HStack {
+                    Spacer()
+                    Button("OK") { KeyboardDismiss.now() }
+                        .font(Typography.bodyStrong)
+                        .foregroundStyle(Theme.foreground)
+                        .frame(minWidth: Metrics.minTouch, minHeight: Metrics.minTouch)
+                        .contentShape(Rectangle())
+                        .accessibilityIdentifier("keyboard.done")
                 }
-                .accessibilityIdentifier("keyboard.done")
             }
+            ProblemList(problems: problems)
+            Button(title, action: action)
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(!problems.isEmpty)
+                .opacity(problems.isEmpty ? 1 : 0.4)
+                .accessibilityIdentifier(identifier)
+        }
+        .padding(.horizontal, Metrics.l)
+        .padding(.top, Metrics.s)
+        .padding(.bottom, Metrics.s)
+        .frame(maxWidth: .infinity)
+        .background(alignment: .top) {
+            Theme.background.overlay(alignment: .top) { Hairline() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardShown = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardShown = false }
+    }
+}
+
+enum KeyboardDismiss {
+    @MainActor static func now() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+}
+
+/// Close (X) on the right of a sheet's navigation bar; back stays on the left.
+struct CloseToolbarItem: ToolbarContent {
+    let action: () -> Void
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button(action: action) {
+                Image(systemName: "xmark")
+            }
+            .accessibilityLabel("Fechar")
+            .accessibilityIdentifier("form.close")
         }
     }
 }

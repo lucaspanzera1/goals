@@ -40,7 +40,7 @@ struct AmountSheet: View {
             .padding(Metrics.l)
             .foregroundStyle(Theme.foreground)
             .screenStyle()
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } } }
+            .toolbar { CloseToolbarItem { dismiss() } }
             .onAppear { focused = true }
         }
         .tint(Theme.foreground)
