@@ -17,9 +17,10 @@ GoalsUITests/          teste de interface do uso diário (XCTest), com banco sep
 Packages/Engine/       pacote local com dois módulos em Swift puro, com testes:
                          Engine: regras do jogo
                          Backup: formato JSON versionado do backup (e forma dos dados salvos)
-Goals/Persistence/     SwiftData: esquema versionado (SchemaV1), plano de migração, GameStore
+Goals/Persistence/     SwiftData: esquema versionado (SchemaV1, SchemaV2), migração V1→V2, GameStore
+Goals/Categories/      categorias: gerenciar, editor, seletor de ícones, sugestões
 Goals/DesignSystem/    tokens da marca (cores, tipografia, medidas) e componentes
-Goals/Home/            Home (por enquanto estática)
+Goals/Home/            Home e montagem do modelo da Home (HomeBuilder)
 Goals/Gallery/         galeria de componentes, só em DEBUG
 goals-marca/           arquivos da marca (ícone, símbolo, SVGs)
 Config/                xcconfig compartilhado; Local.xcconfig é pessoal e ignorado pelo git
@@ -70,10 +71,12 @@ Em DEBUG, o argumento de inicialização `-previewPendingImport` abre a confirma
 ## Uso diário
 
 - **Home:** um toque conclui a missão, outro desfaz. Quantidade: um toque completa o que falta. Pesagem: um toque pede o valor. Segurar abre "Informar valor", "Trocar por" e "Editar" (e, numa semana ou mês curto, explica o alvo reduzido).
-- **Aquecimento:** meta recorrente criada nos últimos 30 dias do ano conta no 100% só a partir de 1º de janeiro; até lá a Home mostra "Aquecimento para 2027" e quantos dias faltam. Os registros já dão respeito e atributos.
+- **Aquecimento:** meta recorrente criada nos últimos 30 dias do ano conta no 100% só a partir de 1º de janeiro; até lá a Home mostra "Aquecimento para 2027" e quantos dias faltam. Os registros já sobem atributos e nível.
 - **Barras:** o segmento atual enche aos poucos (cada missão média soma 0,2 de segmento quando o atributo está baixo).
-- **+** no cabeçalho cria uma meta: área, frequência e detalhes.
-- No fim da Home: **Metas e missões** (editar, arquivar, tirar do ano, criar missões avulsas) e **Ajustes** (virada do dia e backup).
+- **Categorias:** o app começa vazio. Toque numa sugestão (Faculdade, Investimento, Sono…) ou crie a sua, com nome e ícone. Até 12 não arquivadas; a Home mostra até 6 (com mais, 5 e "Ver todas"). Em **Categorias**, no fim da Home: renomear, trocar o ícone, reordenar, pausar, arquivar e excluir (só sem histórico).
+- **+** no cabeçalho cria uma meta: categoria (ou "Nova categoria"), frequência e detalhes. Valores em R$ aparecem como R$ 1.500,00.
+- No fim da Home: **Metas e missões** (editar, arquivar, tirar do ano, criar missões avulsas), **Categorias** e **Ajustes** (virada do dia e backup).
+- **Atualizando da versão com áreas:** as seis áreas viram categorias, com tudo o que tinham. Antes de migrar, o app guarda `goals-before-v2.json` ao lado do banco. Backups antigos (formato 1) continuam importando.
 
 ## Galeria (DEBUG)
 

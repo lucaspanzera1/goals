@@ -119,3 +119,15 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E4] O texto da importância diz "Quanto esta meta conta no 100% do ano", sem a palavra "peso", para não confundir com a área.
 - 2026-12-29: [E4] Itens de explicação no menu da missão usam uma linha de texto: uma `Section` vazia com título some do menu.
 - 2026-12-29: [E4] O preenchimento da barra é desenhado por dentro do contorno de 1 pt e tem no mínimo 2 pt quando o valor é maior que zero; 1 ponto de 100 aparece.
+- 2026-12-29: [E4.1] O tipo do motor se chama `GoalCategory` (e `CategoryID`), porque `Category` colide com um tipo do runtime de Objective-C.
+- 2026-12-29: [E4.1] Uma categoria guarda a chave da sugestão de origem (`template`), só para saber quais sugestões já foram usadas e quais padrões oferecer no formulário. Nenhuma regra do jogo lê o nome ou a chave.
+- 2026-12-29: [E4.1] Na migração V1→V2 e na importação do formato 1, as seis áreas viram seis categorias com ids fixos (`A0000000-0000-4000-8000-00000000000N`), mesmo as sem metas, com nome, ícone e pausas originais. Assim, banco e backup antigos chegam às mesmas categorias. Dá para arquivar ou excluir as que não interessam depois.
+- 2026-12-29: [E4.1] Antes de migrar, o app grava uma cópia em formato 1, `goals-before-v2.json`, ao lado do banco (uma vez só). Se algo sair errado, essa cópia importa na versão nova.
+- 2026-12-29: [E4.1] Metas de valor antigas da área Peso com pesagem semanal ganham o nome "Registrar peso" e mantêm a média de 7 dias; nas outras, a missão de registro se chama "Registrar valor".
+- 2026-12-29: [E4.1] O limite de 12 conta as categorias não arquivadas (ativas e pausadas). Nome único sem diferenciar maiúsculas nem acentos ("Música" = "musica").
+- 2026-12-29: [E4.1] Arquivar exige nenhuma meta em aberto que ainda não terminou e nenhuma missão ativa hoje (missão única sem registro conta como ativa). Desarquivar volta para o fim da ordem, se houver vaga.
+- 2026-12-29: [E4.1] Ícone desconhecido num backup é guardado como veio e mostrado com o ícone padrão (`square.grid.2x2`); nada se perde se uma versão futura tiver mais ícones.
+- 2026-12-29: [E4.1] Dinheiro: unidade "R$" vira formato de moeda (R$ 1.500,00, com espaço fixo); o progresso fica "R$ 100,00 de R$ 300,00" em vez de "100/300 R$".
+- 2026-12-29: [E4.1] Home: até 6 categorias, todas; com 7 ou mais, as 5 primeiras na ordem escolhida e "Ver todas N", que abre a lista completa. Enquanto não há metas, a Home mostra as sugestões de categoria.
+- 2026-12-29: [E4.1] Nível na Home: número, título e uma barra de 2 pt até o próximo nível (mínimo visível de 2 pt); o VoiceOver lê "N% do caminho até o próximo nível". O respeito continua no motor e no backup.
+- 2026-12-29: [E4.1] DEBUG: `-uiTestSeed N` preenche um banco de teste novo com N categorias sugeridas e metas fictícias, para as capturas da Home. Só funciona junto com `-uiTestStore`.

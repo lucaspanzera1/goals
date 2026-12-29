@@ -1,6 +1,6 @@
 # Projeto: app iOS de metas pessoais gamificado "Goals"
 
-Especificação viva do projeto. Regras alteradas nas revisões estão marcadas com **[E0]** (Etapa 0), **[E1]** (Etapa 1), **[E2]** (Etapa 2), **[E3]** (Etapa 3) e **[E4]** (Etapa 4); o histórico fica nas seções 11 a 15 e em `docs/DECISIONS.md`.
+Especificação viva do projeto. Regras alteradas nas revisões estão marcadas com **[E0]** (Etapa 0), **[E1]** (Etapa 1), **[E2]** (Etapa 2), **[E3]** (Etapa 3) **[E4]** (Etapa 4) e **[E4.1]** (Etapa 4.1); o histórico fica nas seções 11 a 16 e em `docs/DECISIONS.md`.
 
 Você vai construir, por etapas, um app iOS nativo para iPhone. É de uso pessoal, para um único usuário: eu. Não vai para a App Store, não tem login, não tem backend.
 
@@ -8,9 +8,9 @@ Leia este documento inteiro antes de escrever código.
 
 ## 1. O que o app faz
 
-Centraliza minhas metas, das diárias às do ano inteiro, em seis áreas: **Faculdade, Trabalho, Academia, Leitura, Comida e Peso** (ganho de peso). Transforma cada meta em missões pequenas e devolve um feedback que dá vontade de voltar no dia seguinte.
+Centraliza minhas metas, das diárias às do ano inteiro, em categorias que eu mesmo crio. **[E4.1]** O app começa vazio e sugere, com um toque: Faculdade, Trabalho, Academia, Leitura, Comida, Peso, Investimento, Sono e Projetos. Transforma cada meta em missões pequenas e devolve um feedback que dá vontade de voltar no dia seguinte.
 
-A sensação de referência é a progressão de um jogo de mundo aberto como GTA: atributos que sobem, missão cumprida com impacto, respeito acumulado e um "100% completo" no fim. É referência de **sensação**. Não use nome, logo, fonte, som, personagem, texto ou layout de nenhum jogo existente.
+A sensação de referência é a progressão de um jogo de mundo aberto como GTA: atributos que sobem, missão cumprida com impacto, nível que avança e um "100% completo" no fim. É referência de **sensação**. Não use nome, logo, fonte, som, personagem, texto ou layout de nenhum jogo existente.
 
 Critérios que decidem qualquer dúvida de produto:
 
@@ -20,7 +20,7 @@ Critérios que decidem qualquer dúvida de produto:
 
 ## 2. Minhas metas
 
-Para cada uma, indicar a frequência: diária, dias específicos, semanal, mensal ou única com prazo. Pode haver várias por área.
+Para cada uma, indicar a frequência: diária, dias específicos, semanal, mensal ou única com prazo. Pode haver várias por categoria.
 
 Preenchidas por mim. **Se algo estiver em branco, não invente**: o app deve permitir cadastrar pela interface. Use dados fictícios só em previews, testes e modo demo de DEBUG.
 
@@ -43,8 +43,8 @@ Preenchidas por mim. **Se algo estiver em branco, não invente**: o app deve per
 
 ## 4. Modelo de domínio
 
-- **Area**: as seis áreas fixas. Pode ser pausada (ex.: Faculdade nas férias).
-- **Goal** (meta): área, título, início, fim, importância de 1 a 3, estado (ativa, pausada, concluída, arquivada, tirada do ano) e um tipo:
+- **[E4.1] Category** (categoria): id estável, nome (até 20 caracteres, único), ícone, ordem e estado (ativa, pausada, arquivada). No máximo 12 não arquivadas. Criar, renomear, trocar o ícone, reordenar, pausar (ex.: Faculdade nas férias) e arquivar. Excluir só sem metas, missões nem registros; arquivar só sem metas ou missões ativas, e a tela explica o motivo. Nenhuma regra depende do nome da categoria.
+- **Goal** (meta): categoria, título, início, fim, importância de 1 a 3, estado (ativa, pausada, concluída, arquivada, tirada do ano) e um tipo:
   - **[E0]** Datas padrão: início hoje e fim em 31 de dezembro do ano corrente. Nos últimos 30 dias do ano, o padrão passa a ser de 1º de janeiro a 31 de dezembro do ano seguinte, mas posso escolher começar hoje.
   - `recurring`: atingir um alvo a cada período. Ex.: ler 15 páginas por dia, treinar 4 vezes por semana, terminar 1 livro por mês. Detalhes logo abaixo.
   - `cumulative`: somar até um total. Ex.: 12 livros.
@@ -57,11 +57,11 @@ Preenchidas por mim. **Se algo estiver em branco, não invente**: o app deve per
   - Cada período começa do zero, sem apagar o histórico e sem acumular dívida do anterior.
   - Mudar o alvo ou a frequência vale a partir do próximo período; os anteriores mantêm a regra da época.
   - Ela **gera a própria missão automaticamente**. Nunca preciso cadastrar a mesma coisa duas vezes. **[E0]** A missão gerada tem dificuldade média por padrão, editável na meta.
-- **Mission**: ação repetível ou única, ligada a uma área e opcionalmente a uma meta. Tem dificuldade (fácil, média, difícil), quantidade com que contribui para a meta. Vem de uma meta `recurring` ou é criada à mão, avulsa ou ligada a uma meta de outro tipo, com a mesma escolha de frequência ou como única.
+- **Mission**: ação repetível ou única, ligada a uma categoria e opcionalmente a uma meta. Tem dificuldade (fácil, média, difícil), quantidade com que contribui para a meta. Vem de uma meta `recurring` ou é criada à mão, avulsa ou ligada a uma meta de outro tipo, com a mesma escolha de frequência ou como única.
 - **LogEntry**: registro do que aconteceu (missão concluída, valor medido, etapa concluída), com data, `dayKey` e um retrato da dificuldade e da quantidade naquele momento, para que editar uma missão não altere o passado.
 - **DayPlan**: as até 3 missões principais escolhidas para um dia. É persistido, para a lista não mudar sozinha durante o dia.
 
-**O histórico de registros é a fonte da verdade.** Atributos, respeito, nível e porcentagem são calculados a partir dele, por funções puras. Assim, desfazer é só remover o registro, e nada fica dessincronizado. Cache é permitido, desde que reconstruível.
+**O histórico de registros é a fonte da verdade.** Atributos, respeito (interno), nível e porcentagem são calculados a partir dele, por funções puras. Assim, desfazer é só remover o registro, e nada fica dessincronizado. Cache é permitido, desde que reconstruível.
 
 O dia vira às 03:00 no horário local (configurável). O relógio é injetado, nunca `Date()` direto na lógica.
 
@@ -69,21 +69,21 @@ O dia vira às 03:00 no horário local (configurável). O relógio é injetado, 
 
 Reúna todas as constantes em um único `GameBalance`, inclusive os 80% e as tolerâncias abaixo.
 
-**Atributos** (um por área, 0 a 100 por dentro, 0 a 10 na tela)
+**Atributos** (um por categoria, 0 a 100 por dentro, 0 a 10 na tela)
 - Ganho por missão: fácil 1, média 2, difícil 3, multiplicado por `(1 - atual/100)`. No topo fica mais difícil subir.
 - **[E0]** Na tela, o valor é arredondado para o inteiro mais próximo: 10/10 aparece a partir de 95.
-- **[E0]** Queda: depois de uma tolerância de dias seguidos sem registro na área, perde 0,5 por dia. Os dias dentro da tolerância não custam nada; a perda começa no dia seguinte a ela.
-- **[E0]** A tolerância é o maior intervalo previsto entre registros da meta `recurring` mais frequente da área, com mínimo de 3 dias. Ex.: 1x por semana = 7 dias; 1x por mês = 31. Sem meta `recurring` na área, 3 dias.
+- **[E0]** Queda: depois de uma tolerância de dias seguidos sem registro na categoria, perde 0,5 por dia. Os dias dentro da tolerância não custam nada; a perda começa no dia seguinte a ela.
+- **[E0]** A tolerância é o maior intervalo previsto entre registros da meta `recurring` mais frequente da categoria, com mínimo de 3 dias. Ex.: 1x por semana = 7 dias; 1x por mês = 31. Sem meta `recurring` na categoria, 3 dias.
 - Piso: nunca cai abaixo de 50% do maior valor já atingido.
-- Área pausada não cai.
+- Categoria pausada não cai.
 
 **Quando uma missão conta como cumprida**
 - "Fiz / não fiz" e número de vezes: cada vez registrada é uma missão cumprida, até o alvo do período.
 - Quantidade: conta uma única vez, quando o alvo do período é atingido. Registro parcial não dá ganho nem respeito, mas evita a queda do atributo.
 - O que passar do alvo fica no histórico, sem ganho extra.
-- **[E0]** Registrar o peso conta como missão fácil da área Peso, com ganho no máximo uma vez por dia e sem depender do valor registrado. O padrão sugerido é pesagem semanal.
+- **[E0]** Registrar um valor (ex.: o peso) conta como missão fácil da categoria da meta, com ganho no máximo uma vez por dia e sem depender do valor registrado. O padrão sugerido é pesagem semanal.
 
-**Respeito** (não tem queda nem penalidade; é bônus e não entra no 100%)
+**Respeito** (não tem queda nem penalidade; é bônus e não entra no 100%). **[E4.1]** É só um cálculo interno, que move o nível: a palavra "respeito" e os pontos (`+20`, `+10`) não aparecem na interface.
 - Missão fácil 10, média 20, difícil 35.
 - **[E0]** Completar todas as missões principais do dia, sejam quantas forem: +15. Não vale com zero missões principais. **[E1]** Exige também pelo menos um registro feito naquele dia, e o bônus vale uma vez por dia.
 - Concluir etapa: +100. Concluir meta: +500.
@@ -110,19 +110,20 @@ Reúna todas as constantes em um único `GameBalance`, inclusive os 80% e as tol
 - `milestones`: peso das etapas feitas / peso total.
 - Mostre também o ritmo esperado para a data: adiantado, no ritmo ou atrasado, em tom neutro. **[E0]** Para `recurring`, o ritmo compara o cumprimento real com 80% dos períodos já passados.
 
-**Missões principais do dia:** no máximo 3. Ordem de escolha: fixadas por mim; as que correm risco de não bater o alvo do período; as da área com atributo mais baixo. As outras ficam em "Extras", inclusive metas diárias além da terceira, sempre com a contagem visível para nada sumir. Meta semanal ou mensal já batida sai da lista até o próximo período. Posso trocar qualquer uma.
+**Missões principais do dia:** no máximo 3. Ordem de escolha: fixadas por mim; as que correm risco de não bater o alvo do período; as da categoria com atributo mais baixo. As outras ficam em "Extras", inclusive metas diárias além da terceira, sempre com a contagem visível para nada sumir. Meta semanal ou mensal já batida sai da lista até o próximo período. Posso trocar qualquer uma.
 
-**Tom:** sem culpa, sem "você falhou", sem sequência que zera. Na área Peso, valorize a constância do registro e a tendência; não comemore nem critique a variação de um dia e não crie contagem de calorias.
+**Tom:** sem culpa, sem "você falhou", sem sequência que zera. Em metas de peso, valorize a constância do registro e a tendência; não comemore nem critique a variação de um dia e não crie contagem de calorias.
 
 ## 6. Direção visual: monocromática
 
 Mesma linguagem do AI Canvas. **Este é o ponto de partida**: vou discutir e ajustar o visual com você na Etapa 3, então mantenha cores, cantos, espaçamentos e fontes centralizados em tokens, fáceis de trocar.
 
-- **Paleta:** só preto, branco e cinzas. Sem cor por área e sem degradê. Tema claro e escuro, seguindo o sistema.
+- **Paleta:** só preto, branco e cinzas. Sem cor por categoria e sem degradê. Tema claro e escuro, seguindo o sistema.
 - **Forma:** cantos retos e linhas de 1 pt. Sem sombra, brilho ou desfoque. A hierarquia vem de contraste, tamanho e espaço.
 - **Tipografia:** fonte do sistema no texto comum; monoespaçada nos números e nos rótulos curtos, estes em caixa alta (`SEMANA 02`, `ATRIBUTOS`).
 - **Atributos:** barras de 10 segmentos, com o valor ao lado (`4/10`). **[E4]** O segmento atual é preenchido na proporção do valor interno (2 de 100 = 20% do primeiro segmento); o número continua inteiro; a partir de 95 a barra aparece cheia, junto com o 10/10. O VoiceOver lê o valor com uma casa decimal.
-- **Áreas:** diferenciadas por nome e ícone, nunca por cor.
+- **Categorias:** diferenciadas por nome e ícone, nunca por cor. **[E4.1]** Ícones: cerca de 60 SF Symbols de contorno do iOS 17, em grupos (estudo, trabalho, corpo, comida, dinheiro, casa, lazer, pessoas), com busca em português e nome para o VoiceOver. Sem emoji. Ícone desconhecido vindo de um backup vira um ícone padrão.
+- **[E4.1] Dinheiro:** a unidade R$ vem antes do número, no formato brasileiro (R$ 1.500,00).
 
 **[E2] Marca**
 - O app se chama **Goals**. Os arquivos da marca ficam em `goals-marca/` (símbolo de arco e flecha, versões horizontal e vertical, ícone).
@@ -133,22 +134,22 @@ Mesma linguagem do AI Canvas. **Este é o ponto de partida**: vou discutir e aju
 - **[E3]** O número grande do ano usa SF Pro com `monospacedDigit`, não SF Mono, para a vírgula não ficar solta.
 - Única exceção à paleta: o vermelho padrão do iOS em ações destrutivas (ex.: "Substituir" ao importar).
 
-**[E2] Elemento principal: os atributos.** As seis barras de atributos, de 10 segmentos cada, com nome, ícone e valor (`4/10`), são o centro da Home, logo abaixo do 100% do ano. Tocar em uma barra abre a área.
+**[E2] Elemento principal: os atributos.** As barras de atributos, de 10 segmentos cada, com nome, ícone e valor (`4/10`), são o centro da Home, logo abaixo do 100% do ano. Tocar em uma barra abre a categoria. **[E4.1]** Até 6 categorias aparecem todas; com mais, as 5 primeiras na minha ordem e "Ver todas".
 
 **Momento "missão cumprida"**
-- Missão comum: a missão fica com as cores invertidas, vibração, a barra da área se atualiza e aparece "+20 respeito". Até 0,8 s e sem bloquear o toque.
+- Missão comum: a missão fica com as cores invertidas, vibração, a barra da categoria se atualiza. **[E4.1]** Sem pontos de respeito na tela. Até 0,8 s e sem bloquear o toque.
 - Dia completo, etapa ou meta concluída, subida de nível: tela cheia com as cores invertidas em relação ao tema, tipografia grande e som curto original. Fecha com um toque ou sozinha após 2,5 s.
 - Se vários eventos ocorrerem juntos, mostre uma única celebração, a mais importante, listando as demais.
 - Som desligável e respeitando o modo silencioso.
 
-**Acessibilidade:** VoiceOver em tudo, inclusive nas barras de atributos; Dynamic Type sem corte (**[E3]** com texto grande, mais espaço entre uma área e outra do que entre o nome e a própria barra; nas missões, a caixa alinha com a primeira linha do título, e área e progresso com o início do título); Reduzir Movimento troca animação por fade; cor nunca é a única informação; alvo de toque mínimo de 44 pt.
+**Acessibilidade:** VoiceOver em tudo, inclusive nas barras de atributos; Dynamic Type sem corte (**[E3]** com texto grande, mais espaço entre uma categoria e outra do que entre o nome e a própria barra; nas missões, a caixa alinha com a primeira linha do título, e categoria e progresso com o início do título); Reduzir Movimento troca animação por fade; cor nunca é a única informação; alvo de toque mínimo de 44 pt.
 
 ## 7. Telas
 
-1. **Home:** **[E2]** nesta ordem: símbolo pequeno com "Goals" e a data; 100% do ano grande, com nível e respeito ao lado; seis barras de atributos de 10 segmentos; missões do dia (a concluída fica com as cores invertidas), extras recolhidos. **[E3]** "Nova meta" é um "+" no cabeçalho (toque de 44 pt, rótulo "Nova meta" no VoiceOver); o botão grande só aparece no estado vazio. As 3 missões e a linha "Extras" recolhida cabem sem rolar no iPhone 17 com texto padrão. Missão "fiz / não fiz" mostra o respeito que dá (`+20`) e, concluída, `Feita`; quantidades e vezes por período mostram o progresso. Concluir com um toque e desfazer com outro. Meta com quantidade mostra o progresso do período (`10/15 páginas`): um toque completa o que falta, e segurar permite informar outro valor.
-2. **Metas:** lista por área, com progresso e ritmo, e filtro por diárias, semanais, mensais e com prazo.
-3. **Detalhe da área/meta:** histórico, gráfico, etapas, registro de valor, edição, pausa.
-4. **Criar/editar meta e missão:** poucos campos por vez, com padrões prontos por área. A frequência é uma das primeiras escolhas ao criar a meta: Todo dia, Dias específicos, Toda semana, Todo mês ou Com prazo. **[E4]** Voltar à esquerda, fechar (X) à direita, título centralizado; o botão principal fica fixo no rodapé, dentro da área segura; teclado numérico com "OK", e rolar a tela fecha o teclado. Semana ou mês incompleto explica o alvo reduzido na edição e no menu da missão ("Semana curta: 3 em vez de 4").
+1. **Home:** **[E2]** nesta ordem: símbolo pequeno com "Goals" e a data; 100% do ano grande, com nível ao lado (**[E4.1]** título do nível e uma barra fina até o próximo); barras de atributos (**[E4.1]** até 6, ou 5 e "Ver todas") de 10 segmentos; missões do dia (a concluída fica com as cores invertidas), extras recolhidos. **[E3]** "Nova meta" é um "+" no cabeçalho (toque de 44 pt, rótulo "Nova meta" no VoiceOver); o botão grande só aparece no estado vazio. As 3 missões e a linha "Extras" recolhida cabem sem rolar no iPhone 17 com texto padrão. **[E4.1]** Missão "fiz / não fiz" não mostra nada à direita até ser feita e, concluída, `Feita`; quantidades e vezes por período mostram o progresso. Concluir com um toque e desfazer com outro. Meta com quantidade mostra o progresso do período (`10/15 páginas`): um toque completa o que falta, e segurar permite informar outro valor.
+2. **Metas:** lista por categoria, com progresso e ritmo, e filtro por diárias, semanais, mensais e com prazo.
+3. **Detalhe da categoria/meta:** histórico, gráfico, etapas, registro de valor, edição, pausa.
+4. **Criar/editar meta e missão:** poucos campos por vez, com padrões prontos por sugestão de categoria. **[E4.1]** O primeiro passo de "Nova meta" lista as categorias e termina em "Nova categoria"; depois de criar, o fluxo segue direto para a meta. Categoria inventada usa padrões neutros: toda semana, fiz / não fiz. Na meta de valor, "Usar a média dos últimos 7 dias", "Lembrete toda semana" e o nome da missão de registro são opções, já marcadas na sugestão Peso ("Registrar peso"). A frequência é uma das primeiras escolhas ao criar a meta: Todo dia, Dias específicos, Toda semana, Todo mês ou Com prazo. **[E4]** Voltar à esquerda, fechar (X) à direita, título centralizado; o botão principal fica fixo no rodapé, dentro da área segura; teclado numérico com "OK", e rolar a tela fecha o teclado. Semana ou mês incompleto explica o alvo reduzido na edição e no menu da missão ("Semana curta: 3 em vez de 4").
 5. **Semana:** o que subiu, o que caiu, o melhor momento e até 1 foco para a próxima.
 6. **Ajustes:** virada do dia, sons, vibração, notificações, exportar e importar backup.
 
@@ -207,7 +208,7 @@ Leitura de treinos e peso pelo HealthKit, somente leitura e sem duplicar registr
 
 ## 10. Estado
 
-Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes da seção 12. Etapa 2 aprovada em 2026-12-29, com os ajustes da seção 13. Etapa 3 aprovada em 2026-12-29, com os ajustes da seção 14. Etapa 4 aprovada em 2026-12-29, com os ajustes da seção 15, entregues para aprovação antes da Etapa 5.
+Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes da seção 12. Etapa 2 aprovada em 2026-12-29, com os ajustes da seção 13. Etapa 3 aprovada em 2026-12-29, com os ajustes da seção 14. Etapa 4 aprovada em 2026-12-29, com os ajustes da seção 15. Etapa 4.1 (categorias, seção 16) entregue para aprovação antes da Etapa 5.
 
 ## 11. Regras acordadas na revisão da Etapa 0 (2026-12-29)
 
@@ -255,3 +256,13 @@ Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes d
 3. Semana ou mês incompleto: alvo reduzido explicado na edição e no menu da missão.
 4. Formulário de meta: navegação (voltar à esquerda, X à direita, título no centro), botão fixo no rodapé dentro da área segura, "OK" no teclado numérico e rolagem que fecha o teclado.
 5. `Config/Local.xcconfig` está no `.gitignore` e nunca foi comitado (conferido no histórico inteiro).
+
+## 16. Etapa 4.1: categorias (2026-12-29)
+
+1. Categorias criadas por mim substituem as seis áreas fixas, que saem do código; na interface, "área" vira "categoria" (seção 4).
+2. Seletor de ícones com cerca de 60 SF Symbols em grupos, busca em português, nome para o VoiceOver e ícone padrão para ícone desconhecido (seção 6).
+3. Nada depende do nome da categoria: média de 7 dias, lembrete semanal e "Registrar peso" são opções da meta de valor (seção 7).
+4. Dinheiro: R$ antes do número, formato brasileiro, ex.: "aportar R$ 300 por mês" ou "juntar R$ 5.000".
+5. Home: até 6 categorias; com mais, as 5 primeiras e "Ver todas"; as 3 missões e "Extras" continuam na primeira tela.
+6. Respeito sai da interface; fica o nível, com título e barra fina até o próximo (seção 5).
+7. Dados: esquema SwiftData V2 com migração da V1 e backup formato 2, que ainda importa o formato 1. As seis áreas antigas viram categorias sem perder nada; testado a partir de um banco e de um backup V1 reais (100% do ano, atributos e nível iguais antes e depois).

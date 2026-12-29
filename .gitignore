@@ -27,3 +27,6 @@ cem-backup-*.json
 goals-backup-*.json
 goals-dados-brutos-*.json
 backups/
+
+# Cópia automática feita antes da migração V1→V2
+goals-before-v2.json
