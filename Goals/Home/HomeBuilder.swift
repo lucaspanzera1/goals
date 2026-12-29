@@ -26,7 +26,7 @@ enum HomeBuilder {
 
         func item(_ id: UUID) -> HomeModel.MissionItem? {
             byID[id].map {
-                HomeModel.MissionItem(id: $0.id, title: $0.title, area: $0.area,
+                HomeModel.MissionItem(id: $0.id, title: MissionDetail.title($0), area: $0.area,
                                       detail: MissionDetail.text($0, balance: balance), isDone: QuickLog.showsDone($0),
                                       acceptsAmount: $0.rule?.target.isQuantity == true || $0.isMeasurement,
                                       unit: $0.isMeasurement ? measurementUnit(of: $0.id, in: state) : $0.unit,
@@ -75,6 +75,12 @@ enum MissionDetail {
 
     /// Why the target is lower this week or month: `Semana curta: 3 em vez de 4`.
     /// Nil when the period is whole.
+    /// A check-in is named for the action, so "Feita" never reads as the goal being met. The goal keeps its own name.
+    static func title(_ status: MissionStatus) -> String {
+        guard status.isMeasurement else { return status.title }
+        return status.area == .weight ? "Registrar peso" : "Registrar valor"
+    }
+
     static func shortPeriodNote(_ status: MissionStatus) -> String? {
         guard let rule = status.rule, status.target < status.fullTarget - 1e-9 else { return nil }
         let name: String

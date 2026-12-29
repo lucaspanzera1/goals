@@ -176,6 +176,24 @@ struct MissionDetailTests {
         #expect(MissionDetail.shortPeriodNote(month)?.hasSuffix("em vez de 300 páginas") == true)
     }
 
+    @Test func checkInIsNamedForTheActionNotTheGoal() throws {
+        let today = DayKey(year: 2027, month: 3, day: 10)
+        func goal(_ area: Area) -> Goal {
+            Goal(area: area, title: "Chegar ao peso", start: today, end: today.endOfYear,
+                 kind: .targetValue(TargetValueSpec(initial: 70, target: 75, unit: "kg",
+                                                    checkIn: Recurrence(RecurrenceRule(period: .weekly, target: .check), from: today),
+                                                    smoothsRecentValues: area == .weight)))
+        }
+        let weight = HomeBuilder.model(state: GameState(goals: [goal(.weight)]), today: today, plan: nil, engine: GameEngine())
+        #expect((weight.missions + weight.extras).map(\.title) == ["Registrar peso"])
+        let other = HomeBuilder.model(state: GameState(goals: [goal(.work)]), today: today, plan: nil, engine: GameEngine())
+        #expect((other.missions + other.extras).map(\.title) == ["Registrar valor"])
+        let gym = Goal(area: .gym, title: "Treinar", start: today, end: today.endOfYear,
+                       kind: .recurring(Recurrence(RecurrenceRule(period: .daily, target: .check), from: today), difficulty: .medium))
+        let plain = HomeBuilder.model(state: GameState(goals: [gym]), today: today, plan: nil, engine: GameEngine())
+        #expect((plain.missions + plain.extras).map(\.title) == ["Treinar"])
+    }
+
     @Test func checkShowsRespectThenDone() {
         #expect(text(.daily, .check) == "+20")
         #expect(text(.daily, .check, difficulty: .hard) == "+35")

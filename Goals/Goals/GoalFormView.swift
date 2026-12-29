@@ -26,7 +26,7 @@ struct GoalFormView<Extra: View>: View {
                         .accessibilityIdentifier("goal.title")
                 }
                 if draft.isRecurring { recurringFields } else { deadlineFields }
-                FormSection(title: "Importância", note: "Peso da meta no 100% do ano.") {
+                FormSection(title: "Importância", note: "Quanto esta meta conta no 100% do ano.") {
                     ChoiceBar(options: Importance.options, selection: $draft.importance, title: Importance.title)
                 }
                 dates
@@ -115,13 +115,19 @@ struct GoalFormView<Extra: View>: View {
             }
         case .targetValue:
             FormSection(title: "Valores") {
-                HStack(spacing: Metrics.m) {
-                    BrandTextField(label: "Valor atual", text: $draft.initialText, placeholder: "Atual", keyboard: .decimalPad, mono: true)
-                        .accessibilityIdentifier("goal.initial")
-                    BrandTextField(label: "Alvo", text: $draft.targetValueText, placeholder: "Alvo", keyboard: .decimalPad, mono: true)
-                        .accessibilityIdentifier("goal.target")
-                    BrandTextField(label: "Unidade", text: $draft.unit, placeholder: "kg")
-                        .frame(maxWidth: 80)
+                HStack(alignment: .bottom, spacing: Metrics.m) {
+                    LabeledField(label: "Atual") {
+                        BrandTextField(label: "Atual", text: $draft.initialText, placeholder: "70", keyboard: .decimalPad, mono: true)
+                            .accessibilityIdentifier("goal.initial")
+                    }
+                    LabeledField(label: "Alvo") {
+                        BrandTextField(label: "Alvo", text: $draft.targetValueText, placeholder: "75", keyboard: .decimalPad, mono: true)
+                            .accessibilityIdentifier("goal.target")
+                    }
+                    LabeledField(label: "Unidade") {
+                        BrandTextField(label: "Unidade", text: $draft.unit, placeholder: "kg")
+                    }
+                    .frame(maxWidth: 80)
                 }
             }
             CheckRow(title: draft.area == .weight ? "Pesagem toda semana" : "Registrar toda semana",

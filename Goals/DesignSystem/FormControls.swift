@@ -44,6 +44,23 @@ struct BrandTextField: View {
     }
 }
 
+/// A fixed caption above a field, so side-by-side fields say which is which even when filled.
+struct LabeledField<Field: View>: View {
+    let label: String
+    @ViewBuilder let field: Field
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.xs) {
+            Text(label.uppercased())
+                .font(Typography.label)
+                .tracking(Typography.labelTracking)
+                .foregroundStyle(Theme.secondary)
+                .accessibilityHidden(true)
+            field
+        }
+    }
+}
+
 /// Equal-width square options; the chosen one is inverted. Stacks with large text.
 struct ChoiceBar<Value: Hashable>: View {
     let options: [Value]
