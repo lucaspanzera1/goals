@@ -88,3 +88,5 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E3] Missão "fiz / não fiz" mostra o respeito que dá ("+20") e, concluída, "Feita"; quantidades e vezes por período seguem com o progresso (`10/15 páginas`, `3/4 na semana`).
 - 2026-12-29: [E3] "Nova meta" vira um "+" no cabeçalho (toque de 44 pt, rótulo "Nova meta" no VoiceOver); o botão grande só aparece com o app vazio. A linha divisória do cabeçalho saiu e o espaço entre blocos caiu de 24 para 16 pt, para 3 missões e "Extras" caberem sem rolar no iPhone 17.
 - 2026-12-29: [E3] "Extras" começa recolhido, com a contagem sempre visível; abrir ou fechar não é salvo.
+- 2026-12-29: [Etapa 4] Toque na missão: "fiz / não fiz" e vezes registram 1; quantidade registra o que falta no período; tocar de novo apaga só o registro mais recente de hoje (um parcial anterior fica). Pesagem pede o valor. Regra em `QuickLog`, no motor.
+- 2026-12-29: [Etapa 4] Quantidade aparece como concluída quando o alvo do período é batido; as demais, quando houve registro hoje.

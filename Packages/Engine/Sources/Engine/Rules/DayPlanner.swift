@@ -23,6 +23,10 @@ public struct MissionStatus: Hashable, Sendable, Identifiable {
     public var importance: Int
     /// True for weekly and monthly periods.
     public var isMultiDay: Bool
+    /// Rule of the current period; nil for one-off missions.
+    public var rule: RecurrenceRule?
+    /// A scheduled measurement (e.g. weigh-in): logging it needs a value.
+    public var isMeasurement: Bool
 }
 
 public struct ProposedPlan: Hashable, Sendable {
@@ -46,7 +50,7 @@ public enum DayPlanner {
                 if let due { risk = 1 / Double(max(1, due - today + 1)) }
                 return status(source, done: completion == nil ? 0 : 1, target: 1, unit: nil,
                               isMet: completion != nil, doneToday: doneToday, risk: completion == nil ? risk : 0,
-                              atRisk: completion == nil && risk >= 1, multiDay: false)
+                              atRisk: completion == nil && risk >= 1, multiDay: false, rule: nil)
 
             case .recurring, .checkIn:
                 guard let slot = source.slot(containing: today, in: state) else { return nil }
@@ -69,7 +73,7 @@ public enum DayPlanner {
                     atRisk = !multiDay || risk >= balance.riskThreshold
                 }
                 return status(source, done: done, target: slot.target, unit: unit, isMet: isMet,
-                              doneToday: doneToday, risk: risk, atRisk: !isMet && atRisk, multiDay: multiDay)
+                              doneToday: doneToday, risk: risk, atRisk: !isMet && atRisk, multiDay: multiDay, rule: slot.rule)
             }
         }
     }
@@ -109,12 +113,14 @@ public enum DayPlanner {
 
     private static func status(
         _ s: MissionSource, done: Double, target: Double, unit: String?, isMet: Bool,
-        doneToday: Bool, risk: Double, atRisk: Bool, multiDay: Bool
+        doneToday: Bool, risk: Double, atRisk: Bool, multiDay: Bool, rule: RecurrenceRule?
     ) -> MissionStatus {
-        MissionStatus(
+        var isMeasurement = false
+        if case .checkIn = s.kind { isMeasurement = true }
+        return MissionStatus(
             id: s.id, area: s.area, title: s.title, difficulty: s.difficulty, done: done, target: target, unit: unit,
             isMet: isMet, isDoneToday: doneToday, risk: risk, isAtRisk: atRisk, isPinned: s.isPinned,
-            importance: s.importance, isMultiDay: multiDay
+            importance: s.importance, isMultiDay: multiDay, rule: rule, isMeasurement: isMeasurement
         )
     }
 }
