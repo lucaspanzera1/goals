@@ -1,6 +1,6 @@
 # Projeto: app iOS de metas pessoais gamificado "Goals"
 
-Especificação viva do projeto. Regras alteradas nas revisões estão marcadas com **[E0]** (Etapa 0), **[E1]** (Etapa 1), **[E2]** (Etapa 2), **[E3]** (Etapa 3) **[E4]** (Etapa 4) e **[E4.1]** (Etapa 4.1); o histórico fica nas seções 11 a 16 e em `docs/DECISIONS.md`.
+Especificação viva do projeto. Regras alteradas nas revisões estão marcadas com **[E0]** (Etapa 0), **[E1]** (Etapa 1), **[E2]** (Etapa 2), **[E3]** (Etapa 3) **[E4]** (Etapa 4), **[E4.1]** (Etapa 4.1) e **[E5]** (Etapa 5); o histórico fica nas seções 11 a 17 e em `docs/DECISIONS.md`.
 
 Você vai construir, por etapas, um app iOS nativo para iPhone. É de uso pessoal, para um único usuário: eu. Não vai para a App Store, não tem login, não tem backend.
 
@@ -141,6 +141,7 @@ Mesma linguagem do AI Canvas. **Este é o ponto de partida**: vou discutir e aju
 - Dia completo, etapa ou meta concluída, subida de nível: tela cheia com as cores invertidas em relação ao tema, tipografia grande e som curto original. Fecha com um toque ou sozinha após 2,5 s.
 - Se vários eventos ocorrerem juntos, mostre uma única celebração, a mais importante, listando as demais.
 - Som desligável e respeitando o modo silencioso.
+- **[E5]** O que já foi celebrado fica guardado: desfazer não apaga essa memória, então refazer não celebra de novo, nem depois de fechar o app. Na primeira abertura com celebrações e depois de importar um backup, o histórico existente não é celebrado. Nível só é celebrado acima do maior já alcançado. A celebração espera as folhas abertas fecharem. Com VoiceOver ligado, ela só fecha com um toque.
 
 **Acessibilidade:** VoiceOver em tudo, inclusive nas barras de atributos; Dynamic Type sem corte (**[E3]** com texto grande, mais espaço entre uma categoria e outra do que entre o nome e a própria barra; nas missões, a caixa alinha com a primeira linha do título, e categoria e progresso com o início do título); Reduzir Movimento troca animação por fade; cor nunca é a única informação; alvo de toque mínimo de 44 pt.
 
@@ -208,7 +209,7 @@ Leitura de treinos e peso pelo HealthKit, somente leitura e sem duplicar registr
 
 ## 10. Estado
 
-Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes da seção 12. Etapa 2 aprovada em 2026-12-29, com os ajustes da seção 13. Etapa 3 aprovada em 2026-12-29, com os ajustes da seção 14. Etapa 4 aprovada em 2026-12-29, com os ajustes da seção 15. Etapa 4.1 (categorias, seção 16) aprovada em 2026-12-29.
+Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes da seção 12. Etapa 2 aprovada em 2026-12-29, com os ajustes da seção 13. Etapa 3 aprovada em 2026-12-29, com os ajustes da seção 14. Etapa 4 aprovada em 2026-12-29, com os ajustes da seção 15. Etapa 4.1 (categorias, seção 16) aprovada em 2026-12-29. Etapa 5 (celebração, seção 17) entregue para aprovação.
 
 ## 11. Regras acordadas na revisão da Etapa 0 (2026-12-29)
 
@@ -266,3 +267,10 @@ Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes d
 5. Home: até 6 categorias; com mais, as 5 primeiras e "Ver todas"; as 3 missões e "Extras" continuam na primeira tela.
 6. Respeito sai da interface; fica o nível, com título e barra fina até o próximo (seção 5).
 7. Dados: esquema SwiftData V2 com migração da V1 e backup formato 2, que ainda importa o formato 1. As seis áreas antigas viram categorias sem perder nada; testado a partir de um banco e de um backup V1 reais (100% do ano, atributos e nível iguais antes e depois).
+
+## 17. Etapa 5: celebração (2026-12-29)
+
+1. Missão comum: linha invertida, vibração curta e barra da categoria animada (sem movimento com Reduzir Movimento). Nada bloqueia o próximo toque.
+2. Dia completo, etapa, meta concluída e novo nível: uma tela cheia invertida, com a mais importante em destaque (nível > meta > etapa > dia) e as outras em "Também". Fecha com um toque ou sozinha após 2,5 s; Reduzir Movimento troca a escala por fade.
+3. Som curto original, sintetizado no app, que segue a chave de silêncio. Som e vibração desligáveis em Ajustes.
+4. Sem pontos de respeito na celebração: só nível, título do nível e o que foi feito.

@@ -131,3 +131,10 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E4.1] Home: até 6 categorias, todas; com 7 ou mais, as 5 primeiras na ordem escolhida e "Ver todas N", que abre a lista completa. Enquanto não há metas, a Home mostra as sugestões de categoria.
 - 2026-12-29: [E4.1] Nível na Home: número, título e uma barra de 2 pt até o próximo nível (mínimo visível de 2 pt); o VoiceOver lê "N% do caminho até o próximo nível". O respeito continua no motor e no backup.
 - 2026-12-29: [E4.1] DEBUG: `-uiTestSeed N` preenche um banco de teste novo com N categorias sugeridas e metas fictícias, para as capturas da Home. Só funciona junto com `-uiTestStore`.
+- 2026-12-29: [E5] Prioridade da celebração: novo nível > meta concluída > etapa > dia completo. Os outros momentos do mesmo toque aparecem em "Também"; dois níveis seguidos contam só o mais alto.
+- 2026-12-29: [E5] A memória do que já foi celebrado (chaves dos eventos e maior nível) fica nas preferências, não no backup. Na primeira abertura e depois de importar, todo o histórico entra nela sem celebrar.
+- 2026-12-29: [E5] Missão comum vibra a cada conclusão, inclusive ao refazer: é a resposta ao toque, não uma celebração. Desfazer não vibra.
+- 2026-12-29: [E5] Uma celebração que surge com uma folha aberta (valor digitado, editar meta) espera a folha fechar.
+- 2026-12-29: [E5] Com VoiceOver ligado, a celebração não fecha sozinha; ela é anunciada e fecha com toque duplo ou com o gesto de voltar.
+- 2026-12-29: [E5] Som: duas notas (lá e mi, uma quinta acima) sintetizadas em tempo de execução, sem arquivo de áudio; sessão `ambient`, que obedece à chave de silêncio e não interrompe música. Toca só nas celebrações de tela cheia.
+- 2026-12-29: [E5] DEBUG: `-reduceMotion` simula Reduzir Movimento; `-celebrationStays` mantém a celebração até um toque, para os testes de interface; `-gallery celebration-day|milestone|goal|level|many` mostra cada tipo.

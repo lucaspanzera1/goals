@@ -71,7 +71,8 @@ Metas de ano novo costumam morrer em fevereiro. O Goals quebra cada meta em **mi
 | **Categorias** | O app começa vazio. Toque numa sugestão (Faculdade, Investimento, Sono…) ou crie a sua, com nome e ícone. Até 12 ativas; a Home mostra até 6. |
 | **Metas** | O **+** no cabeçalho cria uma meta: categoria, frequência e detalhes. Valores em R$ aparecem como R$ 1.500,00. |
 | **Aquecimento** | Meta recorrente criada nos últimos 30 dias do ano conta no 100% só a partir de 1º de janeiro; até lá a Home mostra quantos dias faltam. |
-| **Ajustes** | Hora da virada do dia, exportar e importar backup. |
+| **Celebração** | Completar o dia, uma etapa ou uma meta, ou subir de nível abre uma tela cheia; toque para fechar ou espere 2,5 s. Desfazer e refazer não repete. |
+| **Ajustes** | Hora da virada do dia, som e vibração, exportar e importar backup. O som segue a chave de silêncio. |
 
 ## Começando
 
@@ -186,6 +187,7 @@ Em **Product › Scheme › Edit Scheme › Arguments**, adicione `-gallery` seg
 - `tokens` e `components`: cores, tipografia e componentes
 - `launch`: a tela de abertura
 - `home-low`, `home-medium`, `home-high`, `home-empty`: a Home com dados fictícios
+- `celebration-day`, `celebration-milestone`, `celebration-goal`, `celebration-level`, `celebration-many`: cada celebração
 
 Opcionais:
 
