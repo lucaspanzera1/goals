@@ -1,6 +1,6 @@
 # Projeto: app iOS de metas pessoais gamificado "Goals"
 
-Especificação viva do projeto. Regras alteradas nas revisões estão marcadas com **[E0]** (Etapa 0), **[E1]** (Etapa 1) e **[E2]** (Etapa 2); o histórico fica nas seções 11 a 13 e em `docs/DECISIONS.md`.
+Especificação viva do projeto. Regras alteradas nas revisões estão marcadas com **[E0]** (Etapa 0), **[E1]** (Etapa 1), **[E2]** (Etapa 2) e **[E3]** (Etapa 3); o histórico fica nas seções 11 a 14 e em `docs/DECISIONS.md`.
 
 Você vai construir, por etapas, um app iOS nativo para iPhone. É de uso pessoal, para um único usuário: eu. Não vai para a App Store, não tem login, não tem backend.
 
@@ -88,7 +88,7 @@ Reúna todas as constantes em um único `GameBalance`, inclusive os 80% e as tol
 - **[E0]** Completar todas as missões principais do dia, sejam quantas forem: +15. Não vale com zero missões principais. **[E1]** Exige também pelo menos um registro feito naquele dia, e o bônus vale uma vez por dia.
 - Concluir etapa: +100. Concluir meta: +500.
 - **[E0]** Desfazer uma ação devolve o respeito dela e pode baixar o nível. Refazer não repete a celebração.
-- Respeito total para chegar ao nível `n`: `50 * n * (n - 1)`. Crie títulos originais e bem-humorados em português para os níveis.
+- Respeito total para chegar ao nível `n`: `50 * n * (n - 1)`. Crie títulos originais e bem-humorados em português para os níveis. **[E3]** Títulos do 1 ao 12: Arco emprestado; Flecha torta; Acertou o chão; Acertou a árvore; Acertou a árvore certa; Mira calibrada; De raspão no alvo; Braço firme; Vento a favor; Quase na mosca; Na mosca; Nem precisou mirar.
 
 **[E0] Conclusão de meta `recurring`**
 - É concluída quando o prazo termina com pelo menos 80% de cumprimento, e aí entram os +500.
@@ -128,6 +128,8 @@ Mesma linguagem do AI Canvas. **Este é o ponto de partida**: vou discutir e aju
 - `GoalsMark` é usado como template: preto no tema claro, branco no escuro. Até 32 pt, usar `goals-marca/svg/simbolo-pequeno-preto.svg`.
 - Abertura: símbolo centralizado, sem animação.
 - Tokens de cor: `#0A0A0A`, `#5C5C5C`, `#D9D9D9`, `#FFFFFF`. SF Pro no texto, SF Mono nos números e rótulos. Cantos retos.
+- **[E3]** Segmento vazio: contorno de 1 pt em `#5C5C5C` no claro e `#D9D9D9` no escuro. O valor da barra tem largura fixa (a de `10/10`), para todas as barras terem o mesmo tamanho.
+- **[E3]** O número grande do ano usa SF Pro com `monospacedDigit`, não SF Mono, para a vírgula não ficar solta.
 - Única exceção à paleta: o vermelho padrão do iOS em ações destrutivas (ex.: "Substituir" ao importar).
 
 **[E2] Elemento principal: os atributos.** As seis barras de atributos, de 10 segmentos cada, com nome, ícone e valor (`4/10`), são o centro da Home, logo abaixo do 100% do ano. Tocar em uma barra abre a área.
@@ -138,11 +140,11 @@ Mesma linguagem do AI Canvas. **Este é o ponto de partida**: vou discutir e aju
 - Se vários eventos ocorrerem juntos, mostre uma única celebração, a mais importante, listando as demais.
 - Som desligável e respeitando o modo silencioso.
 
-**Acessibilidade:** VoiceOver em tudo, inclusive nas barras de atributos; Dynamic Type sem corte; Reduzir Movimento troca animação por fade; cor nunca é a única informação; alvo de toque mínimo de 44 pt.
+**Acessibilidade:** VoiceOver em tudo, inclusive nas barras de atributos; Dynamic Type sem corte (**[E3]** com texto grande, mais espaço entre uma área e outra do que entre o nome e a própria barra; nas missões, a caixa alinha com a primeira linha do título, e área e progresso com o início do título); Reduzir Movimento troca animação por fade; cor nunca é a única informação; alvo de toque mínimo de 44 pt.
 
 ## 7. Telas
 
-1. **Home:** **[E2]** nesta ordem: símbolo pequeno com "Goals" e a data; 100% do ano grande, com nível e respeito ao lado; seis barras de atributos de 10 segmentos; missões do dia (a concluída fica com as cores invertidas), extras recolhidos; botão "Nova meta". Concluir com um toque e desfazer com outro. Meta com quantidade mostra o progresso do período (`10/15 páginas`): um toque completa o que falta, e segurar permite informar outro valor.
+1. **Home:** **[E2]** nesta ordem: símbolo pequeno com "Goals" e a data; 100% do ano grande, com nível e respeito ao lado; seis barras de atributos de 10 segmentos; missões do dia (a concluída fica com as cores invertidas), extras recolhidos. **[E3]** "Nova meta" é um "+" no cabeçalho (toque de 44 pt, rótulo "Nova meta" no VoiceOver); o botão grande só aparece no estado vazio. As 3 missões e a linha "Extras" recolhida cabem sem rolar no iPhone 17 com texto padrão. Missão "fiz / não fiz" mostra o respeito que dá (`+20`) e, concluída, `Feita`; quantidades e vezes por período mostram o progresso. Concluir com um toque e desfazer com outro. Meta com quantidade mostra o progresso do período (`10/15 páginas`): um toque completa o que falta, e segurar permite informar outro valor.
 2. **Metas:** lista por área, com progresso e ritmo, e filtro por diárias, semanais, mensais e com prazo.
 3. **Detalhe da área/meta:** histórico, gráfico, etapas, registro de valor, edição, pausa.
 4. **Criar/editar meta e missão:** poucos campos por vez, com padrões prontos por área. A frequência é uma das primeiras escolhas ao criar a meta: Todo dia, Dias específicos, Toda semana, Todo mês ou Com prazo.
@@ -204,7 +206,7 @@ Leitura de treinos e peso pelo HealthKit, somente leitura e sem duplicar registr
 
 ## 10. Estado
 
-Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes da seção 12. Etapa 2 aprovada em 2026-12-29, com os ajustes da seção 13. Etapa 3 entregue para aprovação.
+Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes da seção 12. Etapa 2 aprovada em 2026-12-29, com os ajustes da seção 13. Etapa 3 aprovada em 2026-12-29, com os ajustes da seção 14. Etapa 4 em andamento.
 
 ## 11. Regras acordadas na revisão da Etapa 0 (2026-12-29)
 
@@ -233,3 +235,14 @@ Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes d
 1. Proteção dos dados: se a validação falhar ao abrir, o banco nunca é apagado nem substituído; uma tela de recuperação explica o problema e permite exportar os dados brutos ou importar um backup. Antes de cada importação que substitui dados, o app guarda sozinho uma cópia do estado atual em formato de backup (as 3 últimas, restauráveis); se a cópia falhar, a importação não acontece.
 2. Marca: o app passa a se chamar Goals (ver "Marca" na seção 6). Bundle ID e local do banco não mudam sem consulta. Backups feitos antes da troca de nome continuam importando.
 3. As barras de atributos passam a ser o elemento principal da Home, da celebração e da acessibilidade.
+
+## 14. Ajustes da revisão da Etapa 3 (2026-12-29)
+
+1. Ícones da tela de início conferidos nas versões escura e tingida.
+2. "Nova meta" vira um "+" no cabeçalho; o botão grande fica só no estado vazio; 3 missões e "Extras" recolhido cabem sem rolar no iPhone 17.
+3. Contorno dos segmentos vazios: `#5C5C5C` no claro e `#D9D9D9` no escuro.
+4. Largura fixa para o valor das barras (`10/10`).
+5. Número grande do ano em SF Pro com `monospacedDigit`.
+6. Missão "fiz / não fiz" mostra o respeito (`+20`) e, concluída, `Feita`.
+7. Texto grande: espaçamento entre áreas maior que entre nome e barra; alinhamento da caixa e dos textos nas missões.
+8. Títulos de nível do tema arco e flecha (seção 5).
