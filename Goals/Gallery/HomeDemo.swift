@@ -58,7 +58,7 @@ enum HomeDemo: String, CaseIterable, Identifiable {
                 ])
         case .empty:
             return HomeModel(day: day, yearPercent: nil, level: 1, levelTitle: Levels.title(forLevel: 1), respect: 0,
-                             attributes: [:], missions: [])
+                             attributes: [:], missions: [], isEmpty: true)
         }
     }
 }

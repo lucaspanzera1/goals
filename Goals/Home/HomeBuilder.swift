@@ -1,0 +1,75 @@
+import Engine
+import Foundation
+
+/// Builds what the Home shows from the engine. Pure: same input, same output.
+enum HomeBuilder {
+    static func model(state: GameState, today: DayKey, plan: DayPlan?, engine: GameEngine) -> HomeModel {
+        let balance = engine.balance
+        let snapshot = engine.snapshot(of: state, today: today)
+        let statuses = engine.missionStatuses(in: state, today: today)
+        let byID = Dictionary(uniqueKeysWithValues: statuses.map { ($0.id, $0) })
+        let mainIDs = (plan?.missionIDs ?? []).filter { byID[$0] != nil }
+        let proposal = engine.proposePlan(for: state, today: today)
+        let extraIDs = (proposal.main + proposal.extras).filter { !mainIDs.contains($0) }
+
+        var yearPercent: Double?
+        var yearMessage: String?
+        switch engine.yearSummary(of: state, year: today.year, today: today) {
+        case .progress(let progress): yearPercent = progress.percent
+        case .noGoals:
+            if !state.goals.isEmpty {
+                yearMessage = "Nenhuma meta conta em \(today.year). As novas entram no 100% do ano em que vencem ou, se forem recorrentes, a partir do início."
+            }
+        }
+
+        func item(_ id: UUID) -> HomeModel.MissionItem? {
+            byID[id].map {
+                HomeModel.MissionItem(id: $0.id, title: $0.title, area: $0.area,
+                                      detail: MissionDetail.text($0, balance: balance), isDone: QuickLog.showsDone($0),
+                                      acceptsAmount: $0.rule?.target.isQuantity == true || $0.isMeasurement,
+                                      unit: $0.isMeasurement ? measurementUnit(of: $0.id, in: state) : $0.unit)
+            }
+        }
+
+        return HomeModel(
+            day: today, yearPercent: yearPercent, level: snapshot.level, levelTitle: Levels.title(forLevel: snapshot.level),
+            respect: snapshot.respect,
+            attributes: Dictionary(uniqueKeysWithValues: Area.allCases.map { ($0, snapshot.attributes[$0]?.display(balance: balance) ?? 0) }),
+            missions: mainIDs.compactMap(item),
+            extras: extraIDs.compactMap(item),
+            yearMessage: yearMessage,
+            isEmpty: state.goals.isEmpty && state.missions.isEmpty
+        )
+    }
+
+    private static func measurementUnit(of goalID: UUID, in state: GameState) -> String? {
+        guard let goal = state.goals.first(where: { $0.id == goalID }), case .targetValue(let spec) = goal.kind else { return nil }
+        return spec.unit
+    }
+}
+
+/// The text on the right of a mission row.
+enum MissionDetail {
+    /// "Fiz / não fiz" and one-offs: the respect it gives (`+20`), or `Feita`.
+    /// Times: `3/4 na semana`. Quantities: `10/15 páginas`.
+    static func text(_ status: MissionStatus, balance: GameBalance = .standard) -> String {
+        let done = QuickLog.showsDone(status)
+        guard let rule = status.rule else { return done ? MissionRow.doneDetail : "+\(balance.respect(for: status.difficulty))" }
+        switch rule.target {
+        case .check:
+            return done ? MissionRow.doneDetail : "+\(balance.respect(for: status.difficulty))"
+        case .count:
+            return "\(Int(status.done.rounded()))/\(Int(status.target.rounded())) \(suffix(rule.period))"
+        case .quantity(_, let unit):
+            return "\(Formatting.amount(status.done))/\(Formatting.amount(status.target)) \(unit)"
+        }
+    }
+
+    static func suffix(_ period: PeriodKind) -> String {
+        switch period {
+        case .daily, .weekdays: "hoje"
+        case .weekly: "na semana"
+        case .monthly: "no mês"
+        }
+    }
+}

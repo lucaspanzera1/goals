@@ -92,3 +92,6 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [Etapa 4] Quantidade aparece como concluída quando o alvo do período é batido; as demais, quando houve registro hoje.
 - 2026-12-29: [Etapa 4] Gravações do dia a dia são unitárias (uma meta, missão, registro ou plano por vez), validadas pelo mapeamento do backup antes de salvar.
 - 2026-12-29: [Etapa 4] Só dá para apagar meta ou missão sem nenhum registro; com histórico, ela é arquivada ou tirada do ano.
+- 2026-12-29: [Etapa 4] O plano do dia é proposto uma vez e salvo; se houver menos de 3 missões principais disponíveis, as vagas são preenchidas com as próximas propostas (uma meta criada durante o dia aparece), sem mexer nas que já estão lá.
+- 2026-12-29: [Etapa 4] Virada do dia e "já viu a abertura" ficam em UserDefaults, fora do backup: são preferências do aparelho, não dados do jogo.
+- 2026-12-29: [Etapa 4] Com metas que não contam no ano corrente (ex.: todas de 2027 criadas em dezembro), a Home explica isso em vez de mostrar 0% ou o convite para criar a primeira meta.

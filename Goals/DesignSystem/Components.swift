@@ -271,11 +271,14 @@ struct YearProgressBlock: View {
 
 /// Invitation shown instead of a percentage when there is no goal.
 struct NoGoalsBlock: View {
+    /// Replaces the invitation when goals exist but none counts this year.
+    var message: String?
+
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.xs) {
             SectionLabel("Ano")
-            Text("Crie sua primeira meta para começar a contar o ano.")
-                .font(Typography.title)
+            Text(message ?? "Crie sua primeira meta para começar a contar o ano.")
+                .font(message == nil ? Typography.title : Typography.body)
                 .foregroundStyle(Theme.foreground)
                 .fixedSize(horizontal: false, vertical: true)
         }

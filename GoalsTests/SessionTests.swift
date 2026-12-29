@@ -1,0 +1,146 @@
+import Engine
+import Foundation
+import Testing
+@testable import Goals
+
+@MainActor
+@Suite("Session: daily use")
+struct SessionTests {
+    let start = DayKey(year: 2027, month: 1, day: 1)
+    let end = DayKey(year: 2027, month: 12, day: 31)
+
+    /// 2027-03-10 (Wednesday) at 10:00 local time.
+    func clock(hour: Int = 10, day: Int = 10) -> FixedClock {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return FixedClock(calendar.date(from: DateComponents(year: 2027, month: 3, day: day, hour: hour, minute: 0))!)
+    }
+
+    func settings() -> AppSettings {
+        AppSettings(defaults: UserDefaults(suiteName: "tests-\(UUID().uuidString)")!)
+    }
+
+    func makeSession(clock: FixedClock? = nil, settings: AppSettings? = nil) throws -> GameSession {
+        let store = GameStore(container: try Persistence.makeContainer(inMemory: true))
+        return GameSession(store: store, state: GameState(), clock: clock ?? self.clock(), settings: settings ?? self.settings())
+    }
+
+    func recurring(_ title: String, _ area: Area, _ period: PeriodKind, _ target: RecurringTarget) -> Goal {
+        Goal(area: area, title: title, start: start, end: end,
+             kind: .recurring(Recurrence(RecurrenceRule(period: period, target: target), from: start), difficulty: .medium))
+    }
+
+    @Test func threeMissionsAreThreeTapsAndAreSaved() throws {
+        let session = try makeSession()
+        session.save(goal: recurring("Levar marmita", .food, .daily, .check))
+        session.save(goal: recurring("Treinar", .gym, .weekly, .count(4)))
+        session.save(goal: recurring("Ler", .reading, .daily, .quantity(15, unit: "páginas")))
+        #expect(session.home.missions.count == 3)
+
+        for mission in session.home.missions { session.tap(missionID: mission.id) }
+
+        #expect(session.home.missions.allSatisfy { $0.isDone })
+        let stored = try session.store.loadState()
+        #expect(stored.logs.count == 3)
+        #expect(stored.goals.count == 3)
+        #expect(session.home.respect > 0)
+    }
+
+    @Test func secondTapUndoes() throws {
+        let session = try makeSession()
+        session.save(goal: recurring("Levar marmita", .food, .daily, .check))
+        let id = try #require(session.home.missions.first?.id)
+        session.tap(missionID: id)
+        session.tap(missionID: id)
+        #expect(try session.store.loadState().logs.isEmpty)
+        #expect(session.home.missions.first?.isDone == false)
+    }
+
+    @Test func planIsKeptAndOnlyFreeSlotsAreFilled() throws {
+        let session = try makeSession()
+        session.save(goal: recurring("A", .food, .daily, .check))
+        session.save(goal: recurring("B", .gym, .daily, .check))
+        let firstTwo = try #require(session.plan?.missionIDs)
+        #expect(firstTwo.count == 2)
+        session.save(goal: recurring("C", .college, .daily, .check))
+        session.save(goal: recurring("D", .work, .daily, .check))
+        let plan = try #require(session.plan?.missionIDs)
+        #expect(plan.count == 3)
+        #expect(Array(plan.prefix(2)) == firstTwo)
+        #expect(session.home.extras.count == 1)
+        #expect(try session.store.loadState().dayPlans.count == 1)
+    }
+
+    @Test func swappingPutsAnExtraInTheMainList() throws {
+        let session = try makeSession()
+        for (title, area) in [("A", Area.food), ("B", .gym), ("C", .college), ("D", .work)] {
+            session.save(goal: recurring(title, area, .daily, .check))
+        }
+        let main = try #require(session.home.missions.first?.id)
+        let extra = try #require(session.home.extras.first?.id)
+        session.swap(main: main, with: extra)
+        #expect(session.home.missions.first?.id == extra)
+        #expect(session.home.extras.contains { $0.id == main })
+    }
+
+    @Test func dayChangesAtTheChosenHour() throws {
+        let settings = settings()
+        let session = try makeSession(clock: clock(hour: 2, day: 11), settings: settings)
+        #expect(session.today == DayKey(year: 2027, month: 3, day: 10))
+        session.dayStartHour = 0
+        #expect(session.today == DayKey(year: 2027, month: 3, day: 11))
+        #expect(settings.dayStartHour == 0)
+    }
+
+    @Test func weighInAsksForAValue() throws {
+        let session = try makeSession()
+        let goal = Goal(area: .weight, title: "Pesagem", start: start, end: end,
+                        kind: .targetValue(TargetValueSpec(initial: 60, target: 66, unit: "kg",
+                                                           checkIn: Recurrence(GoalDefaults.weighInRule(), from: start), smoothsRecentValues: true)))
+        session.save(goal: goal)
+        let item = try #require(session.home.missions.first)
+        #expect(item.acceptsAmount && item.unit == "kg")
+        #expect(session.tap(missionID: item.id) == .needsValue)
+        session.log(missionID: item.id, amount: 61.4)
+        #expect(session.home.missions.first?.isDone == true)
+    }
+
+    @Test func goalsOnlyForNextYearExplainTheEmptyPercentage() throws {
+        let session = try makeSession()
+        session.save(goal: Goal(area: .reading, title: "12 livros", start: DayKey(year: 2028, month: 1, day: 1),
+                                end: DayKey(year: 2028, month: 12, day: 31), kind: .cumulative(total: 12, unit: "livros")))
+        let home = session.home
+        #expect(home.yearPercent == nil)
+        #expect(home.yearMessage != nil)
+        #expect(!home.isEmpty)
+    }
+}
+
+@Suite("Mission detail text")
+struct MissionDetailTests {
+    let today = DayKey(year: 2027, month: 3, day: 10)
+
+    func text(_ period: PeriodKind, _ target: RecurringTarget, difficulty: Difficulty = .medium, logged: [Double] = []) -> String {
+        let goal = Goal(area: .reading, title: "x", start: DayKey(year: 2027, month: 1, day: 1), end: DayKey(year: 2027, month: 12, day: 31),
+                        kind: .recurring(Recurrence(RecurrenceRule(period: period, target: target), from: DayKey(year: 2027, month: 1, day: 1)), difficulty: difficulty))
+        let logs = logged.enumerated().map { i, amount in
+            LogEntry(timestamp: Date(timeIntervalSince1970: Double(i)), day: today, area: .reading, kind: .mission(goal.id), amount: amount)
+        }
+        let status = GameEngine().missionStatuses(in: GameState(goals: [goal], logs: logs), today: today).first!
+        return MissionDetail.text(status)
+    }
+
+    @Test func checkShowsRespectThenDone() {
+        #expect(text(.daily, .check) == "+20")
+        #expect(text(.daily, .check, difficulty: .hard) == "+35")
+        #expect(text(.daily, .check, difficulty: .easy) == "+10")
+        #expect(text(.daily, .check, logged: [1]) == "Feita")
+    }
+
+    @Test func timesAndQuantitiesShowProgress() {
+        #expect(text(.weekly, .count(4), logged: [1]) == "1/4 na semana")
+        #expect(text(.monthly, .count(2)) == "0/2 no mês")
+        #expect(text(.daily, .quantity(15, unit: "páginas"), logged: [10]) == "10/15 páginas")
+        #expect(text(.daily, .quantity(2, unit: "litros"), logged: [1.5]) == "1,5/2 litros")
+    }
+}

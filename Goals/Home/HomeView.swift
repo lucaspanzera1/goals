@@ -9,6 +9,9 @@ struct HomeModel {
         let area: Area
         let detail: String
         let isDone: Bool
+        /// Quantities and measurements: a long press asks for a value.
+        var acceptsAmount = false
+        var unit: String?
     }
 
     let day: DayKey
@@ -22,8 +25,10 @@ struct HomeModel {
     let missions: [MissionItem]
     /// The rest, collapsed under "Extras".
     var extras: [MissionItem] = []
-
-    var isEmpty: Bool { yearPercent == nil && missions.isEmpty && extras.isEmpty }
+    /// Shown instead of the percentage when goals exist but none counts this year.
+    var yearMessage: String?
+    /// No goal and no mission yet.
+    var isEmpty = false
 }
 
 /// Order: brand, date and "+"; year percentage with level and respect; six
@@ -51,7 +56,7 @@ struct HomeView: View {
                     if let percent = model.yearPercent {
                         YearProgressBlock(percent: percent, level: model.level, levelTitle: model.levelTitle, respect: model.respect)
                     } else {
-                        NoGoalsBlock()
+                        NoGoalsBlock(message: model.yearMessage)
                     }
                     attributes
                     missions
