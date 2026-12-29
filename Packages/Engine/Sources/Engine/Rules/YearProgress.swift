@@ -11,6 +11,9 @@ public struct YearProgress: Hashable, Sendable {
 public enum YearSummary: Hashable, Sendable {
     /// No goal counts toward this year: show an invitation, not 0%.
     case noGoals
+    /// No goal counts this year, but recurring goals started in its last days are
+    /// warming up for `year` (the next one), which begins in `daysLeft` days.
+    case warmUp(year: Int, daysLeft: Int)
     case progress(YearProgress)
 }
 
@@ -29,7 +32,14 @@ public enum YearProgressCalculator {
             ) else { continue }
             entries.append((Double(goal.importance), progress))
         }
-        guard !entries.isEmpty else { return .noGoals }
+        guard !entries.isEmpty else {
+            let warming = state.goals.contains { goal in
+                goal.start.year == year && goal.isWarmingUp(balance: balance) && !goal.isRemovedFromYear
+                    && !goal.isPaused(on: today) && !state.isAreaPaused(goal.area, on: today)
+            }
+            guard warming else { return .noGoals }
+            return .warmUp(year: year + 1, daysLeft: DayKey(year: year + 1, month: 1, day: 1) - today)
+        }
         let totalWeight = entries.reduce(0) { $0 + $1.importance }
         let value = entries.reduce(0) { $0 + $1.importance * $1.progress.value } / totalWeight
         let expected = entries.reduce(0) { $0 + $1.importance * $1.progress.expected } / totalWeight

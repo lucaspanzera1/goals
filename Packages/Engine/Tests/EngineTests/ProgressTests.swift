@@ -115,14 +115,14 @@ struct YearProgressTests {
 
     @Test func recurringGoalsSplitAcrossTheNewYear() {
         // Week of Mon 2026-12-28 to Sun 2027-01-03 belongs 4 days to 2026 and 3 to 2027.
+        // Started on Dec 28, the goal warms up in 2026 and counts only in 2027.
         let g = F.recurring(.gym, .weekly, .count(4), from: F.day(2026, 12, 28), to: F.day(2027, 1, 10))
         let logs = [F.did(g.id, on: F.day(2026, 12, 29)), F.did(g.id, on: F.day(2026, 12, 30)), F.did(g.id, on: F.day(2027, 1, 2))]
         let state = GameState(goals: [g], logs: logs)
         let today = F.day(2027, 1, 11)
-        guard case .progress(let y2026) = YearProgressCalculator.summary(of: state, year: 2026, today: today),
-              case .progress(let y2027) = YearProgressCalculator.summary(of: state, year: 2027, today: today)
+        #expect(YearProgressCalculator.summary(of: state, year: 2026, today: F.day(2026, 12, 30)) == .warmUp(year: 2027, daysLeft: 2))
+        guard case .progress(let y2027) = YearProgressCalculator.summary(of: state, year: 2027, today: today)
         else { Issue.record("expected progress"); return }
-        #expect(y2026.percent == 100) // 2 of round(4 × 4/7) = 2
         // 2027: 1 of 2 in the 3-day slot (weight 3/7) and 0 of 4 next week → 0.15 → 0.1875
         #expect(y2027.percent == 18.8)
     }

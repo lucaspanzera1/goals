@@ -105,6 +105,34 @@ struct SessionTests {
         #expect(session.home.missions.first?.isDone == true)
     }
 
+    @Test func warmUpUntilTheDayTurnsAtThreeOnJanuaryFirst() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int = 0) -> FixedClock {
+            FixedClock(calendar.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!)
+        }
+        let goal = Goal(area: .reading, title: "Ler", start: DayKey(year: 2026, month: 12, day: 29), end: DayKey(year: 2027, month: 12, day: 31),
+                        kind: .recurring(Recurrence(RecurrenceRule(period: .daily, target: .check), from: DayKey(year: 2026, month: 12, day: 29)), difficulty: .medium))
+        let store = GameStore(container: try Persistence.makeContainer(inMemory: true))
+        try store.save(goal: goal)
+        let state = try store.loadState()
+
+        let dec29 = GameSession(store: store, state: state, clock: at(2026, 12, 29, 10), settings: settings())
+        #expect(dec29.home.warmUp?.year == 2027 && dec29.home.warmUp?.daysLeft == 3)
+        #expect(dec29.home.yearPercent == nil)
+        dec29.tap(missionID: goal.id)
+        #expect(dec29.home.respect == 35) // 20 for the mission + 15 for the complete day
+
+        let night = GameSession(store: store, state: try store.loadState(), clock: at(2027, 1, 1, 2, 59), settings: settings())
+        #expect(night.today == DayKey(year: 2026, month: 12, day: 31))
+        #expect(night.home.warmUp?.daysLeft == 1)
+
+        let morning = GameSession(store: store, state: try store.loadState(), clock: at(2027, 1, 1, 3), settings: settings())
+        #expect(morning.today == DayKey(year: 2027, month: 1, day: 1))
+        #expect(morning.home.warmUp == nil)
+        #expect(morning.home.yearPercent == 0)
+    }
+
     @Test func goalsOnlyForNextYearExplainTheEmptyPercentage() throws {
         let session = try makeSession()
         session.save(goal: Goal(area: .reading, title: "12 livros", start: DayKey(year: 2028, month: 1, day: 1),

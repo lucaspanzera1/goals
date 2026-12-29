@@ -87,6 +87,7 @@ public enum GoalProgressCalculator {
         guard goal.start <= goal.end else { return nil }
         var range = goal.start...goal.end
         if case .year(let year) = scope {
+            if year == goal.start.year && goal.isWarmingUp(balance: balance) { return nil }
             guard let clipped = range.intersection(DayKey.yearRange(year)) else { return nil }
             range = clipped
         }

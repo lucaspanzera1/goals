@@ -27,6 +27,8 @@ struct HomeModel {
     var extras: [MissionItem] = []
     /// Shown instead of the percentage when goals exist but none counts this year.
     var yearMessage: String?
+    /// Every active goal is warming up for next year.
+    var warmUp: (year: Int, daysLeft: Int)?
     /// No goal and no mission yet.
     var isEmpty = false
 }
@@ -61,7 +63,10 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: Metrics.m) {
                     BrandHeader(day: model.day, onAdd: onNewGoal)
                     if let percent = model.yearPercent {
-                        YearProgressBlock(percent: percent, level: model.level, levelTitle: model.levelTitle, respect: model.respect)
+                        YearProgressBlock(headline: .percent(percent), level: model.level, levelTitle: model.levelTitle, respect: model.respect)
+                    } else if let warmUp = model.warmUp {
+                        YearProgressBlock(headline: .warmUp(year: warmUp.year, daysLeft: warmUp.daysLeft),
+                                          level: model.level, levelTitle: model.levelTitle, respect: model.respect)
                     } else {
                         NoGoalsBlock(message: model.yearMessage)
                     }

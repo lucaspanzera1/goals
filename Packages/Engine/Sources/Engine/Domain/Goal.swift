@@ -109,6 +109,14 @@ public struct Goal: Identifiable, Hashable, Sendable {
 
     public func isPaused(on day: DayKey) -> Bool { pauses.covers(day) }
 
+    /// Warm-up: a recurring goal that starts in the last `endOfYearWindowDays` days
+    /// of a year and ends in a later year counts in the year percentage only from
+    /// January 1. Until then its entries still give respect and attributes.
+    public func isWarmingUp(balance: GameBalance = .standard) -> Bool {
+        guard case .recurring = kind else { return false }
+        return end.year > start.year && start.endOfYear - start < balance.endOfYearWindowDays
+    }
+
     /// Whether a log counts toward this goal's progress: logs from the closing day on are ignored.
     func countsForProgress(_ log: LogEntry) -> Bool {
         closure.map { log.day < $0.day } ?? true

@@ -223,7 +223,13 @@ struct AttributeRow: View {
 
 /// The year percentage, big, with level and respect beside it.
 struct YearProgressBlock: View {
-    let percent: Double
+    enum Headline: Equatable {
+        case percent(Double)
+        /// Goals started in the last days of the year count from January 1 of `year`.
+        case warmUp(year: Int, daysLeft: Int)
+    }
+
+    let headline: Headline
     let level: Int
     let levelTitle: String
     let respect: Int
@@ -235,21 +241,43 @@ struct YearProgressBlock: View {
             VStack(alignment: .leading, spacing: Metrics.s) { hero; details }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Ano \(Formatting.percent(percent)) completo")
+        .accessibilityLabel(headlineSpoken)
         .accessibilityValue("Nível \(level), \(levelTitle). \(Formatting.integer(respect)) de respeito")
     }
 
-    private var hero: some View {
-        VStack(alignment: .leading, spacing: Metrics.xxs) {
-            SectionLabel("Ano")
-            Text(Formatting.percent(percent))
-                .font(.system(size: heroSize, weight: .bold))
-                .monospacedDigit()
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
-                .foregroundStyle(Theme.foreground)
+    private var headlineSpoken: String {
+        switch headline {
+        case .percent(let percent): "Ano \(Formatting.percent(percent)) completo"
+        case .warmUp(let year, let days): "Aquecimento para \(year). \(WarmUpText.daysLeft(days))"
         }
-        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    @ViewBuilder private var hero: some View {
+        switch headline {
+        case .percent(let percent):
+            VStack(alignment: .leading, spacing: Metrics.xxs) {
+                SectionLabel("Ano")
+                Text(Formatting.percent(percent))
+                    .font(.system(size: heroSize, weight: .bold))
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                    .foregroundStyle(Theme.foreground)
+            }
+            .fixedSize(horizontal: true, vertical: false)
+        case .warmUp(let year, let days):
+            VStack(alignment: .leading, spacing: Metrics.xxs) {
+                SectionLabel("Ano")
+                Text("Aquecimento\npara \(String(year))")
+                    .font(.system(.title, weight: .bold))
+                    .foregroundStyle(Theme.foreground)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(WarmUpText.daysLeft(days).uppercased())
+                    .font(Typography.label)
+                    .tracking(Typography.labelTracking)
+                    .foregroundStyle(Theme.secondary)
+            }
+        }
     }
 
     private var details: some View {
@@ -266,6 +294,13 @@ struct YearProgressBlock: View {
                 .foregroundStyle(Theme.foreground)
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+enum WarmUpText {
+    /// `Faltam 3 dias`, `Falta 1 dia`.
+    static func daysLeft(_ days: Int) -> String {
+        days == 1 ? "Falta 1 dia" : "Faltam \(days) dias"
     }
 }
 

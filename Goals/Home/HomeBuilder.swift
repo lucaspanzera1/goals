@@ -14,8 +14,10 @@ enum HomeBuilder {
 
         var yearPercent: Double?
         var yearMessage: String?
+        var warmUp: (year: Int, daysLeft: Int)?
         switch engine.yearSummary(of: state, year: today.year, today: today) {
         case .progress(let progress): yearPercent = progress.percent
+        case .warmUp(let year, let daysLeft): warmUp = (year, daysLeft)
         case .noGoals:
             if !state.goals.isEmpty {
                 yearMessage = "Nenhuma meta conta em \(today.year). As novas entram no 100% do ano em que vencem ou, se forem recorrentes, a partir do início."
@@ -38,6 +40,7 @@ enum HomeBuilder {
             missions: mainIDs.compactMap(item),
             extras: extraIDs.compactMap(item),
             yearMessage: yearMessage,
+            warmUp: warmUp,
             isEmpty: state.goals.isEmpty && state.missions.isEmpty
         )
     }

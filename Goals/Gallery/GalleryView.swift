@@ -141,7 +141,7 @@ private struct ComponentsPage: View {
                 SectionLabel("Atributo")
                 AttributeRow(area: .reading, value: 4)
                 SectionLabel("Ano")
-                YearProgressBlock(percent: 46.2, level: 6, levelTitle: Levels.title(forLevel: 6), respect: 1_620)
+                YearProgressBlock(headline: .percent(46.2), level: 6, levelTitle: Levels.title(forLevel: 6), respect: 1_620)
                 NoGoalsBlock()
                 SectionLabel("Missão (toque para alternar)")
                 MissionRow(title: "Ler 15 páginas", area: .reading, detail: done ? "15/15 páginas" : "10/15 páginas", isDone: done) {
