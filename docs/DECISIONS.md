@@ -86,3 +86,5 @@ Uma linha por decisão não óbvia. Mais recentes no fim.
 - 2026-12-29: [E3] Texto grande: 16 pt entre uma área e outra e 4 pt entre o nome e a barra; na missão, a caixa fica centrada na primeira linha do título, e área e progresso começam onde o título começa.
 - 2026-12-29: [E3] Nos tamanhos de acessibilidade, o ícone da área para de crescer no XXXL e o valor no AX1, e nomes de área (uma palavra) encolhem em vez de quebrar.
 - 2026-12-29: [E3] Missão "fiz / não fiz" mostra o respeito que dá ("+20") e, concluída, "Feita"; quantidades e vezes por período seguem com o progresso (`10/15 páginas`, `3/4 na semana`).
+- 2026-12-29: [E3] "Nova meta" vira um "+" no cabeçalho (toque de 44 pt, rótulo "Nova meta" no VoiceOver); o botão grande só aparece com o app vazio. A linha divisória do cabeçalho saiu e o espaço entre blocos caiu de 24 para 16 pt, para 3 missões e "Extras" caberem sem rolar no iPhone 17.
+- 2026-12-29: [E3] "Extras" começa recolhido, com a contagem sempre visível; abrir ou fechar não é salvo.

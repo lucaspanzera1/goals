@@ -18,62 +18,92 @@ struct HomeModel {
     let levelTitle: String
     let respect: Int
     let attributes: [Area: Int]
+    /// Up to 3 main missions.
     let missions: [MissionItem]
+    /// The rest, collapsed under "Extras".
+    var extras: [MissionItem] = []
+
+    var isEmpty: Bool { yearPercent == nil && missions.isEmpty && extras.isEmpty }
 }
 
-/// Order: brand and date; year percentage with level and respect; six
-/// attribute bars; missions of the day; "Nova meta".
+/// Order: brand, date and "+"; year percentage with level and respect; six
+/// attribute bars; missions of the day; extras, collapsed. The big "Nova meta"
+/// button appears only while there is nothing yet.
 struct HomeView: View {
     let model: HomeModel
     var onToggleMission: (UUID) -> Void = { _ in }
     var onNewGoal: () -> Void = {}
     /// Scrolls to a section when shown (used by the DEBUG gallery for screenshots).
     var initialAnchor: Anchor?
+    var extrasInitiallyExpanded = false
 
     enum Anchor: String { case attributes, missions, bottom }
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var extrasExpanded: Bool?
+
+    private var showsExtras: Bool { extrasExpanded ?? extrasInitiallyExpanded }
 
     var body: some View {
         ScrollViewReader { proxy in
-        ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.l) {
-                BrandHeader(day: model.day)
-                Hairline()
-                if let percent = model.yearPercent {
-                    YearProgressBlock(percent: percent, level: model.level, levelTitle: model.levelTitle, respect: model.respect)
-                } else {
-                    NoGoalsBlock()
-                }
-                VStack(alignment: .leading, spacing: typeSize.prefersStackedRows ? Metrics.m : Metrics.xxs) {
-                    SectionLabel("Atributos").id(Anchor.attributes)
-                    ForEach(Area.allCases, id: \.self) { area in
-                        AttributeRow(area: area, value: model.attributes[area] ?? 0)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Metrics.m) {
+                    BrandHeader(day: model.day, onAdd: onNewGoal)
+                    if let percent = model.yearPercent {
+                        YearProgressBlock(percent: percent, level: model.level, levelTitle: model.levelTitle, respect: model.respect)
+                    } else {
+                        NoGoalsBlock()
                     }
-                }
-                VStack(alignment: .leading, spacing: Metrics.xs) {
-                    SectionLabel("Missões de hoje").id(Anchor.missions)
-                    if model.missions.isEmpty {
-                        Text("Nenhuma missão para hoje.")
-                            .font(Typography.body)
-                            .foregroundStyle(Theme.secondary)
+                    attributes
+                    missions
+                    if model.isEmpty {
+                        Button("Nova meta", action: onNewGoal)
+                            .buttonStyle(PrimaryButtonStyle())
                     }
-                    ForEach(model.missions) { mission in
-                        MissionRow(title: mission.title, area: mission.area, detail: mission.detail, isDone: mission.isDone) {
-                            onToggleMission(mission.id)
-                        }
-                    }
+                    Color.clear.frame(height: 0).id(Anchor.bottom)
                 }
-                Button("Nova meta", action: onNewGoal)
-                    .buttonStyle(PrimaryButtonStyle())
-                    .id(Anchor.bottom)
+                .padding(.horizontal, Metrics.l)
+                .padding(.bottom, Metrics.m)
             }
-            .padding(.horizontal, Metrics.l)
-            .padding(.vertical, Metrics.m)
-        }
-        .onAppear {
-            if let initialAnchor { proxy.scrollTo(initialAnchor, anchor: initialAnchor == .bottom ? .bottom : .top) }
-        }
+            .onAppear {
+                if let initialAnchor { proxy.scrollTo(initialAnchor, anchor: initialAnchor == .bottom ? .bottom : .top) }
+            }
         }
         .screenStyle()
+    }
+
+    private var attributes: some View {
+        VStack(alignment: .leading, spacing: typeSize.prefersStackedRows ? Metrics.m : 0) {
+            SectionLabel("Atributos").id(Anchor.attributes)
+            ForEach(Area.allCases, id: \.self) { area in
+                AttributeRow(area: area, value: model.attributes[area] ?? 0)
+            }
+        }
+    }
+
+    private var missions: some View {
+        VStack(alignment: .leading, spacing: Metrics.xs) {
+            SectionLabel("Missões de hoje").id(Anchor.missions)
+            if model.missions.isEmpty {
+                Text(model.isEmpty ? "As missões aparecem aqui quando você cria uma meta." : "Nenhuma missão principal para hoje.")
+                    .font(Typography.body)
+                    .foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(model.missions) { row($0) }
+            if !model.extras.isEmpty {
+                ExtrasHeader(count: model.extras.count, isExpanded: showsExtras) {
+                    extrasExpanded = !showsExtras
+                }
+                if showsExtras {
+                    ForEach(model.extras) { row($0) }
+                }
+            }
+        }
+    }
+
+    private func row(_ mission: HomeModel.MissionItem) -> some View {
+        MissionRow(title: mission.title, area: mission.area, detail: mission.detail, isDone: mission.isDone) {
+            onToggleMission(mission.id)
+        }
     }
 }

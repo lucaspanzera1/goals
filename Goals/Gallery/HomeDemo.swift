@@ -40,6 +40,12 @@ enum HomeDemo: String, CaseIterable, Identifiable {
                     item("Ler 15 páginas", .reading, "10/15 páginas", false),
                     item("Treinar", .gym, "3/4 na semana", true),
                     item("Revisar matéria da semana", .college, "+20", false),
+                ],
+                extras: [
+                    item("Beber 2 litros de água", .food, "1,5/2 litros", false),
+                    item("Pesagem semanal", .weight, "+10", false),
+                    item("Atualizar planilha de horas", .work, "+20", false),
+                    item("Estudar inglês", .college, "Feita", true),
                 ])
         case .high:
             return HomeModel(

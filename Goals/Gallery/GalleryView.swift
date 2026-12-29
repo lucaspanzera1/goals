@@ -5,7 +5,7 @@ import SwiftUI
 /// DEBUG-only catalog of tokens, components and screens with fictitious data.
 /// Open with the launch argument `-gallery`, or straight to a page with
 /// `-gallery <page>` (tokens, components, launch, home-low, home-medium, home-high, home-empty).
-/// Home pages accept `-scroll attributes|missions|bottom`.
+/// Home pages accept `-scroll attributes|missions|bottom` and `-extras open`.
 struct GalleryView: View {
     enum Page: Hashable {
         case tokens, components, launch, home(HomeDemo)
@@ -55,7 +55,7 @@ struct GalleryView: View {
                 case .components: ComponentsPage()
                 case .launch: LaunchPreview().toolbar(.hidden, for: .navigationBar)
                 case .home(let demo):
-                    HomeView(model: demo.model, initialAnchor: Self.scrollArgument).toolbar(.hidden, for: .navigationBar)
+                    HomeView(model: demo.model, initialAnchor: Self.scrollArgument, extrasInitiallyExpanded: Self.extrasOpen).toolbar(.hidden, for: .navigationBar)
                 }
             }
         }
@@ -66,6 +66,12 @@ struct GalleryView: View {
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-scroll"), args.indices.contains(i + 1) else { return nil }
         return HomeView.Anchor(rawValue: args[i + 1])
+    }
+
+    private static var extrasOpen: Bool {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-extras"), args.indices.contains(i + 1) else { return false }
+        return args[i + 1] == "open"
     }
 
     private func link(_ title: String, _ page: Page) -> some View {

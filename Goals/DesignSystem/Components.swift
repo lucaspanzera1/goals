@@ -19,26 +19,93 @@ struct GoalsMarkView: View {
     }
 }
 
-/// Small mark, "Goals" and the date.
+/// Small mark, "Goals", the date and, when given, a "+" that creates a goal.
 struct BrandHeader: View {
     let day: DayKey
+    var onAdd: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var markSize: CGFloat = 20
 
     var body: some View {
+        Group {
+            if typeSize.prefersStackedRows {
+                VStack(alignment: .leading, spacing: Metrics.xxs) {
+                    HStack(spacing: Metrics.xs) { brand; Spacer(minLength: Metrics.xs); addButton }
+                    date
+                }
+            } else {
+                HStack(spacing: Metrics.xs) { brand; Spacer(minLength: Metrics.xs); date; addButton }
+            }
+        }
+        .foregroundStyle(Theme.foreground)
+        .frame(minHeight: Metrics.minTouch)
+    }
+
+    private var brand: some View {
         HStack(spacing: Metrics.xs) {
             GoalsMarkView(size: min(markSize, Metrics.smallMarkMaxSize))
             Text("Goals")
                 .font(Typography.bodyStrong)
-            Spacer(minLength: Metrics.xs)
-            Text(Formatting.shortDate(day))
-                .font(Typography.label)
-                .tracking(Typography.labelTracking)
-                .foregroundStyle(Theme.secondary)
-                .accessibilityLabel(Formatting.spokenDate(day))
         }
-        .foregroundStyle(Theme.foreground)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+    }
+
+    private var date: some View {
+        Text(Formatting.shortDate(day))
+            .font(Typography.label)
+            .tracking(Typography.labelTracking)
+            .foregroundStyle(Theme.secondary)
+            .accessibilityLabel(Formatting.spokenDate(day))
+    }
+
+    @ViewBuilder private var addButton: some View {
+        if let onAdd {
+            Button(action: onAdd) {
+                Image(systemName: "plus")
+                    .font(.system(.title3).weight(.medium))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .frame(minWidth: Metrics.minTouch, minHeight: Metrics.minTouch)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle())
+            .padding(.trailing, -Metrics.s) // the glyph lines up with the margin; the touch area goes past it
+            .accessibilityLabel("Nova meta")
+        }
+    }
+}
+
+/// Collapsed by default: "EXTRAS 4" and a chevron. Count always visible so nothing disappears.
+struct ExtrasHeader: View {
+    let count: Int
+    let isExpanded: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Metrics.xs) {
+                Text("EXTRAS")
+                    .font(Typography.label)
+                    .tracking(Typography.labelTracking)
+                Text("\(count)")
+                    .font(Typography.label)
+                    .monospacedDigit()
+                Spacer(minLength: Metrics.xs)
+                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                    .font(Typography.caption.weight(.semibold))
+            }
+            .foregroundStyle(Theme.foreground)
+            .padding(.horizontal, Metrics.m)
+            .frame(maxWidth: .infinity, minHeight: Metrics.minTouch)
+            .overlay(Rectangle().strokeBorder(Theme.line, lineWidth: Metrics.hairline))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Extras, \(count) \(count == 1 ? "missão" : "missões")")
+        .accessibilityValue(isExpanded ? "abertas" : "recolhidas")
+        .accessibilityHint(isExpanded ? "Toque para recolher" : "Toque para mostrar")
+        .accessibilityAddTraits(.isButton)
     }
 }
 
