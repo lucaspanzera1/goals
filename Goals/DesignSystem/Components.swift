@@ -92,13 +92,15 @@ struct AttributeRow: View {
     let area: Area
     let value: Int
     @Environment(\.dynamicTypeSize) private var typeSize
+    // The icon stops growing at XXXL, leaving room for the name.
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 22
     @ScaledMetric(relativeTo: .body) private var nameWidth: CGFloat = 92
 
     var body: some View {
         Group {
             if typeSize.prefersStackedRows {
-                VStack(alignment: .leading, spacing: Metrics.xs) {
+                // Name close to its own bar; the list adds more space between areas.
+                VStack(alignment: .leading, spacing: Metrics.xxs) {
                     HStack(spacing: Metrics.xs) { icon; name; Spacer(); score }
                     SegmentBar(value: value)
                 }
@@ -121,15 +123,18 @@ struct AttributeRow: View {
     private var icon: some View {
         Image(systemName: area.symbolName)
             .font(Typography.body)
-            .frame(width: iconWidth)
+            .frame(width: min(iconWidth, 34))
             .foregroundStyle(Theme.foreground)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private var name: some View {
+        // Area names are single words: shrink a little rather than split them.
         Text(area.displayName)
             .font(Typography.body)
             .foregroundStyle(Theme.foreground)
-            .fixedSize(horizontal: false, vertical: true)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
     }
 
     /// Always as wide as "10/10", so every bar has the same length.
@@ -143,6 +148,7 @@ struct AttributeRow: View {
                     .foregroundStyle(Theme.foreground)
             }
             .fixedSize()
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -219,19 +225,25 @@ struct MissionRow: View {
     let isDone: Bool
     var action: () -> Void = {}
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var checkSize: CGFloat = CheckSquare.baseSize
 
     var body: some View {
         Button(action: action) {
             Group {
                 if typeSize.prefersStackedRows {
                     // Large text: stack so no word is split.
-                    VStack(alignment: .leading, spacing: Metrics.xs) {
-                        HStack(alignment: .firstTextBaseline, spacing: Metrics.s) {
-                            CheckSquare(isOn: isDone, color: rowForeground)
+                    // Box centered on the title's first line; area and progress start where the title starts.
+                    HStack(alignment: .top, spacing: Metrics.s) {
+                        Text(verbatim: "A")
+                            .font(Typography.body)
+                            .hidden()
+                            .frame(width: checkSize)
+                            .overlay { CheckSquare(isOn: isDone, color: rowForeground) }
+                        VStack(alignment: .leading, spacing: Metrics.xs) {
                             titleText
+                            areaLabel
+                            detailText
                         }
-                        areaLabel
-                        detailText
                     }
                 } else {
                     HStack(alignment: .center, spacing: Metrics.s) {
@@ -272,7 +284,10 @@ struct MissionRow: View {
     private var areaLabel: some View {
         HStack(spacing: Metrics.xs) {
             Image(systemName: area.symbolName)
-            Text(area.displayName.uppercased()).tracking(Typography.labelTracking)
+            Text(area.displayName.uppercased())
+                .tracking(Typography.labelTracking)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         }
         .font(Typography.label)
         .opacity(0.8)
@@ -289,7 +304,8 @@ struct MissionRow: View {
 struct CheckSquare: View {
     let isOn: Bool
     let color: Color
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 22
+    static let baseSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = CheckSquare.baseSize
 
     var body: some View {
         Rectangle()

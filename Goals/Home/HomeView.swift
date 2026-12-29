@@ -31,6 +31,7 @@ struct HomeView: View {
     var initialAnchor: Anchor?
 
     enum Anchor: String { case attributes, missions, bottom }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -43,7 +44,7 @@ struct HomeView: View {
                 } else {
                     NoGoalsBlock()
                 }
-                VStack(alignment: .leading, spacing: Metrics.xxs) {
+                VStack(alignment: .leading, spacing: typeSize.prefersStackedRows ? Metrics.m : Metrics.xxs) {
                     SectionLabel("Atributos").id(Anchor.attributes)
                     ForEach(Area.allCases, id: \.self) { area in
                         AttributeRow(area: area, value: model.attributes[area] ?? 0)
