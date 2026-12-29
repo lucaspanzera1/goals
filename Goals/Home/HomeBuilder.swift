@@ -36,7 +36,11 @@ enum HomeBuilder {
         return HomeModel(
             day: today, yearPercent: yearPercent, level: snapshot.level, levelTitle: Levels.title(forLevel: snapshot.level),
             respect: snapshot.respect,
-            attributes: Dictionary(uniqueKeysWithValues: Area.allCases.map { ($0, snapshot.attributes[$0]?.display(balance: balance) ?? 0) }),
+            attributes: Dictionary(uniqueKeysWithValues: Area.allCases.map { area in
+                let state = snapshot.attributes[area] ?? .zero
+                let step = balance.attributeMax / Double(balance.attributeDisplayMax)
+                return (area, AttributeLevel(exact: state.value / step, display: state.display(balance: balance)))
+            }),
             missions: mainIDs.compactMap(item),
             extras: extraIDs.compactMap(item),
             yearMessage: yearMessage,

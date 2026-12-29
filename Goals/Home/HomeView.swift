@@ -20,7 +20,7 @@ struct HomeModel {
     let level: Int
     let levelTitle: String
     let respect: Int
-    let attributes: [Area: Int]
+    let attributes: [Area: AttributeLevel]
     /// Up to 3 main missions.
     let missions: [MissionItem]
     /// The rest, collapsed under "Extras".
@@ -93,7 +93,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: typeSize.prefersStackedRows ? Metrics.m : 0) {
             SectionLabel("Atributos").id(Anchor.attributes)
             ForEach(Area.allCases, id: \.self) { area in
-                AttributeRow(area: area, value: model.attributes[area] ?? 0)
+                AttributeRow(area: area, level: model.attributes[area] ?? 0)
             }
         }
     }

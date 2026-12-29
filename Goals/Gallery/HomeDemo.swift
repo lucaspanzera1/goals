@@ -26,7 +26,7 @@ enum HomeDemo: String, CaseIterable, Identifiable {
         case .low:
             return HomeModel(
                 day: day, yearPercent: 8.4, level: 2, levelTitle: Levels.title(forLevel: 2), respect: 140,
-                attributes: [.college: 1, .work: 2, .gym: 0, .reading: 3, .food: 1, .weight: 2],
+                attributes: [.college: 0.6, .work: 1.8, .gym: 0.2, .reading: 2.7, .food: 1.2, .weight: 1.5],
                 missions: [
                     item("Ler 15 páginas", .reading, "15/15 páginas", true),
                     item("Treinar", .gym, "0/4 na semana", false),
@@ -35,7 +35,7 @@ enum HomeDemo: String, CaseIterable, Identifiable {
         case .medium:
             return HomeModel(
                 day: day, yearPercent: 46.2, level: 6, levelTitle: Levels.title(forLevel: 6), respect: 1_620,
-                attributes: [.college: 5, .work: 6, .gym: 4, .reading: 6, .food: 5, .weight: 4],
+                attributes: [.college: 5.3, .work: 6.1, .gym: 3.6, .reading: 5.8, .food: 4.7, .weight: 4.2],
                 missions: [
                     item("Ler 15 páginas", .reading, "10/15 páginas", false),
                     item("Treinar", .gym, "3/4 na semana", true),
@@ -50,7 +50,7 @@ enum HomeDemo: String, CaseIterable, Identifiable {
         case .high:
             return HomeModel(
                 day: day, yearPercent: 91.7, level: 11, levelTitle: Levels.title(forLevel: 11), respect: 5_900,
-                attributes: [.college: 9, .work: 8, .gym: 10, .reading: 9, .food: 8, .weight: 10],
+                attributes: [.college: 8.7, .work: 8.2, .gym: 9.6, .reading: 9.1, .food: 7.9, .weight: 9.5],
                 missions: [
                     item("Ler 15 páginas", .reading, "15/15 páginas", true),
                     item("Treinar", .gym, "4/4 na semana", true),

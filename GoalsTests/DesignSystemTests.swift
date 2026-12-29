@@ -52,4 +52,28 @@ struct DesignSystemTests {
         #expect(DynamicTypeSize.xxLarge.prefersStackedRows)
         #expect(DynamicTypeSize.accessibility3.prefersStackedRows)
     }
+
+    @Test func barsFillInProportionAndAreFullWithTenOfTen() {
+        let small = AttributeLevel(exact: 0.2)
+        #expect(small.display == 0 && small.fill == 0.2)
+        #expect(small.spoken == "0,2 de 10")
+        let middle = AttributeLevel(exact: 4.5)
+        #expect(middle.fill == 4.5)
+        let almost = AttributeLevel(exact: 9.49)
+        #expect(almost.display == 9 && almost.fill == 9.49)
+        let top = AttributeLevel(exact: 9.5)
+        #expect(top.display == 10 && top.fill == 10)
+        #expect(top.spoken == "9,5 de 10")
+    }
+
+    @Test func homeUsesTheEngineValueForBars() throws {
+        let day = DayKey(year: 2027, month: 3, day: 10)
+        let goal = Goal(area: .reading, title: "Ler", start: day, end: day.endOfYear,
+                        kind: .recurring(Recurrence(RecurrenceRule(period: .daily, target: .check), from: day), difficulty: .medium))
+        let state = GameState(goals: [goal], logs: [LogEntry(timestamp: Date(), day: day, area: .reading, kind: .mission(goal.id))])
+        let model = HomeBuilder.model(state: state, today: day, plan: nil, engine: GameEngine())
+        let reading = try #require(model.attributes[.reading])
+        #expect(reading.display == 0)
+        #expect(abs(reading.exact - 0.2) < 1e-9) // medium mission: +2 of 100
+    }
 }

@@ -135,18 +135,55 @@ struct Hairline: View {
 
 // MARK: - Segment bar
 
-/// Ten square segments: filled in the foreground color, empty with a 1 pt line in the secondary color.
+/// An attribute as shown: the exact value on the 0...10 scale and the whole number.
+struct AttributeLevel: Equatable, ExpressibleByIntegerLiteral, ExpressibleByFloatLiteral {
+    /// 0...10 with decimals (internal value ÷ 10).
+    let exact: Double
+    /// The number on screen, rounded to nearest (10 from 9.5 up).
+    let display: Int
+
+    init(exact: Double, display: Int) {
+        self.exact = min(Double(Metrics.segmentCount), max(0, exact))
+        self.display = display
+    }
+
+    /// Rounds like the engine: to nearest.
+    init(exact: Double) {
+        self.init(exact: exact, display: min(Metrics.segmentCount, max(0, Int(exact.rounded()))))
+    }
+
+    init(integerLiteral value: Int) { self.init(exact: Double(value)) }
+    init(floatLiteral value: Double) { self.init(exact: value) }
+
+    /// How much of the bar is filled: the exact value, or full together with 10/10.
+    var fill: Double { display >= Metrics.segmentCount ? Double(Metrics.segmentCount) : exact }
+
+    /// `0,2 de 10`, for VoiceOver.
+    var spoken: String {
+        "\(exact.formatted(.number.precision(.fractionLength(1)).locale(Formatting.locale))) de \(Metrics.segmentCount)"
+    }
+}
+
+/// Ten square segments filled up to `fill` (0...10): whole segments in the
+/// foreground color and the current one in proportion. Empty parts have a
+/// 1 pt outline in the secondary color.
 struct SegmentBar: View {
-    let value: Int
+    let fill: Double
     var total: Int = Metrics.segmentCount
     @ScaledMetric(relativeTo: .body) private var height: CGFloat = 12
 
     var body: some View {
         HStack(spacing: 3) {
             ForEach(0..<total, id: \.self) { index in
+                let amount = min(1, max(0, fill - Double(index)))
                 Rectangle()
-                    .fill(index < value ? Theme.foreground : Color.clear)
-                    .overlay(Rectangle().strokeBorder(index < value ? Theme.foreground : Theme.secondary, lineWidth: Metrics.hairline))
+                    .fill(Color.clear)
+                    .overlay(alignment: .leading) {
+                        Rectangle()
+                            .fill(Theme.foreground)
+                            .scaleEffect(x: amount, y: 1, anchor: .leading)
+                    }
+                    .overlay(Rectangle().strokeBorder(amount >= 1 ? Theme.foreground : Theme.secondary, lineWidth: Metrics.hairline))
             }
         }
         .frame(height: height)
@@ -157,7 +194,7 @@ struct SegmentBar: View {
 /// Icon, area name, segment bar and `4/10`.
 struct AttributeRow: View {
     let area: Area
-    let value: Int
+    let level: AttributeLevel
     @Environment(\.dynamicTypeSize) private var typeSize
     // The icon stops growing at XXXL, leaving room for the name.
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 22
@@ -169,13 +206,13 @@ struct AttributeRow: View {
                 // Name close to its own bar; the list adds more space between areas.
                 VStack(alignment: .leading, spacing: Metrics.xxs) {
                     HStack(spacing: Metrics.xs) { icon; name; Spacer(); score }
-                    SegmentBar(value: value)
+                    SegmentBar(fill: level.fill)
                 }
             } else {
                 HStack(spacing: Metrics.s) {
                     icon
                     name.frame(width: nameWidth, alignment: .leading)
-                    SegmentBar(value: value)
+                    SegmentBar(fill: level.fill)
                     score
                 }
             }
@@ -184,7 +221,7 @@ struct AttributeRow: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(area.displayName)
-        .accessibilityValue("\(value) de \(Metrics.segmentCount)")
+        .accessibilityValue(level.spoken)
     }
 
     private var icon: some View {
@@ -210,7 +247,7 @@ struct AttributeRow: View {
             .font(Typography.number)
             .hidden()
             .overlay(alignment: .trailing) {
-                Text("\(value)/\(Metrics.segmentCount)")
+                Text("\(level.display)/\(Metrics.segmentCount)")
                     .font(Typography.number)
                     .foregroundStyle(Theme.foreground)
             }
