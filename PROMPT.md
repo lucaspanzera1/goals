@@ -209,7 +209,7 @@ Leitura de treinos e peso pelo HealthKit, somente leitura e sem duplicar registr
 
 ## 10. Estado
 
-Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes da seção 12. Etapa 2 aprovada em 2026-12-29, com os ajustes da seção 13. Etapa 3 aprovada em 2026-12-29, com os ajustes da seção 14. Etapa 4 aprovada em 2026-12-29, com os ajustes da seção 15. Etapa 4.1 (categorias, seção 16) aprovada em 2026-12-29. Etapa 5 (celebração, seção 17) entregue para aprovação.
+Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes da seção 12. Etapa 2 aprovada em 2026-12-29, com os ajustes da seção 13. Etapa 3 aprovada em 2026-12-29, com os ajustes da seção 14. Etapa 4 aprovada em 2026-12-29, com os ajustes da seção 15. Etapa 4.1 (categorias, seção 16) aprovada em 2026-12-29. Etapa 5 (celebração, seção 17) aprovada em 2026-12-29, com os ajustes da seção 18.
 
 ## 11. Regras acordadas na revisão da Etapa 0 (2026-12-29)
 
