@@ -8,8 +8,11 @@ public struct PeriodSlot: Hashable, Sendable {
     public let window: ClosedRange<DayKey>
     /// Planned days in the window that are not paused.
     public let activeDays: Int
-    /// Target for this slot, proportional to `activeDays`.
+    /// Target for this slot: proportional to `activeDays`, except in an optional month.
     public let target: Double
+    /// A month cut by the start or the end of the goal: the full target, and it
+    /// enters the year's 100% only if met (a miss does not count against).
+    public let isOptional: Bool
 
     /// Share of a full period this slot represents (0...1).
     public var weight: Double { Double(activeDays) / Double(full.dayCount) }
@@ -67,11 +70,12 @@ public enum Periods {
         guard let window = full.intersection(bounds) else { return nil }
         let activeDays = window.filter { !isPaused($0) }.count
         guard activeDays > 0 else { return nil }
-        let fraction = Double(activeDays) / Double(full.dayCount)
+        let isOptional: Bool = if case .monthly = rule.period { window != full } else { false }
+        let fraction = isOptional ? 1 : Double(activeDays) / Double(full.dayCount)
         let target: Double = switch rule.target {
         case .quantity(let amount, _): amount * fraction
         case .check, .count: max(1, (rule.target.amount * fraction).rounded())
         }
-        return PeriodSlot(rule: rule, full: full, window: window, activeDays: activeDays, target: target)
+        return PeriodSlot(rule: rule, full: full, window: window, activeDays: activeDays, target: target, isOptional: isOptional)
     }
 }

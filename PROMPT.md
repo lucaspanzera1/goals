@@ -105,7 +105,7 @@ Reúna todas as constantes em um único `GameBalance`, inclusive os 80% e as tol
 - **[E4]** Aquecimento: meta `recurring` que começa nos últimos 30 dias do ano e termina no ano seguinte não entra no 100% do ano em que começou, só no seguinte, a partir de 1º de janeiro. Até lá, os registros valem respeito e atributos normalmente. Se nenhuma meta conta no ano e há metas aquecendo, a Home mostra "Aquecimento para 2027" e quantos dias faltam, no lugar da porcentagem.
 - `cumulative`: soma / total.
 - `targetValue`: `(atual - inicial) / (alvo - inicial)`. Deve funcionar para alvo maior ou menor que o inicial e tratar alvo igual ao inicial como dado inválido. Para peso, "atual" é a média das medições dos últimos 7 dias ou, sem nenhuma nesse período, a última medição.
-- `recurring`: o **cumprimento** é a média do cumprimento de todos os períodos planejados entre o início e o fim da meta. Cada período vale de 0 a 1 (feito / alvo, no máximo 1); período futuro vale 0. Dias e semanas em pausa saem da conta. Meta criada no meio do ano só conta dali em diante. Período inicial ou final incompleto tem o alvo proporcional aos dias, com mínimo de 1 para número de vezes.
+- `recurring`: o **cumprimento** é a média do cumprimento de todos os períodos planejados entre o início e o fim da meta. Cada período vale de 0 a 1 (feito / alvo, no máximo 1); período futuro vale 0. Dias e semanas em pausa saem da conta. Meta criada no meio do ano só conta dali em diante. Semana inicial ou final incompleta tem o alvo proporcional aos dias, com mínimo de 1 para número de vezes. **[E5]** Mês inicial ou final incompleto usa o alvo cheio, sem proporção, e só entra no 100% (como um mês inteiro) se o alvo for batido; se não for, não conta contra.
 - **[E0]** `recurring`: o progresso no 100% é `min(1, cumprimento / 0,8)`. Assim, 80% de cumprimento já completa a meta.
 - `milestones`: peso das etapas feitas / peso total.
 - Mostre também o ritmo esperado para a data: adiantado, no ritmo ou atrasado, em tom neutro. **[E0]** Para `recurring`, o ritmo compara o cumprimento real com 80% dos períodos já passados.
@@ -274,3 +274,7 @@ Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes d
 2. Dia completo, etapa, meta concluída e novo nível: uma tela cheia invertida, com a mais importante em destaque (nível > meta > etapa > dia) e as outras em "Também". Fecha com um toque ou sozinha após 2,5 s; Reduzir Movimento troca a escala por fade.
 3. Som curto original, sintetizado no app, que segue a chave de silêncio. Som e vibração desligáveis em Ajustes.
 4. Sem pontos de respeito na celebração: só nível, título do nível e o que foi feito.
+
+## 18. Ajustes da revisão da Etapa 5 (2026-12-29)
+
+1. Mês inicial ou final incompleto: alvo cheio; entra no 100% só se batido, sem contar contra. Semanas continuam proporcionais (seção 5).

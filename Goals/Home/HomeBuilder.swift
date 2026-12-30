@@ -93,22 +93,20 @@ enum MissionDetail {
         return title
     }
 
-    /// Why the target is lower this week or month: `Semana curta: 3 em vez de 4`.
-    /// Nil when the period is whole.
+    /// Why this period is different. A short week has a lower target
+    /// (`Semana curta: 3 em vez de 4`); a month cut by the start or end of the goal
+    /// keeps the full target and counts only if met. Nil when the period is whole.
     static func shortPeriodNote(_ status: MissionStatus) -> String? {
-        guard let rule = status.rule, status.target < status.fullTarget - 1e-9 else { return nil }
-        let name: String
-        switch rule.period {
-        case .weekly: name = "Semana curta"
-        case .monthly: name = "Mês curto"
-        case .daily, .weekdays: return nil
-        }
+        if status.isOptionalPeriod { return monthNote }
+        guard let rule = status.rule, case .weekly = rule.period, status.target < status.fullTarget - 1e-9 else { return nil }
         if Formatting.isCurrency(status.unit) {
-            return "\(name): \(Formatting.money(status.target)) em vez de \(Formatting.money(status.fullTarget))"
+            return "Semana curta: \(Formatting.money(status.target)) em vez de \(Formatting.money(status.fullTarget))"
         }
         let unit = status.unit.map { " \($0)" } ?? ""
-        return "\(name): \(Formatting.amount(status.target)) em vez de \(Formatting.amount(status.fullTarget))\(unit)"
+        return "Semana curta: \(Formatting.amount(status.target)) em vez de \(Formatting.amount(status.fullTarget))\(unit)"
     }
+
+    static let monthNote = "Mês incompleto: conta no 100% só se você bater o alvo. Se não bater, não conta contra."
 
     static func suffix(_ period: PeriodKind) -> String {
         switch period {

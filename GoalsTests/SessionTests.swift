@@ -172,8 +172,10 @@ struct MissionDetailTests {
         let reading = Goal(category: .reading, title: "Ler", start: DayKey(year: 2027, month: 3, day: 21), end: wednesday.endOfYear,
                            kind: .recurring(Recurrence(RecurrenceRule(period: .monthly, target: .quantity(300, unit: "páginas")), from: DayKey(year: 2027, month: 3, day: 21)), difficulty: .medium))
         let month = try #require(GameEngine().missionStatuses(in: GameState(goals: [reading]), today: DayKey(year: 2027, month: 3, day: 21)).first)
-        #expect(MissionDetail.shortPeriodNote(month)?.hasPrefix("Mês curto: ") == true)
-        #expect(MissionDetail.shortPeriodNote(month)?.hasSuffix("em vez de 300 páginas") == true)
+        // A cut month keeps the full target and explains that a miss does not count against.
+        #expect(month.target == 300 && month.isOptionalPeriod)
+        #expect(MissionDetail.shortPeriodNote(month) == MissionDetail.monthNote)
+        #expect(MissionDetail.text(month) == "0/300 páginas")
     }
 
     @Test func checkInIsNamedForTheActionNotTheGoal() throws {

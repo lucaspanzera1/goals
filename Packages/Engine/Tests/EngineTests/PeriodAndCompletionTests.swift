@@ -35,11 +35,44 @@ struct PeriodTests {
         #expect(Periods.slots(for: qty, in: F.day(2027, 1, 1)...F.day(2027, 1, 31))[0].target == 30)
     }
 
-    @Test func monthlyPartialEndAndWeights() {
+    @Test func cutMonthKeepsTheFullTargetAndIsOptional() {
         let r = recurrence(.monthly, .count(2), from: F.day(2027, 1, 1))
         let slots = Periods.slots(for: r, in: F.day(2027, 1, 1)...F.day(2027, 2, 14))
         #expect(slots.count == 2)
-        #expect(slots[1].target == 1 && slots[1].weight == 0.5)
+        #expect(!slots[0].isOptional && slots[0].target == 2)
+        #expect(slots[1].isOptional && slots[1].target == 2) // ends mid-month: no proportion
+        let money = recurrence(.monthly, .quantity(300, unit: "R$"), from: F.day(2027, 1, 15))
+        let start = Periods.slots(for: money, in: F.day(2027, 1, 15)...F.day(2027, 2, 28))
+        #expect(start[0].isOptional && start[0].target == 300) // starts mid-month: full target too
+        #expect(!start[1].isOptional)
+        // Weeks stay proportional.
+        let week = recurrence(.weekly, .count(4), from: F.day(2027, 1, 1))
+        let w = Periods.slots(for: week, in: F.day(2027, 1, 1)...F.day(2027, 1, 31))
+        #expect(!w[0].isOptional && w[0].target == 2)
+    }
+
+    @Test func cutMonthEntersTheHundredPercentOnlyIfMet() {
+        // Every month, 2 times, from 15 January to 31 March: January is cut.
+        let goal = F.recurring(.monthly, .count(2), from: F.day(2027, 1, 15), to: F.day(2027, 3, 31))
+        let feb = [F.did(goal.id, on: F.day(2027, 2, 3)), F.did(goal.id, on: F.day(2027, 2, 10))]
+        let today = F.day(2027, 3, 31)
+        // January missed: it does not count against. February full, March empty.
+        let missed = GoalProgressCalculator.recurringFulfillment(of: goal, in: GameState(goals: [goal], logs: feb), range: goal.start...goal.end, today: today)
+        #expect(missed?.fulfillment == 0.5)
+        // January met (twice in the 17 days): it enters as a whole month.
+        let jan = [F.did(goal.id, on: F.day(2027, 1, 20)), F.did(goal.id, on: F.day(2027, 1, 25))]
+        let met = GoalProgressCalculator.recurringFulfillment(of: goal, in: GameState(goals: [goal], logs: jan + feb), range: goal.start...goal.end, today: today)
+        #expect(abs((met?.fulfillment ?? 0) - 2.0 / 3.0) < 1e-9)
+        // Once in January is not enough: still left out.
+        let once = GoalProgressCalculator.recurringFulfillment(of: goal, in: GameState(goals: [goal], logs: [jan[0]] + feb), range: goal.start...goal.end, today: today)
+        #expect(once?.fulfillment == 0.5)
+    }
+
+    @Test func cutMonthMissionShowsTheFullTargetAndIsNotAtRisk() {
+        let goal = F.recurring(.monthly, .count(4), from: F.day(2027, 1, 28), to: F.day(2027, 12, 31))
+        let status = GameEngine().missionStatuses(in: GameState(goals: [goal]), today: F.day(2027, 1, 30))
+        #expect(status.first?.target == 4 && status.first?.fullTarget == 4)
+        #expect(status.first?.isOptionalPeriod == true && status.first?.isAtRisk == false)
     }
 
     @Test func pausedDaysLeaveTheCount() {

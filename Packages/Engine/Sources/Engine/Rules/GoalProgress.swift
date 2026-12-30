@@ -67,17 +67,25 @@ public enum GoalProgressCalculator {
         var state = state
         state.logs = state.logs.filter(goal.countsForProgress)
         let slots = Periods.slots(for: recurrence, in: range) { source.isPaused(on: $0, in: state) }
-        let totalWeight = slots.reduce(0) { $0 + $1.weight }
-        guard totalWeight > 0 else { return nil }
         let logs = state.logs.filter(source.matches)
+        var totalWeight = 0.0
         var achieved = 0.0
         var passed = 0.0
         for slot in slots {
+            let done = slot.window.lowerBound <= today ? source.done(in: slot.window, rule: slot.rule, logs: logs) : 0
+            // An optional month enters as a whole month, only once its full target is met.
+            if slot.isOptional {
+                guard done >= slot.target - 1e-9 else { continue }
+                totalWeight += 1
+                achieved += 1
+                passed += 1
+                continue
+            }
+            totalWeight += slot.weight
             if slot.window.upperBound < today { passed += slot.weight }
-            guard slot.window.lowerBound <= today else { continue }
-            let done = source.done(in: slot.window, rule: slot.rule, logs: logs)
             achieved += slot.weight * min(1, done / slot.target)
         }
+        guard totalWeight > 0 else { return nil }
         return (achieved / totalWeight, passed / totalWeight)
     }
 

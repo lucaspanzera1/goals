@@ -8,8 +8,10 @@ public struct MissionStatus: Hashable, Sendable, Identifiable {
     public var difficulty: Difficulty
     /// Done in the current period (times or quantity).
     public var done: Double
-    /// Target of the current period (reduced in proportion in a short week or month).
+    /// Target of the current period (reduced in proportion in a short week; full in a cut month).
     public var target: Double
+    /// The current period is a month cut by the start or end of the goal: it counts only if met.
+    public var isOptionalPeriod: Bool = false
     /// Target of a whole period, as set in the goal or mission.
     public var fullTarget: Double
     public var unit: String?
@@ -74,8 +76,11 @@ public enum DayPlanner {
                     risk = remaining / daysLeft
                     atRisk = !multiDay || risk >= balance.riskThreshold
                 }
-                return status(source, done: done, target: slot.target, unit: unit, isMet: isMet,
-                              doneToday: doneToday, risk: risk, atRisk: !isMet && atRisk, multiDay: multiDay, rule: slot.rule)
+                var result = status(source, done: done, target: slot.target, unit: unit, isMet: isMet,
+                                    doneToday: doneToday, risk: risk, atRisk: !isMet && atRisk && !slot.isOptional,
+                                    multiDay: multiDay, rule: slot.rule)
+                result.isOptionalPeriod = slot.isOptional
+                return result
             }
         }
     }
