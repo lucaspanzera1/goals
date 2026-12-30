@@ -439,7 +439,8 @@ struct MissionRow: View {
                             categoryLine
                         }
                         Spacer(minLength: Metrics.xs)
-                        detailText.multilineTextAlignment(.trailing)
+                        // Progress on one line ("R$ 0 de R$ 300"); the title wraps instead.
+                        detailText.lineLimit(1).fixedSize(horizontal: true, vertical: false)
                     }
                 }
             }

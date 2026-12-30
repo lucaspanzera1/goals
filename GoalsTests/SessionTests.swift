@@ -205,7 +205,8 @@ struct MissionDetailTests {
     }
 
     @Test func moneyQuantitiesUseReais() {
-        #expect(text(.monthly, .quantity(300, unit: "R$"), logged: [100]) == "R$\u{00A0}100,00 de R$\u{00A0}300,00")
+        #expect(text(.monthly, .quantity(300, unit: "R$"), logged: [100]) == "R$\u{00A0}100 de R$\u{00A0}300")
+        #expect(text(.monthly, .quantity(300, unit: "R$"), logged: [99.5]) == "R$\u{00A0}99,50 de R$\u{00A0}300")
     }
 
     @Test func timesAndQuantitiesShowProgress() {

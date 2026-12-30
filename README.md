@@ -69,7 +69,7 @@ Metas de ano novo costumam morrer em fevereiro. O Goals quebra cada meta em **mi
 | **Home** | Um toque conclui a missão, outro desfaz. Em quantidade, um toque completa o que falta; em pesagem, pede o valor. Segurar abre *Informar valor*, *Trocar por* e *Editar*. |
 | **Barras** | O segmento atual enche aos poucos: cada missão média soma 0,2 de segmento quando o atributo está baixo. |
 | **Categorias** | O app começa vazio. Toque numa sugestão (Faculdade, Investimento, Sono…) ou crie a sua, com nome e ícone. Até 12 ativas; a Home mostra até 6. |
-| **Metas** | O **+** no cabeçalho cria uma meta: categoria, frequência e detalhes. Valores em R$ aparecem como R$ 1.500,00. |
+| **Metas** | O **+** no cabeçalho cria uma meta: categoria, frequência e detalhes. Valores em R$ aparecem como R$ 1.500 (centavos só quando houver). |
 | **Aquecimento** | Meta recorrente criada nos últimos 30 dias do ano conta no 100% só a partir de 1º de janeiro; até lá a Home mostra quantos dias faltam. |
 | **Celebração** | Completar o dia, uma etapa ou uma meta, ou subir de nível abre uma tela cheia; toque para fechar ou espere 2,5 s. Desfazer e refazer não repete. |
 | **Ajustes** | Hora da virada do dia, som e vibração, exportar e importar backup. O som segue a chave de silêncio. |

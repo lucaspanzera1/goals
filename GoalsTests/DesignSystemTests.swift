@@ -49,10 +49,13 @@ struct DesignSystemTests {
     }
 
     @Test func moneyIsBrazilian() {
-        #expect(Formatting.money(1500) == "R$\u{00A0}1.500,00")
-        #expect(Formatting.quantity(300, unit: "R$") == "R$\u{00A0}300,00")
+        #expect(Formatting.money(1500) == "R$\u{00A0}1.500")
+        #expect(Formatting.money(1500.5) == "R$\u{00A0}1.500,50")
+        #expect(Formatting.money(29.03) == "R$\u{00A0}29,03")
+        #expect(Formatting.money(0) == "R$\u{00A0}0")
+        #expect(Formatting.quantity(300, unit: "R$") == "R$\u{00A0}300")
         #expect(Formatting.quantity(15, unit: "páginas") == "15 páginas")
-        #expect(Formatting.progress(100, of: 300, unit: "R$") == "R$\u{00A0}100,00 de R$\u{00A0}300,00")
+        #expect(Formatting.progress(0, of: 300, unit: "R$") == "R$\u{00A0}0 de R$\u{00A0}300")
         #expect(Formatting.progress(10, of: 15, unit: "páginas") == "10/15 páginas")
         #expect(Formatting.parseAmount("1.500,50") == 1500.5)
     }

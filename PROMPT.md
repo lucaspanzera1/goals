@@ -123,7 +123,7 @@ Mesma linguagem do AI Canvas. **Este é o ponto de partida**: vou discutir e aju
 - **Tipografia:** fonte do sistema no texto comum; monoespaçada nos números e nos rótulos curtos, estes em caixa alta (`SEMANA 02`, `ATRIBUTOS`).
 - **Atributos:** barras de 10 segmentos, com o valor ao lado (`4/10`). **[E4]** O segmento atual é preenchido na proporção do valor interno (2 de 100 = 20% do primeiro segmento); o número continua inteiro; a partir de 95 a barra aparece cheia, junto com o 10/10. O VoiceOver lê o valor com uma casa decimal.
 - **Categorias:** diferenciadas por nome e ícone, nunca por cor. **[E4.1]** Ícones: cerca de 60 SF Symbols de contorno do iOS 17, em grupos (estudo, trabalho, corpo, comida, dinheiro, casa, lazer, pessoas), com busca em português e nome para o VoiceOver. Sem emoji. Ícone desconhecido vindo de um backup vira um ícone padrão.
-- **[E4.1] Dinheiro:** a unidade R$ vem antes do número, no formato brasileiro (R$ 1.500,00).
+- **[E4.1] Dinheiro:** a unidade R$ vem antes do número, no formato brasileiro. **[E5]** Sem centavos quando o valor é inteiro (R$ 1.500, "R$ 0 de R$ 300"); com centavos só quando há fração (R$ 29,03).
 
 **[E2] Marca**
 - O app se chama **Goals**. Os arquivos da marca ficam em `goals-marca/` (símbolo de arco e flecha, versões horizontal e vertical, ícone).
@@ -278,3 +278,4 @@ Etapa 0 aprovada em 2026-12-29. Etapa 1 aprovada em 2026-12-29, com os ajustes d
 ## 18. Ajustes da revisão da Etapa 5 (2026-12-29)
 
 1. Mês inicial ou final incompleto: alvo cheio; entra no 100% só se batido, sem contar contra. Semanas continuam proporcionais (seção 5).
+2. Dinheiro sem centavos quando o valor é inteiro ("R$ 0 de R$ 300"), em uma linha só com texto padrão.

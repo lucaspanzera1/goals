@@ -20,7 +20,7 @@ enum Formatting {
         value.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
     }
 
-    /// Unit that marks money: shown before the number, with cents.
+    /// Unit that marks money: shown before the number, with cents only when not whole.
     static let currencyUnit = "R$"
 
     static func isCurrency(_ unit: String?) -> Bool {
@@ -29,7 +29,9 @@ enum Formatting {
 
     /// `R$ 1.500,00` (non-breaking space, so it never wraps).
     static func money(_ value: Double) -> String {
-        currencyUnit + "\u{00A0}" + value.formatted(.number.precision(.fractionLength(2)).locale(locale))
+        let cents = (value * 100).rounded()
+        let whole = cents.truncatingRemainder(dividingBy: 100) == 0
+        return currencyUnit + "\u{00A0}" + value.formatted(.number.precision(.fractionLength(whole ? 0 : 2)).locale(locale))
     }
 
     /// `15 páginas`, `R$ 300,00` or `15`.
